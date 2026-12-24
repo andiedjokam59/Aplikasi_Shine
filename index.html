@@ -279,22 +279,74 @@
       .msg { margin-top: 8px; font-size: 0.84rem; font-weight: 700; color: var(--accent); }
 
       @media (max-width: 900px) {
-        .app { grid-template-columns: 1fr; margin: 0; border-radius: 0; }
-        .rail { padding: 14px; }
-        .nav { grid-auto-flow: column; overflow-x: auto; }
-        .nav-btn { white-space: nowrap; }
-        .kpis { grid-template-columns: repeat(2, 1fr); }
-        .banner { grid-template-columns: 1fr; }
+        .app { grid-template-columns: minmax(0, 1fr); width: 100%; margin: 0; min-height: 100vh; border: 0; border-radius: 0; overflow: clip; }
+        .rail { padding: 12px 14px 10px; gap: 10px; }
+        .profile { padding: 7px; }
+        .brand-logo-box { height: 54px; }
+        .nav { display: flex; gap: 7px; overflow-x: auto; overscroll-behavior-x: contain; padding: 2px 2px 8px; scrollbar-width: thin; }
+        .nav-btn { flex: 0 0 auto; width: auto; white-space: nowrap; padding: 10px 12px; font-size: .78rem; }
+        .rail-foot { display: none; }
+        .main { min-width: 0; padding: 16px 14px 28px; gap: 14px; }
+        .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .banner { grid-template-columns: minmax(0, 1fr); padding: 18px; }
         .badge-chip { display: none; }
+        .panel { min-width: 0; padding: 16px; border-radius: 19px; }
+        .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .addon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .row { min-width: 0; }
+        .row > * { min-width: 0; }
+      }
+      @media (max-width: 600px) {
+        html, body { width: 100%; overflow-x: hidden; }
+        .main { padding: 12px 10px 24px; }
+        .topbar { align-items: stretch; gap: 10px; }
+        .page-h1 { font-size: 1.18rem; }
+        .top-actions { gap: 7px; }
+        .top-actions .clay-btn { flex: 1; justify-content: center; }
+        .banner { padding: 16px; border-radius: 18px; }
+        .banner h2 { font-size: 1.08rem; }
+        .banner p { font-size: .82rem; }
+        .kpis { gap: 8px; }
+        .kpi { min-width: 0; padding: 12px; border-radius: 16px; }
+        .kpi small { font-size: .68rem; line-height: 1.35; }
+        .kpi strong { font-size: clamp(.92rem, 4vw, 1.12rem); overflow-wrap: anywhere; }
+        .kpi-icon { width: 29px; height: 29px; }
+        .panel { padding: 13px; border-radius: 17px; }
+        .panel-head { align-items: flex-start; }
+        .panel-head h3 { font-size: .98rem; }
+        .panel-head > input { width: 100%; max-width: none !important; }
+        .grid, .addon-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+        .addon-box { padding: 11px; }
+        label { min-width: 0; font-size: .75rem; }
+        input, select, textarea { width: 100%; min-width: 0; min-height: 44px; font-size: 16px; }
+        input[type="checkbox"] { width: 18px; min-height: 18px; }
+        .chk { flex-direction: row; align-items: center; }
+        .row { padding: 11px; gap: 9px; border-radius: 14px; }
+        .row-left { align-items: flex-start; gap: 9px; }
+        .row-left > div { min-width: 0; overflow-wrap: anywhere; }
+        .row .clay-btn { padding: 8px 10px; }
+        #draftItems .row > div:last-child { width: 100%; }
+        #orderForm .panel-head[style] { align-items: stretch; }
+        #orderForm .panel-head[style] > div:last-child { width: 100%; }
+        #orderForm .panel-head[style] .clay-btn { flex: 1 1 100%; justify-content: center; }
+        #orderForm button, .page button { max-width: 100%; }
+        .nota-meta { flex-direction: column; align-items: stretch; }
+        .nota-meta-right { min-width: 0; }
       }
 
       /* Print Nota SHINE (Efisien & Mudah Dipahami Pelanggan) */
       #printArea { display: none; }
       @media print {
-        @page { size: A4 portrait; margin: 10mm; }
-        body { background: #fff !important; color: #111 !important; }
+        @page { size: A4 portrait; margin: 8mm; }
+        html, body { width: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; color: #111 !important; }
+        body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .app, #editOrderModal { display: none !important; }
-        #printArea { display: block !important; max-width: 780px; margin: 0 auto; color: #111; }
+        #printArea { display: block !important; position: static !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; color: #111 !important; }
+        #printArea .nota-sheet { width: 100% !important; max-width: none !important; margin: 0 auto !important; padding: 5mm !important; box-shadow: none !important; }
+        #printArea .nota-table-wrap, #printArea .nota-bottom, #printArea .nota-kop, #printArea .nota-meta { break-inside: avoid; page-break-inside: avoid; }
+        #printArea table { page-break-inside: auto; }
+        #printArea tr { break-inside: avoid; page-break-inside: avoid; }
+        #printArea img { max-width: 100% !important; }
       }
 
       .nota-sheet {
@@ -309,7 +361,7 @@
         gap: 12px;
         align-items: start;
       }
-      .nota-logo { height: 52px; width: auto; object-fit: contain; display: block; margin-bottom: 6px; }
+      .nota-logo { height: 54px; width: auto; object-fit: contain; display: block; margin-bottom: 6px; }
       .nota-addr { font-size: 11px; line-height: 1.38; font-weight: 600; }
       .nota-services { text-align: right; font-size: 10.5px; line-height: 1.35; }
       .nota-services strong { font-size: 11px; }
@@ -328,6 +380,18 @@
       .nota-meta-right { min-width: 245px; display: grid; gap: 3px; }
       .nota-line { display: flex; justify-content: space-between; border-bottom: 1px dotted #444; padding-bottom: 1px; }
 
+      .nota-material-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border: 1.6px solid #111;
+        border-top: 0;
+        background: #f6f8fa;
+        font-size: 11.5px;
+        font-weight: 700;
+      }
+
       .nota-table-wrap {
         position: relative;
         margin-top: 0;
@@ -344,11 +408,11 @@
         z-index: 0;
       }
       .nota-watermark img {
-        width: 56%;
+        width: 58%;
         max-height: 82%;
         object-fit: contain;
-        opacity: 0.13;
-        filter: grayscale(30%);
+        opacity: 0.16;
+        filter: grayscale(20%);
       }
       table.nota-tbl {
         position: relative;
@@ -358,7 +422,7 @@
         font-size: 11.5px;
       }
       table.nota-tbl th {
-        background: #fff;
+        background: rgba(255, 255, 255, 0.92);
         border-bottom: 1.6px solid #111;
         border-right: 1.2px solid #111;
         padding: 7px 8px;
@@ -375,14 +439,15 @@
       }
       table.nota-tbl td:last-child { border-right: 0; }
       table.nota-tbl td.num { text-align: right; white-space: nowrap; }
-      table.nota-tbl td.qty { text-align: center; width: 72px; white-space: nowrap; }
-      table.nota-tbl td.price { width: 108px; }
-      table.nota-tbl td.sub { width: 122px; font-weight: 600; }
+      table.nota-tbl td.qty { text-align: center; width: 68px; white-space: nowrap; }
+      table.nota-tbl td.size-col { width: 155px; font-size: 11px; }
+      table.nota-tbl td.price { width: 104px; }
+      table.nota-tbl td.sub { width: 118px; font-weight: 600; }
 
       .nota-summary-row td {
         border-bottom: 1px solid #111;
         font-weight: 700;
-        background: rgba(255, 255, 255, 0.88) !important;
+        background: rgba(255, 255, 255, 0.9) !important;
       }
       .nota-total-box td.sub {
         border: 1.6px solid #111;
@@ -809,6 +874,7 @@
       let orders = [];
       let expenses = [];
       let draftItems = [];
+      let cachedBrandLogoDataUrl = null;
 
       const fmt = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(n) || 0);
       const fmtNum = (n) => new Intl.NumberFormat('id-ID').format(Number(n) || 0);
@@ -821,6 +887,40 @@
           .trim()
           .replace(/\s+/g, ' ')
           .replace(/(^|[\s\/(\-"']+)([\p{L}\p{N}])/gu, (_, sep, ch) => sep + ch.toLocaleUpperCase('id-ID'));
+      }
+
+      async function fetchAssetAsDataUrl(urls) {
+        for (const url of urls) {
+          try {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) continue;
+            const blob = await res.blob();
+            const dataUrl = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = reject;
+              reader.readAsDataURL(blob);
+            });
+            if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image')) return dataUrl;
+          } catch (_) {
+            // lanjut ke fallback berikutnya
+          }
+        }
+        return null;
+      }
+
+      async function getBrandLogoSrc() {
+        if (cachedBrandLogoDataUrl) return cachedBrandLogoDataUrl;
+        cachedBrandLogoDataUrl = await fetchAssetAsDataUrl(['./logoshine.png', './logo-s.png']);
+        return cachedBrandLogoDataUrl || './logoshine.png';
+      }
+
+      async function resolveImageSrcForCapture(url, { allowExternalFallback = true } = {}) {
+        if (!url) return null;
+        if (url.startsWith('data:')) return { src: url, tainted: false };
+        const loaded = await fetchAssetAsDataUrl([url]);
+        if (loaded) return { src: loaded, tainted: false };
+        return allowExternalFallback ? { src: url, tainted: true } : { src: null, tainted: true };
       }
 
       function generateNextSpk(list = orders) {
@@ -913,22 +1013,42 @@
         const upchargeTotal = sizesAktif.reduce((s, x) => s + x.qty * getUpchargePerSize(x.size, kat), 0);
         const subtotal = qtyVal * unit + upchargeTotal;
 
-        let label = '';
+        let baseName = '';
+        let material = '';
         if (kat === 'dewasa_dtf' || kat === 'anak_dtf') {
           const prefix = kat === 'dewasa_dtf' ? 'Kaos Dewasa' : 'Kaos Anak';
           const addLbl = addonChecks.filter((c) => c.checked).map((c) => c.dataset.label).join(', ');
-          const kainLbl = jenisKain.value === 'custom' ? 'Kain Request' : `Combed ${jenisKain.value}`;
-          label = `${prefix} ${modelLengan.value} (${kainLbl})${addLbl ? ` + ${addLbl}` : ''}`;
-        } else if (kat === 'seragam_anak') label = 'Seragam Sekolah Anak (1 Setel)';
-        else if (kat === 'jersey_atasan') label = 'Jersey Full Print (Atasan)';
-        else if (kat === 'jersey_set') label = 'Jersey Full Print (Atas & Bawah)';
-        else label = 'Custom / Request';
+          material = jenisKain.value === 'custom' ? 'Kain Request' : `Cotton Combed ${jenisKain.value}`;
+          baseName = `${prefix} ${modelLengan.value}${addLbl ? ` + ${addLbl}` : ''}`;
+        } else if (kat === 'seragam_anak') {
+          baseName = 'Seragam Sekolah Anak (1 Setel)';
+          material = 'Seragam Sekolah';
+        } else if (kat === 'jersey_atasan') {
+          baseName = 'Jersey Full Print (Atasan)';
+          material = 'Dryfit Full Print';
+        } else if (kat === 'jersey_set') {
+          baseName = 'Jersey Full Print (Atas & Bawah)';
+          material = 'Dryfit Full Print';
+        } else {
+          baseName = 'Custom / Request';
+          material = 'Request';
+        }
 
         const sizeSummary = sizesAktif.map((x) => `${x.size}:${x.qty}`).join(', ');
         const note = toTitleCase(itemNote.value);
-        const desc = `${label} [${sizeSummary}]${note ? ` — ${note}` : ''}`;
+        const itemName = `${baseName}${note ? ` — ${note}` : ''}`;
+        const desc = `${baseName} (${material}) [${sizeSummary}]${note ? ` — ${note}` : ''}`;
 
-        draftItems.push({ desc, qty: qtyVal, unit, subtotal, sizes: sizesAktif });
+        draftItems.push({
+          desc,
+          itemName,
+          material,
+          sizesText: sizeSummary,
+          qty: qtyVal,
+          unit,
+          subtotal,
+          sizes: sizesAktif,
+        });
         sizeInputs.forEach((inp) => { inp.value = '0'; });
         itemNote.value = '';
         addonChecks.forEach((c) => { c.checked = false; });
@@ -962,7 +1082,7 @@
         designPreview.style.display = 'block';
       });
 
-      async function compressDesignImage(file, maxSide = 1000, quality = 0.72) {
+      async function compressDesignImage(file, maxSide = 600, quality = 0.55) {
         const bitmap = await createImageBitmap(file);
         const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
         const width = Math.max(1, Math.round(bitmap.width * scale));
@@ -1017,6 +1137,45 @@
           if (Array.isArray(parsed) && parsed.length) return parsed;
         } catch {}
         return [{ desc: specStr || 'Pesanan', qty: qty || 1, unit: unitPrice || 0, subtotal: (qty || 1) * (unitPrice || 0) }];
+      }
+
+      function splitItemForNota(it) {
+        let sizesText = String(it.sizesText || '').trim();
+        if (!sizesText && Array.isArray(it.sizes) && it.sizes.length) {
+          sizesText = it.sizes.map((s) => `${s.size}:${s.qty}`).join(', ');
+        }
+
+        let rawDesc = String(it.itemName || it.desc || '').trim();
+        let extractedMaterial = String(it.material || '').trim();
+
+        const bracketMatch = rawDesc.match(/\[([^\]]+)\]/);
+        if (!sizesText && bracketMatch) {
+          sizesText = bracketMatch[1].trim();
+          rawDesc = rawDesc.replace(bracketMatch[0], '').trim();
+        }
+
+        const parenMatch = rawDesc.match(/\(([^)]+)\)/);
+        if (!extractedMaterial && parenMatch) {
+          extractedMaterial = parenMatch[1].trim();
+          rawDesc = rawDesc.replace(parenMatch[0], '').trim();
+        }
+
+        rawDesc = rawDesc.replace(/\s{2,}/g, ' ').replace(/\s*—\s*—\s*/g, ' — ').trim();
+        return {
+          name: rawDesc || 'Pesanan',
+          sizesText: sizesText || '-',
+          material: extractedMaterial,
+        };
+      }
+
+      function detectCommonMaterial(parsedItems) {
+        const mats = parsedItems
+          .map((it) => splitItemForNota(it).material)
+          .filter(Boolean);
+        if (!mats.length) return '-';
+        const unique = [...new Set(mats.map((m) => m.toLowerCase()))];
+        if (unique.length === 1) return mats[0];
+        return 'Campuran';
       }
 
       function renderOrderRow(o, compact = false) {
@@ -1197,24 +1356,36 @@
         await loadData();
       });
 
-      function buildNotaHtml(o) {
+      async function buildNotaHtml(o) {
         const items = parseItems(o.item_spec, o.qty, o.unit_price);
         const total = items.reduce((s, x) => s + Number(x.subtotal || 0), 0) || Number(o.qty || 0) * Number(o.unit_price || 0);
         const paid = Number(o.paid_amount || 0);
         const sisa = Math.max(total - paid, 0);
         const statusLabel = sisa === 0 ? 'LUNAS' : 'DP / KURANG BAYAR';
+        const materialLabel = detectCommonMaterial(items);
+
+        const forCapture = Boolean(o.__forCapture);
+        const [logoAsset, designAsset] = await Promise.all([
+          getBrandLogoSrc(),
+          resolveImageSrcForCapture(o.design_url, { allowExternalFallback: !forCapture }),
+        ]);
+        const logoSrc = logoAsset;
+        const designSrc = designAsset?.src || null;
 
         const minRows = Math.max(8, items.length);
         const rowsHtml = Array.from({ length: minRows }, (_, i) => {
           const it = items[i];
           if (!it) {
-            return `<tr><td class="qty">&nbsp;</td><td>&nbsp;</td><td class="price">&nbsp;</td><td class="sub">&nbsp;</td></tr>`;
+            return `<tr><td class="qty">&nbsp;</td><td>&nbsp;</td><td class="size-col">&nbsp;</td><td class="price">&nbsp;</td><td class="sub">&nbsp;</td></tr>`;
           }
           const avgUnit = it.qty > 0 ? Math.round(Number(it.subtotal || it.qty * it.unit) / it.qty) : Number(it.unit || 0);
+          const part = splitItemForNota(it);
+          const showMaterialInline = materialLabel === 'Campuran' && part.material ? ` <span style="color:#555;">(${esc(part.material)})</span>` : '';
           return `
             <tr>
               <td class="qty">${fmtNum(it.qty)}</td>
-              <td>${esc(it.desc)}</td>
+              <td>${esc(part.name)}${showMaterialInline}</td>
+              <td class="size-col">${esc(part.sizesText)}</td>
               <td class="price num">${fmtNum(avgUnit)}</td>
               <td class="sub num">${fmtNum(it.subtotal)}</td>
             </tr>
@@ -1225,7 +1396,7 @@
           <div class="nota-sheet" style="width:760px;padding:24px;background:#fff;box-sizing:border-box;">
             <div class="nota-kop">
               <div>
-                <img class="nota-logo" src="./logoshine.png" crossorigin="anonymous" alt="SHINE Screen Printing" onerror="this.style.display='none';" />
+                <img class="nota-logo" src="${logoSrc}" alt="SHINE Screen Printing" />
                 <div class="nota-addr">
                   Alamat : Blimbing, RT. 02/09, Karanglo, Tawangmangu, Karanganyar<br>
                   WA 08992212946 / 089621955335
@@ -1253,31 +1424,37 @@
               </div>
             </div>
 
+            <div class="nota-material-bar">
+              <span>Bahan :</span>
+              <span>${esc(materialLabel)}</span>
+            </div>
+
             <div class="nota-table-wrap">
               <div class="nota-watermark">
-                <img src="./logoshine.png" crossorigin="anonymous" alt="" onerror="this.style.display='none';" />
+                <img src="${logoSrc}" alt="" />
               </div>
               <table class="nota-tbl">
                 <thead>
                   <tr>
-                    <th style="width:72px;">Banyak</th>
-                    <th>Nama Barang &amp; Ukuran</th>
-                    <th style="width:108px;">Harga @</th>
-                    <th style="width:122px;">Jumlah</th>
+                    <th style="width:68px;">Banyak</th>
+                    <th>Nama Barang</th>
+                    <th style="width:155px;">Ukuran</th>
+                    <th style="width:104px;">Harga @</th>
+                    <th style="width:118px;">Jumlah</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${rowsHtml}
                   <tr class="nota-summary-row">
-                    <td colspan="3" style="text-align:right;">DP / Sudah Bayar</td>
+                    <td colspan="4" style="text-align:right;">DP / Sudah Bayar</td>
                     <td class="sub num">Rp ${fmtNum(paid)}</td>
                   </tr>
                   <tr class="nota-summary-row">
-                    <td colspan="3" style="text-align:right;">Sisa Tagihan</td>
+                    <td colspan="4" style="text-align:right;">Sisa Tagihan</td>
                     <td class="sub num">${sisa === 0 ? 'LUNAS' : `Rp ${fmtNum(sisa)}`}</td>
                   </tr>
                   <tr class="nota-total-box">
-                    <td colspan="3" style="text-align:right;font-size:12.5px;">Total</td>
+                    <td colspan="4" style="text-align:right;font-size:12.5px;">Total</td>
                     <td class="sub num">Rp ${fmtNum(total)}</td>
                   </tr>
                 </tbody>
@@ -1286,8 +1463,8 @@
 
             <div class="nota-bottom">
               <div class="nota-design-box">
-                ${o.design_url
-                  ? `<img src="${o.design_url}" crossorigin="anonymous" alt="Desain Pesanan" />`
+                ${designSrc
+                  ? `<img src="${designSrc}" alt="Desain Pesanan" />`
                   : '<div style="padding:26px 8px;color:#666;font-size:11px;">Tanpa lampiran desain</div>'}
               </div>
               <div class="nota-signs">
@@ -1311,10 +1488,12 @@
         `;
       }
 
-      window.cetakInvoice = (id) => {
+      window.cetakInvoice = async (id) => {
         const o = orders.find((x) => x.id === id);
         if (!o) return;
-        printArea.innerHTML = buildNotaHtml(o);
+        printArea.innerHTML = await buildNotaHtml(o);
+        const imgs = [...printArea.querySelectorAll('img')];
+        await Promise.all(imgs.map((img) => img.complete ? Promise.resolve() : new Promise((r) => { img.onload = r; img.onerror = r; })));
         window.print();
       };
 
@@ -1327,27 +1506,37 @@
         }
 
         const wrap = document.createElement('div');
-        wrap.style.cssText = 'position:fixed;left:-99999px;top:0;background:#fff;z-index:-1;';
-        wrap.innerHTML = buildNotaHtml(o);
+        wrap.style.cssText = 'position:fixed;left:-9999px;top:0;width:760px;background:#fff;z-index:2147483000;pointer-events:none;';
+        wrap.innerHTML = await buildNotaHtml({ ...o, __forCapture: true });
         document.body.appendChild(wrap);
 
         try {
           const target = wrap.querySelector('.nota-sheet');
           const imgs = [...target.querySelectorAll('img')];
-          await Promise.all(
-            imgs.map((img) =>
-              img.complete
-                ? Promise.resolve()
-                : new Promise((res) => { img.onload = res; img.onerror = res; })
-            )
-          );
+          await Promise.all([
+            document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
+            ...imgs.map(async (img) => {
+              if (!img.complete) {
+                await new Promise((resolve) => { img.onload = resolve; img.onerror = resolve; });
+              }
+              if (img.decode) {
+                try { await img.decode(); } catch (_) { /* gunakan fallback jika gambar gagal decode */ }
+              }
+            })
+          ]);
 
           const canvas = await window.html2canvas(target, {
-            scale: 2,
+            scale: 1.5,
             backgroundColor: '#ffffff',
             useCORS: true,
+            allowTaint: false,
+            logging: false,
+            width: 760,
+            windowWidth: 800,
+            scrollX: 0,
+            scrollY: 0,
           });
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
           const safeName = `${o.spk_number || 'nota'}-${o.customer_name || 'shine'}`
             .replace(/[^a-zA-Z0-9_-]+/g, '-');
           const a = document.createElement('a');
@@ -1361,7 +1550,7 @@
         }
       };
 
-      printRekapBtn.addEventListener('click', () => {
+      printRekapBtn.addEventListener('click', async () => {
         const ym = rBulan.value || today().slice(0, 7);
         const yr = rTahun.value || new Date().getFullYear();
         const parseRupiah = (el) => Number(el.textContent.replace(/[^\d-]/g, '')) || 0;
@@ -1369,10 +1558,11 @@
         const mOutNum = parseRupiah(rMOut);
         const yInNum = parseRupiah(rYIn);
         const yOutNum = parseRupiah(rYOut);
+        const logoSrc = await getBrandLogoSrc();
         printArea.innerHTML = `
           <div class="inv-top">
             <div>
-              <img class="nota-logo" src="./logoshine.png" alt="SHINE Screen Printing" onerror="this.style.display='none';" />
+              <img class="nota-logo" src="${logoSrc}" alt="SHINE Screen Printing" />
               <h2 style="margin:0;font-size:1.45rem;">REKAP KEUANGAN — SHINE SCREEN PRINTING</h2>
               <div>Bulan: <strong>${esc(ym)}</strong> · Tahun: <strong>${esc(yr)}</strong></div>
             </div>
