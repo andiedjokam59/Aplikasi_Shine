@@ -1,0 +1,26 @@
+{
+  "name": "SHINE Screen Printing",
+  "short_name": "SHINE",
+  "description": "Aplikasi pencatatan pesanan, desain, cetak nota, dan rekap keuangan SHINE Screen Printing.",
+  "start_url": "./AplikasiShine2.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#9fb2be",
+  "theme_color": "#364e62",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./logo-s.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./logo-s.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

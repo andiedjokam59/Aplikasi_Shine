@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SHINE SCREEN PRINTING — Dashboard</title>
+    <meta name="theme-color" content="#9fb2be" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+    <style>
+      :root,
+      [data-theme="light"] {
+        --bg: #9fb2be;
+        --bg-2: #b8c7d1;
+        --rail: #364e62;
+        --rail-2: #2b4052;
+        --surface: #c6d3dc;
+        --surface-hi: #d7e2e9;
+        --ink: #17242e;
+        --muted: #435766;
+        --rail-ink: #eef4f7;
+        --rail-muted: #a9bcc8;
+        --line: rgba(255, 255, 255, 0.45);
+        --clay-out: 10px 12px 22px rgba(27, 43, 56, 0.22), -6px -6px 14px rgba(255, 255, 255, 0.48);
+        --clay-in: inset 0 2px 3px rgba(255, 255, 255, 0.65), inset 0 -3px 6px rgba(27, 43, 56, 0.16);
+        --btn-out: 5px 6px 12px rgba(20, 34, 46, 0.28), -3px -3px 8px rgba(255, 255, 255, 0.35);
+        --c-teal: #7db4ba;
+        --c-ice: #dce8ef;
+        --c-lav: #9fa3c7;
+        --c-sage: #8bb5ab;
+        --accent: #1d63e6;
+        --danger: #b84a4a;
+      }
+
+      [data-theme="dark"] {
+        --bg: #1c2730;
+        --bg-2: #253440;
+        --rail: #141d24;
+        --rail-2: #10171d;
+        --surface: #263542;
+        --surface-hi: #2f4150;
+        --ink: #eaf2f6;
+        --muted: #9eb2c0;
+        --rail-ink: #eef4f7;
+        --rail-muted: #8298a8;
+        --line: rgba(255, 255, 255, 0.1);
+        --clay-out: 10px 12px 24px rgba(6, 11, 15, 0.55), -4px -4px 12px rgba(255, 255, 255, 0.04);
+        --clay-in: inset 0 2px 2px rgba(255, 255, 255, 0.12), inset 0 -3px 6px rgba(0, 0, 0, 0.45);
+        --btn-out: 5px 6px 14px rgba(5, 9, 13, 0.5), -2px -2px 6px rgba(255, 255, 255, 0.05);
+        --c-teal: #356d75;
+        --c-ice: #3a5263;
+        --c-lav: #4d5278;
+        --c-sage: #3b6961;
+        --accent: #4c8c9c;
+        --danger: #d46a6a;
+      }
+
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0; min-height: 100%;
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background: linear-gradient(145deg, var(--bg-2), var(--bg));
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+
+      .ico {
+        width: 18px; height: 18px; flex: 0 0 auto;
+        stroke: currentColor; fill: none;
+        stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;
+      }
+
+      .app {
+        max-width: 1180px;
+        margin: 14px auto;
+        min-height: calc(100vh - 28px);
+        border-radius: 30px;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 256px 1fr;
+        background: var(--surface);
+        box-shadow: var(--clay-out);
+        border: 1px solid var(--line);
+      }
+
+      /* Sidebar Clay */
+      .rail {
+        background: linear-gradient(180deg, var(--rail), var(--rail-2));
+        color: var(--rail-ink);
+        padding: 22px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .profile {
+        display: flex; align-items: center; justify-content: center;
+        padding: 10px; border-radius: 20px;
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.14), 0 6px 14px rgba(0, 0, 0, 0.2);
+      }
+      .brand-logo-box {
+        width: 100%; height: 74px; border-radius: 18px; padding: 10px 14px;
+        display: grid; place-items: center;
+        background: linear-gradient(180deg, #ffffff, #f4f7fa);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 14px rgba(0, 0, 0, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        overflow: hidden;
+      }
+      .brand-logo-img {
+        width: 100%; height: 100%; max-width: 56px; max-height: 54px;
+        object-fit: contain; display: block;
+        filter: drop-shadow(0 2px 4px rgba(17, 24, 39, 0.12));
+      }
+
+      .nav { display: grid; gap: 8px; }
+      .nav-btn {
+        width: 100%; text-align: left; border: 0; cursor: pointer;
+        padding: 11px 14px; border-radius: 16px;
+        font-weight: 700; font-size: 0.86rem;
+        color: var(--rail-muted); background: transparent;
+        display: flex; align-items: center; gap: 10px;
+        transition: all 0.18s ease;
+      }
+      .nav-btn:hover { color: var(--rail-ink); background: rgba(255, 255, 255, 0.06); }
+      .nav-btn.active {
+        color: var(--ink);
+        background: linear-gradient(145deg, #e6eff4, #b6c8d3);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28), inset 0 2px 2px rgba(255, 255, 255, 0.8);
+      }
+      [data-theme="dark"] .nav-btn.active {
+        color: #eef5f8;
+        background: linear-gradient(145deg, #3e5b70, #2b4152);
+      }
+
+      .rail-foot {
+        margin-top: auto;
+        padding: 14px; border-radius: 20px;
+        background: rgba(255, 255, 255, 0.06);
+        display: grid; gap: 6px;
+      }
+      .rail-foot small { color: var(--rail-muted); font-size: 0.73rem; line-height: 1.45; }
+
+      /* Main Area */
+      .main { padding: 20px 22px 36px; display: grid; gap: 16px; align-content: start; }
+
+      .topbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      }
+      .page-h1 { margin: 0; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
+      .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+      .clay-btn {
+        border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px;
+        font-weight: 700; font-size: 0.82rem; cursor: pointer;
+        color: var(--ink); background: var(--surface-hi);
+        box-shadow: var(--btn-out); transition: transform 0.14s ease;
+        display: inline-flex; align-items: center; gap: 7px;
+      }
+      .clay-btn:active { transform: translateY(2px); }
+      .clay-btn.primary {
+        color: #f4f9fb; border-color: rgba(255, 255, 255, 0.14);
+        background: linear-gradient(145deg, #3c647d, var(--rail-2));
+      }
+      .clay-btn.sm { padding: 6px 12px; font-size: 0.76rem; }
+      .clay-btn.danger { color: #fff; background: linear-gradient(145deg, #c75b5b, var(--danger)); border-color: transparent; }
+
+      /* Banner Hero */
+      .banner {
+        display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: center;
+        padding: 22px 24px; border-radius: 24px;
+        background: linear-gradient(135deg, var(--surface-hi), var(--surface));
+        box-shadow: var(--clay-out), var(--clay-in);
+        border: 1px solid var(--line);
+      }
+      .banner-eyebrow {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--muted); margin-bottom: 6px;
+      }
+      .banner-eyebrow::before {
+        content: ""; width: 7px; height: 7px; border-radius: 999px; background: #1d63e6;
+      }
+      .banner h2 { margin: 0 0 6px; font-size: 1.24rem; font-weight: 800; letter-spacing: -0.015em; }
+      .banner p { margin: 0 0 14px; color: var(--muted); font-size: 0.87rem; max-width: 56ch; line-height: 1.5; }
+      .badge-chip {
+        width: 176px; height: 76px; padding: 0 6px;
+        display: grid; place-items: center;
+        background: transparent; border: 0; box-shadow: none;
+      }
+      .badge-chip img {
+        width: 100%; height: 100%; object-fit: contain; display: block;
+        mix-blend-mode: multiply; opacity: 0.92;
+      }
+      [data-theme="dark"] .badge-chip img {
+        mix-blend-mode: normal;
+        background: rgba(255, 255, 255, 0.92);
+        padding: 8px 12px; border-radius: 16px;
+      }
+
+      /* KPI Cards Minimalis Elegan */
+      .kpis { display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 14px; }
+      .kpi {
+        padding: 16px; border-radius: 22px;
+        box-shadow: var(--clay-out), var(--clay-in);
+        border: 1px solid var(--line);
+        display: grid; gap: 8px;
+      }
+      .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .kpi-icon {
+        width: 34px; height: 34px; border-radius: 12px;
+        display: grid; place-items: center;
+        background: rgba(255, 255, 255, 0.58);
+        color: var(--ink);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+      }
+      [data-theme="dark"] .kpi-icon {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.14);
+        color: #eef5f8;
+      }
+      .kpi.t-teal { background: linear-gradient(155deg, var(--surface-hi), var(--c-teal)); }
+      .kpi.t-ice  { background: linear-gradient(155deg, var(--surface-hi), var(--c-ice)); }
+      .kpi.t-lav  { background: linear-gradient(155deg, var(--surface-hi), var(--c-lav)); }
+      .kpi.t-sage { background: linear-gradient(155deg, var(--surface-hi), var(--c-sage)); }
+      .kpi small { font-size: 0.74rem; font-weight: 700; color: var(--muted); display: block; }
+      .kpi strong { font-size: 1.24rem; font-weight: 800; display: block; letter-spacing: -0.01em; }
+
+      .page { display: none; }
+      .page.active { display: grid; gap: 16px; }
+
+      .panel {
+        padding: 20px; border-radius: 24px;
+        background: var(--surface-hi);
+        box-shadow: var(--clay-out), var(--clay-in);
+        border: 1px solid var(--line);
+      }
+      .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+      .panel-head h3 { margin: 0; font-size: 1.08rem; font-weight: 800; }
+
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+      label { display: flex; flex-direction: column; gap: 5px; font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+      input, select {
+        padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); font-size: 0.9rem; outline: none;
+        box-shadow: var(--clay-in);
+      }
+      input.cap-words {
+        text-transform: capitalize;
+      }
+      input:focus, select:focus { border-color: var(--accent); }
+
+      .addon-box {
+        margin-top: 12px; padding: 14px; border-radius: 18px;
+        background: var(--surface); box-shadow: var(--clay-in); border: 1px solid var(--line);
+      }
+      .addon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; margin-top: 8px; }
+      .chk { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); cursor: pointer; }
+      .chk input { width: 16px; height: 16px; box-shadow: none; accent-color: var(--rail); }
+
+      .list { display: grid; gap: 10px; }
+      .row {
+        display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+        padding: 12px 14px; border-radius: 18px; background: var(--surface);
+        border: 1px solid var(--line); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      }
+      .row-left { display: flex; align-items: center; gap: 12px; }
+      .thumb { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; border: 1px solid var(--line); }
+      .muted { color: var(--muted); font-size: 0.82rem; }
+      .preview { max-height: 140px; border-radius: 16px; margin-top: 10px; display: none; border: 1px solid var(--line); }
+      .msg { margin-top: 8px; font-size: 0.84rem; font-weight: 700; color: var(--accent); }
+
+      @media (max-width: 900px) {
+        .app { grid-template-columns: 1fr; margin: 0; border-radius: 0; }
+        .rail { padding: 14px; }
+        .nav { grid-auto-flow: column; overflow-x: auto; }
+        .nav-btn { white-space: nowrap; }
+        .kpis { grid-template-columns: repeat(2, 1fr); }
+        .banner { grid-template-columns: 1fr; }
+        .badge-chip { display: none; }
+      }
+
+      /* Print Nota SHINE (Efisien & Mudah Dipahami Pelanggan) */
+      #printArea { display: none; }
+      @media print {
+        @page { size: A4 portrait; margin: 10mm; }
+        body { background: #fff !important; color: #111 !important; }
+        .app { display: none !important; }
+        #printArea { display: block !important; max-width: 780px; margin: 0 auto; color: #111; }
+      }
+
+      .nota-sheet {
+        background: #fff;
+        color: #111;
+        font-family: "Plus Jakarta Sans", Arial, sans-serif;
+        font-size: 12px;
+      }
+      .nota-kop {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 12px;
+        align-items: start;
+      }
+      .nota-logo { height: 52px; width: auto; object-fit: contain; display: block; margin-bottom: 6px; }
+      .nota-addr { font-size: 11px; line-height: 1.38; font-weight: 600; }
+      .nota-services { text-align: right; font-size: 10.5px; line-height: 1.35; }
+      .nota-services strong { font-size: 11px; }
+
+      .nota-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 14px;
+        margin-top: 8px;
+        padding-bottom: 6px;
+        border-bottom: 3px double #111;
+        font-size: 11.5px;
+      }
+      .nota-meta-left { display: grid; gap: 2px; }
+      .nota-meta-right { min-width: 245px; display: grid; gap: 3px; }
+      .nota-line { display: flex; justify-content: space-between; border-bottom: 1px dotted #444; padding-bottom: 1px; }
+
+      .nota-table-wrap {
+        position: relative;
+        margin-top: 0;
+        border: 1.6px solid #111;
+        border-top: 0;
+        overflow: hidden;
+      }
+      .nota-watermark {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .nota-watermark img {
+        width: 56%;
+        max-height: 82%;
+        object-fit: contain;
+        opacity: 0.13;
+        filter: grayscale(30%);
+      }
+      table.nota-tbl {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11.5px;
+      }
+      table.nota-tbl th {
+        background: #fff;
+        border-bottom: 1.6px solid #111;
+        border-right: 1.2px solid #111;
+        padding: 7px 8px;
+        font-weight: 800;
+        text-align: center;
+      }
+      table.nota-tbl th:last-child { border-right: 0; }
+      table.nota-tbl td {
+        border-bottom: 1px solid #222;
+        border-right: 1.2px solid #111;
+        padding: 7px 8px;
+        vertical-align: top;
+        background: transparent;
+      }
+      table.nota-tbl td:last-child { border-right: 0; }
+      table.nota-tbl td.num { text-align: right; white-space: nowrap; }
+      table.nota-tbl td.qty { text-align: center; width: 72px; white-space: nowrap; }
+      table.nota-tbl td.price { width: 108px; }
+      table.nota-tbl td.sub { width: 122px; font-weight: 600; }
+
+      .nota-summary-row td {
+        border-bottom: 1px solid #111;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.88) !important;
+      }
+      .nota-total-box td.sub {
+        border: 1.6px solid #111;
+        font-size: 12.5px;
+        font-weight: 800;
+        background: #f5f7f9 !important;
+      }
+
+      .nota-bottom {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 16px;
+        margin-top: 14px;
+        align-items: start;
+      }
+      .nota-design-box {
+        border: 1px solid #999;
+        border-radius: 6px;
+        padding: 8px;
+        text-align: center;
+      }
+      .nota-design-box img { max-width: 100%; max-height: 155px; object-fit: contain; display: block; margin: 0 auto; }
+      .nota-signs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        text-align: center;
+        padding-top: 6px;
+      }
+      .nota-sign-space { height: 52px; }
+      .nota-sign-line { border-top: 1px dotted #111; margin: 0 12px; padding-top: 3px; font-size: 11px; }
+      .nota-note {
+        margin-top: 10px;
+        font-size: 10px;
+        color: #444;
+        border-top: 1px dashed #aaa;
+        padding-top: 6px;
+      }
+
+      .inv-top { display: flex; justify-content: space-between; border-bottom: 2px solid #111; padding-bottom: 12px; margin-bottom: 16px; }
+      table.inv-tbl { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9rem; }
+      table.inv-tbl th, table.inv-tbl td { border-bottom: 1px solid #e5e5e5; padding: 8px 6px; text-align: left; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="rail">
+        <div class="profile" title="SHINE Screen Printing">
+          <div class="brand-logo-box">
+            <img
+              class="brand-logo-img"
+              src="./logo-s.png"
+              alt="Logo S SHINE Screen Printing"
+              onerror="this.onerror=null;this.src='./logoshine.png';"
+            />
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Menu utama">
+          <button class="nav-btn active" data-page="ringkasan" type="button">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+            Ringkasan
+          </button>
+          <button class="nav-btn" data-page="pesanan-baru" type="button">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.2 7.8 20 19.5M8.2 16.2 14 10.4M20 4.5 15.8 8.7"/></svg>
+            Pesanan &amp; Desain
+          </button>
+          <button class="nav-btn" data-page="daftar-invoice" type="button">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+            Daftar &amp; Nota
+          </button>
+          <button class="nav-btn" data-page="modal-kas" type="button">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M15 15h3"/></svg>
+            Modal &amp; Kas
+          </button>
+          <button class="nav-btn" data-page="rekap" type="button">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19v-4"/></svg>
+            Rekap &amp; Infaq
+          </button>
+        </nav>
+
+        <div class="rail-foot">
+          <strong>SHINE Screen Printing</strong>
+          <small>Blimbing, RT. 02/09, Karanglo, Tawangmangu, Karanganyar · WA 08992212946 / 089621955335</small>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <h1 class="page-h1" id="pageTitle">Dashboard</h1>
+          <div class="top-actions">
+            <button class="clay-btn sm" id="syncBtn" type="button">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15.5-6.36L3 8m0-5v5h5M3 12a9 9 0 0 0 15.5 6.36L21 16m0 5v-5h-5"/></svg>
+              Sync
+            </button>
+            <button class="clay-btn sm" id="themeBtn" type="button">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+              Dark Mode
+            </button>
+          </div>
+        </header>
+
+        <!-- 1. RINGKASAN -->
+        <section id="page-ringkasan" class="page active">
+          <div class="banner">
+            <div>
+              <span class="banner-eyebrow">SHINE Screen Printing</span>
+              <h2>Catat pesanan &amp; cetak nota lebih rapi</h2>
+              <p>Pesanan campuran, rincian ukuran per-pcs, dan foto desain tersimpan otomatis siap cetak.</p>
+              <button class="clay-btn primary" type="button" onclick="window.bukaMenu('pesanan-baru')">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                Buat Pesanan Baru
+              </button>
+            </div>
+            <div class="badge-chip">
+              <img src="./logoshine.png" alt="Logo SHINE" onerror="this.style.display='none';this.parentElement.textContent='SHINE';" />
+            </div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi t-teal">
+              <div class="kpi-top">
+                <small>Masuk Bulan Ini</small>
+                <span class="kpi-icon" aria-hidden="true">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M6 13l6 6 6-6"/></svg>
+                </span>
+              </div>
+              <strong id="kIn">Rp 0</strong>
+            </div>
+
+            <div class="kpi t-ice">
+              <div class="kpi-top">
+                <small>Modal/Keluar Bulan</small>
+                <span class="kpi-icon" aria-hidden="true">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 11l6-6 6 6"/></svg>
+                </span>
+              </div>
+              <strong id="kOut">Rp 0</strong>
+            </div>
+
+            <div class="kpi t-lav">
+              <div class="kpi-top">
+                <small>Sisa Kas Bulan</small>
+                <span class="kpi-icon" aria-hidden="true">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M4 13h4l2.5-6 5 12 2.5-6H20"/></svg>
+                </span>
+              </div>
+              <strong id="kNet">Rp 0</strong>
+            </div>
+
+            <div class="kpi t-sage">
+              <div class="kpi-top">
+                <small>Piutang Belum Lunas</small>
+                <span class="kpi-icon" aria-hidden="true">
+                  <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                </span>
+              </div>
+              <strong id="kPiutang">Rp 0</strong>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Pesanan Terbaru</h3>
+              <button class="clay-btn sm primary" type="button" onclick="window.bukaMenu('daftar-invoice')">Lihat Semua</button>
+            </div>
+            <div id="recentOrders" class="list"></div>
+          </div>
+        </section>
+
+        <!-- 2. PESANAN & DESAIN -->
+        <section id="page-pesanan-baru" class="page">
+          <form id="orderForm" class="panel">
+            <div class="panel-head">
+              <h3>Pesanan Baru (Bisa Campuran)</h3>
+              <span class="muted">Tambah beberapa baris item ke 1 nota</span>
+            </div>
+
+            <div class="grid">
+              <label>No. Nota / SPK <input id="spk" readonly required /></label>
+              <label>Nama Pemesan <input id="nama" class="cap-words" placeholder="Contoh: Ibu Rina / SD Negeri 01" required /></label>
+              <label>No. WA <input id="wa" type="tel" placeholder="08xxxxxxxxxx" /></label>
+              <label>Foto Desain (1 Nota) <input id="designFile" type="file" accept="image/*" /></label>
+            </div>
+            <img id="designPreview" class="preview" alt="Preview desain" />
+
+            <div class="addon-box">
+              <div class="panel-head" style="margin-bottom:8px;">
+                <strong>Tambah Baris Item</strong>
+                <span class="muted" id="itemPreviewPrice">Harga/pcs: Rp 55.000</span>
+              </div>
+
+              <div class="grid">
+                <label>Kategori Produk
+                  <select id="kategoriItem">
+                    <option value="dewasa_dtf">Kaos Dewasa Oblong (DTF)</option>
+                    <option value="anak_dtf">Kaos Anak Oblong (DTF)</option>
+                    <option value="seragam_anak">Seragam Sekolah Anak (1 Setel - 45k)</option>
+                    <option value="jersey_atasan">Jersey Full Print - Atasan Saja (90k)</option>
+                    <option value="jersey_set">Jersey Full Print - Atas &amp; Bawah (130k)</option>
+                    <option value="custom">Custom / Request Harga</option>
+                  </select>
+                </label>
+
+                <label id="wrapLengan">Model Lengan
+                  <select id="modelLengan">
+                    <option value="Lengan Pendek">Lengan Pendek</option>
+                    <option value="Lengan Panjang">Lengan Panjang</option>
+                    <option value="Lengan Panjang Syar'i">Lengan Panjang Syar'i</option>
+                  </select>
+                </label>
+
+                <label id="wrapKain">Jenis Kain
+                  <select id="jenisKain">
+                    <option value="30s">Cotton Combed 30s</option>
+                    <option value="24s">Cotton Combed 24s</option>
+                    <option value="20s">Cotton Combed 20s</option>
+                    <option value="custom">Kain Request / Lainnya</option>
+                  </select>
+                </label>
+
+                <label>Catatan Warna / Detail
+                  <input id="itemNote" class="cap-words" placeholder="Contoh: Hitam / Request kain" />
+                </label>
+              </div>
+
+              <div id="wrapAddons" class="addon-grid">
+                <label class="chk"><input type="checkbox" class="addon-chk" data-label="Sablon 2 sisi" value="5000" /> Sablon 2 sisi (+5k)</label>
+                <label class="chk"><input type="checkbox" class="addon-chk" data-label="Bordir" value="10000" /> Bordir (+10k)</label>
+                <label class="chk"><input type="checkbox" class="addon-chk" data-label="Kerah kancing" value="7000" /> Kerah kancing (+7k)</label>
+                <label class="chk"><input type="checkbox" class="addon-chk" data-label="Kerutan lengan" value="3000" /> Kerutan lengan (+3k)</label>
+                <label class="chk"><input type="checkbox" class="addon-chk" data-label="Kancing saja" value="3000" /> Kancing saja (+3k)</label>
+              </div>
+
+              <div class="grid" style="margin-top:10px;">
+                <label>Harga Dasar / pcs (Bisa Edit) <input id="iHarga" type="number" min="0" value="55000" /></label>
+              </div>
+
+              <div style="margin-top:10px;">
+                <div class="muted" style="margin-bottom:6px;">
+                  Jumlah Per Size — <strong>Total Qty: <span id="iQtyTotal">0</span> pcs</strong>
+                </div>
+                <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px;">
+                  <label>XS <input class="sz-inp" data-size="XS" type="number" min="0" value="0" /></label>
+                  <label>S <input class="sz-inp" data-size="S" type="number" min="0" value="0" /></label>
+                  <label>M <input class="sz-inp" data-size="M" type="number" min="0" value="0" /></label>
+                  <label>L <input class="sz-inp" data-size="L" type="number" min="0" value="0" /></label>
+                  <label>XL <input class="sz-inp" data-size="XL" type="number" min="0" value="0" /></label>
+                  <label>XXL (+4k) <input class="sz-inp" data-size="XXL" type="number" min="0" value="0" /></label>
+                  <label>XXXL (+4k) <input class="sz-inp" data-size="XXXL" type="number" min="0" value="0" /></label>
+                  <label>4XL (+8k) <input class="sz-inp" data-size="4XL" type="number" min="0" value="0" /></label>
+                  <label>5XL (+8k) <input class="sz-inp" data-size="5XL" type="number" min="0" value="0" /></label>
+                </div>
+              </div>
+
+              <div style="margin-top:10px;">
+                <button class="clay-btn sm" type="button" id="addItemBtn">+ Masukkan ke Daftar Nota</button>
+              </div>
+            </div>
+
+            <div style="margin-top:14px;">
+              <div class="muted" style="margin-bottom:8px;font-weight:700;">Item dalam Nota Ini:</div>
+              <div id="draftItems" class="list"></div>
+            </div>
+
+            <div class="grid" style="margin-top:14px;">
+              <label>DP / Sudah Bayar (Rp) <input id="dp" type="number" min="0" value="0" required /></label>
+            </div>
+
+            <div class="panel-head" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;">
+              <div id="calcText" class="muted">Total: Rp 0 · Sisa: Rp 0</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="clay-btn" type="submit" data-print="0">Simpan</button>
+                <button class="clay-btn primary" type="submit" data-print="1">Simpan &amp; Cetak Nota</button>
+              </div>
+            </div>
+            <div id="msg" class="msg"></div>
+          </form>
+        </section>
+
+        <!-- 3. DAFTAR & NOTA -->
+        <section id="page-daftar-invoice" class="page">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Daftar Pesanan &amp; Nota</h3>
+              <input id="searchInput" placeholder="Cari nama / no. nota..." style="max-width:250px;" />
+            </div>
+            <div id="orderList" class="list"></div>
+          </div>
+        </section>
+
+        <!-- 4. MODAL & KAS -->
+        <section id="page-modal-kas" class="page">
+          <form id="expForm" class="panel">
+            <div class="panel-head"><h3>Catat Modal / Pengeluaran</h3></div>
+            <div class="grid">
+              <label>Tanggal <input id="eTgl" type="date" required /></label>
+              <label>Nominal (Rp) <input id="eNominal" type="number" min="1" required /></label>
+              <label>Keperluan <input id="eKet" class="cap-words" placeholder="Kain roll, tinta, upah jahit..." required /></label>
+            </div>
+            <div style="margin-top:12px;"><button class="clay-btn primary" type="submit">Simpan Pengeluaran</button></div>
+          </form>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Riwayat Modal &amp; Pengeluaran</h3></div>
+            <div id="expList" class="list"></div>
+          </div>
+        </section>
+
+        <!-- 5. REKAP BULANAN & TAHUNAN -->
+        <section id="page-rekap" class="page">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Rekap Bulanan &amp; Tahunan</h3>
+              <button class="clay-btn sm primary" id="printRekapBtn" type="button">Cetak Rekap</button>
+            </div>
+            <div class="grid">
+              <label>Bulan <input id="rBulan" type="month" /></label>
+              <label>Tahun <input id="rTahun" type="number" min="2020" max="2099" /></label>
+            </div>
+            <div class="kpis" style="margin-top:14px;">
+              <div class="kpi t-teal"><div class="kpi-top"><small>Pemasukan Bulan</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M6 13l6 6 6-6"/></svg></span></div><strong id="rMIn">Rp 0</strong></div>
+              <div class="kpi t-ice"><div class="kpi-top"><small>Pengeluaran Bulan</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 11l6-6 6 6"/></svg></span></div><strong id="rMOut">Rp 0</strong></div>
+              <div class="kpi t-sage"><div class="kpi-top"><small>Laba Bersih Bulan</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M4 13h4l2.5-6 5 12 2.5-6H20"/></svg></span></div><strong id="rMNet">Rp 0</strong></div>
+              <div class="kpi t-lav"><div class="kpi-top"><small>Infaq Rezeki (10% Laba)</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span></div><strong id="rMInfaq">Rp 0</strong></div>
+              <div class="kpi t-ice"><div class="kpi-top"><small>Pemasukan Tahun</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span></div><strong id="rYIn">Rp 0</strong></div>
+              <div class="kpi t-teal"><div class="kpi-top"><small>Pengeluaran Tahun</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7h8M8 17h8"/></svg></span></div><strong id="rYOut">Rp 0</strong></div>
+              <div class="kpi t-sage"><div class="kpi-top"><small>Laba Bersih Tahun</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg></span></div><strong id="rYNet">Rp 0</strong></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="printArea"></div>
+
+    <script type="module">
+      import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+      const SUPABASE_URL = 'https://xijlyydfogbkcctlycsb.supabase.co';
+      const SUPABASE_ANON_KEY =
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpamx5eWRmb2dia2NjdGx5Y3NiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxMzAxODYsImV4cCI6MjA5NzcwNjE4Nn0.JwqYXWEt2yiLioI1o9qZ3KRrak2rtzO1Tp0eN7AuAm4';
+      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      const PAGE_TITLES = {
+        ringkasan: 'Dashboard SHINE',
+        'pesanan-baru': 'Pesanan & Desain',
+        'daftar-invoice': 'Daftar & Nota',
+        'modal-kas': 'Modal & Kas',
+        rekap: 'Rekap & Infaq',
+      };
+
+      const navBtns = [...document.querySelectorAll('.nav-btn')];
+      const pages = [...document.querySelectorAll('.page')];
+      function bukaMenu(key) {
+        navBtns.forEach((b) => b.classList.toggle('active', b.dataset.page === key));
+        pages.forEach((p) => p.classList.toggle('active', p.id === `page-${key}`));
+        pageTitle.textContent = PAGE_TITLES[key] || 'Dashboard SHINE';
+        localStorage.setItem('konveksi_page', key);
+      }
+      window.bukaMenu = bukaMenu;
+      navBtns.forEach((b) => b.addEventListener('click', () => bukaMenu(b.dataset.page)));
+      bukaMenu(localStorage.getItem('konveksi_page') || 'ringkasan');
+
+      const root = document.documentElement;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      function applyTheme(mode) {
+        const next = mode === 'dark' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('konveksi_theme', next);
+        const isDark = next === 'dark';
+        themeBtn.innerHTML = isDark
+          ? '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>Light Mode'
+          : '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Dark Mode';
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#1c2730' : '#9fb2be');
+      }
+      applyTheme(localStorage.getItem('konveksi_theme') || 'light');
+      themeBtn.addEventListener('click', () => applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+      const PRICE_DEWASA = {
+        'Lengan Pendek': { '30s': 55000, '24s': 60000, '20s': 65000 },
+        'Lengan Panjang': { '30s': 63000, '24s': 68000, '20s': 73000 },
+        "Lengan Panjang Syar'i": { '30s': 70000, '24s': 75000, '20s': 80000 },
+      };
+      const PRICE_ANAK = {
+        'Lengan Pendek': { '30s': 40000, '24s': 45000, '20s': 50000 },
+        'Lengan Panjang': { '30s': 45000, '24s': 50000, '20s': 55000 },
+        "Lengan Panjang Syar'i": { '30s': 50000, '24s': 55000, '20s': 60000 },
+      };
+      const addonChecks = [...document.querySelectorAll('.addon-chk')];
+      const sizeInputs = [...document.querySelectorAll('.sz-inp')];
+      const iQtyTotalEl = document.getElementById('iQtyTotal');
+      const draftItemsEl = document.getElementById('draftItems');
+
+      let orders = [];
+      let expenses = [];
+      let draftItems = [];
+
+      const fmt = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(n) || 0);
+      const fmtNum = (n) => new Intl.NumberFormat('id-ID').format(Number(n) || 0);
+      const today = () => new Date().toISOString().slice(0, 10);
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+      eTgl.value = today();
+      rBulan.value = today().slice(0, 7);
+      rTahun.value = new Date().getFullYear();
+
+      function getUpchargePerSize(sizeLabel, kat) {
+        if (kat !== 'dewasa_dtf') return 0;
+        const norm = String(sizeLabel || '').trim().toUpperCase().replace(/\s+/g, '');
+        if (norm === '4XL' || norm === '5XL') return 8000;
+        if (norm === 'XXL' || norm === 'XXXL' || norm === '2XL' || norm === '3XL') return 4000;
+        return 0;
+      }
+
+      function ambilSizesAktif() {
+        return sizeInputs
+          .map((inp) => ({ size: inp.dataset.size, qty: Math.max(Number(inp.value || 0), 0) }))
+          .filter((x) => x.qty > 0);
+      }
+
+      function updateSizeTotalPreview() {
+        iQtyTotalEl.textContent = ambilSizesAktif().reduce((s, x) => s + x.qty, 0);
+      }
+      sizeInputs.forEach((inp) => inp.addEventListener('input', updateSizeTotalPreview));
+      updateSizeTotalPreview();
+
+      function syncItemBuilderUI() {
+        const kat = kategoriItem.value;
+        const isDtf = kat === 'dewasa_dtf' || kat === 'anak_dtf';
+        wrapLengan.style.display = isDtf ? '' : 'none';
+        wrapKain.style.display = isDtf ? '' : 'none';
+        wrapAddons.style.display = isDtf ? 'grid' : 'none';
+
+        const addons = isDtf ? addonChecks.filter((c) => c.checked).reduce((s, c) => s + Number(c.value || 0), 0) : 0;
+        let base = null;
+        if (kat === 'dewasa_dtf') base = PRICE_DEWASA[modelLengan.value]?.[jenisKain.value];
+        if (kat === 'anak_dtf') base = PRICE_ANAK[modelLengan.value]?.[jenisKain.value];
+        if (kat === 'seragam_anak') base = 45000;
+        if (kat === 'jersey_atasan') base = 90000;
+        if (kat === 'jersey_set') base = 130000;
+        if (base !== null && base !== undefined) iHarga.value = base + addons;
+        itemPreviewPrice.textContent = `Harga/pcs: ${fmt(iHarga.value || 0)}`;
+      }
+      [kategoriItem, modelLengan, jenisKain, iHarga, ...addonChecks].forEach((el) => el.addEventListener('change', syncItemBuilderUI));
+      iHarga.addEventListener('input', () => { itemPreviewPrice.textContent = `Harga/pcs: ${fmt(iHarga.value || 0)}`; });
+      syncItemBuilderUI();
+
+      addItemBtn.addEventListener('click', () => {
+        const kat = kategoriItem.value;
+        const sizesAktif = ambilSizesAktif();
+        if (!sizesAktif.length) { msg.textContent = 'Isi jumlah minimal pada salah satu kolom size dulu.'; return; }
+        msg.textContent = '';
+
+        const unit = Math.max(Number(iHarga.value || 0), 0);
+        const qtyVal = sizesAktif.reduce((s, x) => s + x.qty, 0);
+        const upchargeTotal = sizesAktif.reduce((s, x) => s + x.qty * getUpchargePerSize(x.size, kat), 0);
+        const subtotal = qtyVal * unit + upchargeTotal;
+
+        let label = '';
+        if (kat === 'dewasa_dtf' || kat === 'anak_dtf') {
+          const prefix = kat === 'dewasa_dtf' ? 'Kaos Dewasa' : 'Kaos Anak';
+          const addLbl = addonChecks.filter((c) => c.checked).map((c) => c.dataset.label).join(', ');
+          const kainLbl = jenisKain.value === 'custom' ? 'Kain Request' : `Combed ${jenisKain.value}`;
+          label = `${prefix} ${modelLengan.value} (${kainLbl})${addLbl ? ` + ${addLbl}` : ''}`;
+        } else if (kat === 'seragam_anak') label = 'Seragam Sekolah Anak (1 Setel)';
+        else if (kat === 'jersey_atasan') label = 'Jersey Full Print (Atasan)';
+        else if (kat === 'jersey_set') label = 'Jersey Full Print (Atas & Bawah)';
+        else label = 'Custom / Request';
+
+        const sizeSummary = sizesAktif.map((x) => `${x.size}:${x.qty}`).join(', ');
+        const note = itemNote.value.trim();
+        const desc = `${label} [${sizeSummary}]${note ? ` — ${note}` : ''}`;
+
+        draftItems.push({ desc, qty: qtyVal, unit, subtotal, sizes: sizesAktif });
+        sizeInputs.forEach((inp) => { inp.value = '0'; });
+        itemNote.value = '';
+        addonChecks.forEach((c) => { c.checked = false; });
+        updateSizeTotalPreview();
+        syncItemBuilderUI();
+        renderDraft();
+      });
+
+      function renderDraft() {
+        draftItemsEl.innerHTML = draftItems.map((it, idx) => `
+          <div class="row">
+            <div><strong>${esc(it.desc)}</strong><br><span class="muted">${it.qty} pcs × ${fmt(it.unit)} = <strong>${fmt(it.subtotal)}</strong></span></div>
+            <button class="clay-btn sm danger" type="button" onclick="window.removeDraft(${idx})">Hapus</button>
+          </div>
+        `).join('') || '<div class="muted">Belum ada baris item.</div>';
+        updateTotalDraft();
+      }
+      window.removeDraft = (idx) => { draftItems.splice(idx, 1); renderDraft(); };
+
+      function updateTotalDraft() {
+        const total = draftItems.reduce((s, x) => s + x.subtotal, 0);
+        const sisa = Math.max(total - Number(dp.value || 0), 0);
+        calcText.textContent = `Total: ${fmt(total)} · Sisa: ${fmt(sisa)}`;
+      }
+      dp.addEventListener('input', updateTotalDraft);
+      renderDraft();
+
+      designFile.addEventListener('change', (e) => {
+        const file = e.target.files?.[0] || null;
+        if (!file) { designPreview.style.display = 'none'; return; }
+        designPreview.src = URL.createObjectURL(file);
+        designPreview.style.display = 'block';
+      });
+
+      function toTitleCase(str) {
+        return String(str || '')
+          .trim()
+          .replace(/\s+/g, ' ')
+          .replace(/(^|[\s\/(\-"']+)([\p{L}\p{N}])/gu, (_, sep, ch) => sep + ch.toLocaleUpperCase('id-ID'));
+      }
+
+      function generateNextSpk(list = orders) {
+        const ymd = new Date().toISOString().slice(2, 10).replaceAll('-', '');
+        const prefix = `INV-${ymd}-`;
+        let maxSeq = 0;
+
+        for (const item of list) {
+          const code = String(item?.spk_number || '');
+          if (code.startsWith(prefix)) {
+            const n = parseInt(code.slice(prefix.length), 10);
+            if (!Number.isNaN(n) && n > maxSeq) maxSeq = n;
+          }
+        }
+        const nextSeq = Math.max(maxSeq + 1, list.length + 1);
+        return `${prefix}${String(nextSeq).padStart(3, '0')}`;
+      }
+
+      // Isi langsung saat awal buka (tidak menunggu query Supabase selesai)
+      spk.value = generateNextSpk([]);
+
+      document.querySelectorAll('input.cap-words').forEach((inp) => {
+        inp.addEventListener('blur', () => {
+          inp.value = toTitleCase(inp.value);
+        });
+      });
+
+      async function loadData() {
+        const [o, ex] = await Promise.all([
+          supabase.from('orders_mvp').select('*').order('created_at', { ascending: false }),
+          supabase.from('expenses_mvp').select('*').order('expense_date', { ascending: false }),
+        ]);
+        const dbStateEl = document.getElementById('dbState');
+        if (dbStateEl) dbStateEl.textContent = o.error ? 'Cek tabel' : 'Terhubung';
+        orders = o.data || [];
+        expenses = ex.data || [];
+        if (!nama.value.trim() && !draftItems.length) {
+          spk.value = generateNextSpk(orders);
+        }
+        render();
+      }
+
+      function parseItems(specStr, qty, unitPrice) {
+        try {
+          const parsed = JSON.parse(specStr);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        } catch {}
+        return [{ desc: specStr || 'Pesanan', qty: qty || 1, unit: unitPrice || 0, subtotal: (qty || 1) * (unitPrice || 0) }];
+      }
+
+      function renderOrderRow(o, compact = false) {
+        const items = parseItems(o.item_spec, o.qty, o.unit_price);
+        const total = items.reduce((s, x) => s + Number(x.subtotal || 0), 0) || Number(o.qty || 0) * Number(o.unit_price || 0);
+        const sisa = Math.max(total - Number(o.paid_amount || 0), 0);
+        const ringkas = items.map((x) => `${x.desc} (${x.qty})`).join(' · ');
+        return `<div class="row">
+          <div class="row-left">
+            ${o.design_url ? `<img class="thumb" src="${o.design_url}" alt="desain" />` : ''}
+            <div>
+              <strong>${esc(o.spk_number)}</strong> · ${esc(o.customer_name)}<br>
+              <span class="muted">${esc(ringkas)} · Total ${fmt(total)} · <strong>${sisa === 0 ? 'LUNAS' : `Sisa ${fmt(sisa)}`}</strong></span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${sisa > 0 ? `<button class="clay-btn sm primary" onclick="window.lunasi('${o.id}', ${sisa}, ${total})">Lunasi</button>` : ''}
+            <button class="clay-btn sm" onclick="window.cetakInvoice('${o.id}')">Cetak Nota</button>
+            <button class="clay-btn sm" onclick="window.downloadNotaJPG('${o.id}')">Download</button>
+            ${!compact ? `<button class="clay-btn sm danger" onclick="window.hapusOrder('${o.id}')">Hapus</button>` : ''}
+          </div>
+        </div>`;
+      }
+
+      function render() {
+        const ym = rBulan.value || today().slice(0, 7);
+        const yr = String(rTahun.value || new Date().getFullYear());
+        const q = (searchInput.value || '').toLowerCase();
+
+        const mIn = orders.filter((x) => (x.created_at || '').startsWith(ym)).reduce((s, x) => s + Number(x.paid_amount || 0), 0);
+        const mOut = expenses.filter((x) => (x.expense_date || '').startsWith(ym)).reduce((s, x) => s + Number(x.amount || 0), 0);
+        const yIn = orders.filter((x) => (x.created_at || '').startsWith(yr)).reduce((s, x) => s + Number(x.paid_amount || 0), 0);
+        const yOut = expenses.filter((x) => (x.expense_date || '').startsWith(yr)).reduce((s, x) => s + Number(x.amount || 0), 0);
+        const piutang = orders.reduce((s, x) => {
+          const items = parseItems(x.item_spec, x.qty, x.unit_price);
+          const total = items.reduce((a, b) => a + Number(b.subtotal || 0), 0) || Number(x.qty || 0) * Number(x.unit_price || 0);
+          return s + Math.max(total - Number(x.paid_amount || 0), 0);
+        }, 0);
+
+        const mNet = mIn - mOut;
+        const yNet = yIn - yOut;
+        const mInfaq = mNet > 0 ? Math.round(mNet * 0.1) : 0;
+
+        kIn.textContent = fmt(mIn); kOut.textContent = fmt(mOut); kNet.textContent = fmt(mNet); kPiutang.textContent = fmt(piutang);
+        rMIn.textContent = fmt(mIn); rMOut.textContent = fmt(mOut); rMNet.textContent = fmt(mNet); rMInfaq.textContent = fmt(mInfaq);
+        rYIn.textContent = fmt(yIn); rYOut.textContent = fmt(yOut); rYNet.textContent = fmt(yNet);
+
+        recentOrders.innerHTML = orders.slice(0, 4).map((o) => renderOrderRow(o, true)).join('') || '<div class="muted">Belum ada pesanan.</div>';
+        const filtered = orders.filter((o) => `${o.spk_number} ${o.customer_name} ${o.item_spec}`.toLowerCase().includes(q));
+        orderList.innerHTML = filtered.map((o) => renderOrderRow(o, false)).join('') || '<div class="muted">Belum ada pesanan.</div>';
+        expList.innerHTML = expenses.map((e) => `
+          <div class="row">
+            <div><strong>${esc(e.notes || e.category)}</strong><br><span class="muted">${e.expense_date}</span></div>
+            <strong>${fmt(e.amount)}</strong>
+          </div>
+        `).join('') || '<div class="muted">Belum ada pengeluaran tercatat.</div>';
+      }
+
+      window.lunasi = async (id, sisa, total) => {
+        const o = orders.find((x) => x.id === id);
+        if (!o) return;
+        await supabase.from('orders_mvp').update({ paid_amount: Math.max(Number(o.paid_amount || 0) + sisa, total) }).eq('id', id);
+        await loadData();
+      };
+      function extractDesignStoragePath(publicUrl) {
+        if (!publicUrl) return null;
+        const marker = '/storage/v1/object/public/designs/';
+        const idx = publicUrl.indexOf(marker);
+        if (idx === -1) return null;
+        return decodeURIComponent(publicUrl.slice(idx + marker.length).split('?')[0]);
+      }
+
+      window.hapusOrder = async (id) => {
+        if (!confirm('Hapus pesanan ini beserta file desainnya di penyimpanan?')) return;
+        const o = orders.find((x) => x.id === id);
+
+        const { error } = await supabase.from('orders_mvp').delete().eq('id', id);
+        if (error) { alert(`Gagal hapus pesanan: ${error.message}`); return; }
+
+        if (o?.design_url) {
+          const storagePath = extractDesignStoragePath(o.design_url);
+          if (storagePath) {
+            await supabase.storage.from('designs').remove([storagePath]);
+          }
+        }
+        await loadData();
+      };
+
+      function buildNotaHtml(o) {
+        const items = parseItems(o.item_spec, o.qty, o.unit_price);
+        const total = items.reduce((s, x) => s + Number(x.subtotal || 0), 0) || Number(o.qty || 0) * Number(o.unit_price || 0);
+        const paid = Number(o.paid_amount || 0);
+        const sisa = Math.max(total - paid, 0);
+        const statusLabel = sisa === 0 ? 'LUNAS' : 'DP / KURANG BAYAR';
+
+        const minRows = Math.max(8, items.length);
+        const rowsHtml = Array.from({ length: minRows }, (_, i) => {
+          const it = items[i];
+          if (!it) {
+            return `<tr><td class="qty">&nbsp;</td><td>&nbsp;</td><td class="price">&nbsp;</td><td class="sub">&nbsp;</td></tr>`;
+          }
+          const avgUnit = it.qty > 0 ? Math.round(Number(it.subtotal || it.qty * it.unit) / it.qty) : Number(it.unit || 0);
+          return `
+            <tr>
+              <td class="qty">${fmtNum(it.qty)}</td>
+              <td>${esc(it.desc)}</td>
+              <td class="price num">${fmtNum(avgUnit)}</td>
+              <td class="sub num">${fmtNum(it.subtotal)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="nota-sheet" style="width:760px;padding:24px;background:#fff;box-sizing:border-box;">
+            <div class="nota-kop">
+              <div>
+                <img class="nota-logo" src="./logoshine.png" crossorigin="anonymous" alt="SHINE Screen Printing" onerror="this.style.display='none';" />
+                <div class="nota-addr">
+                  Alamat : Blimbing, RT. 02/09, Karanglo, Tawangmangu, Karanganyar<br>
+                  WA 08992212946 / 089621955335
+                </div>
+              </div>
+              <div class="nota-services">
+                <strong>Melayani :</strong><br>
+                Sablon Kaos Polos, Jaket, Polo<br>
+                Topi, Kaos Jersey, Bendera, Masker,<br>
+                Nota, Label, Kartu Nama,<br>
+                MMT, Nama Dada,<br>
+                Stempel, PIN ganci dll
+              </div>
+            </div>
+
+            <div class="nota-meta">
+              <div class="nota-meta-left">
+                <div><strong>No. Nota :</strong> ${esc(o.spk_number)}</div>
+                <div><strong>Status :</strong> ${statusLabel}</div>
+              </div>
+              <div class="nota-meta-right">
+                <div class="nota-line"><span>Kepada :</span><strong>${esc(o.customer_name)}</strong></div>
+                <div class="nota-line"><span>Tgl :</span><span>${esc((o.created_at || '').slice(0, 10))}</span></div>
+                <div class="nota-line"><span>WA :</span><span>${esc(o.customer_phone || '-')}</span></div>
+              </div>
+            </div>
+
+            <div class="nota-table-wrap">
+              <div class="nota-watermark">
+                <img src="./logoshine.png" crossorigin="anonymous" alt="" onerror="this.style.display='none';" />
+              </div>
+              <table class="nota-tbl">
+                <thead>
+                  <tr>
+                    <th style="width:72px;">Banyak</th>
+                    <th>Nama Barang &amp; Ukuran</th>
+                    <th style="width:108px;">Harga @</th>
+                    <th style="width:122px;">Jumlah</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                  <tr class="nota-summary-row">
+                    <td colspan="3" style="text-align:right;">DP / Sudah Bayar</td>
+                    <td class="sub num">Rp ${fmtNum(paid)}</td>
+                  </tr>
+                  <tr class="nota-summary-row">
+                    <td colspan="3" style="text-align:right;">Sisa Tagihan</td>
+                    <td class="sub num">${sisa === 0 ? 'LUNAS' : `Rp ${fmtNum(sisa)}`}</td>
+                  </tr>
+                  <tr class="nota-total-box">
+                    <td colspan="3" style="text-align:right;font-size:12.5px;">Total</td>
+                    <td class="sub num">Rp ${fmtNum(total)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="nota-bottom">
+              <div class="nota-design-box">
+                ${o.design_url
+                  ? `<img src="${o.design_url}" crossorigin="anonymous" alt="Desain Pesanan" />`
+                  : '<div style="padding:26px 8px;color:#666;font-size:11px;">Tanpa lampiran desain</div>'}
+              </div>
+              <div class="nota-signs">
+                <div>
+                  <div>Penerima</div>
+                  <div class="nota-sign-space"></div>
+                  <div class="nota-sign-line">${esc(o.customer_name)}</div>
+                </div>
+                <div>
+                  <div>Hormat kami,</div>
+                  <div class="nota-sign-space"></div>
+                  <div class="nota-sign-line">SHINE Screen Printing</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="nota-note">
+              *Harga sudah termasuk penyesuaian ukuran besar (bila ada). Mohon periksa kembali detail ukuran &amp; desain sebelum produksi.
+            </div>
+          </div>
+        `;
+      }
+
+      window.cetakInvoice = (id) => {
+        const o = orders.find((x) => x.id === id);
+        if (!o) return;
+        printArea.innerHTML = buildNotaHtml(o);
+        window.print();
+      };
+
+      window.downloadNotaJPG = async (id) => {
+        const o = orders.find((x) => x.id === id);
+        if (!o) return;
+        if (typeof window.html2canvas !== 'function') {
+          alert('Library export JPG belum termuat. Pastikan koneksi internet aktif lalu muat ulang halaman.');
+          return;
+        }
+
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'position:fixed;left:-99999px;top:0;background:#fff;z-index:-1;';
+        wrap.innerHTML = buildNotaHtml(o);
+        document.body.appendChild(wrap);
+
+        try {
+          const target = wrap.querySelector('.nota-sheet');
+          const imgs = [...target.querySelectorAll('img')];
+          await Promise.all(
+            imgs.map((img) =>
+              img.complete
+                ? Promise.resolve()
+                : new Promise((res) => { img.onload = res; img.onerror = res; })
+            )
+          );
+
+          const canvas = await window.html2canvas(target, {
+            scale: 2,
+            backgroundColor: '#ffffff',
+            useCORS: true,
+          });
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          const safeName = `${o.spk_number || 'nota'}-${o.customer_name || 'shine'}`
+            .replace(/[^a-zA-Z0-9_-]+/g, '-');
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = `Nota-${safeName}.jpg`;
+          a.click();
+        } catch (err) {
+          alert(`Gagal membuat JPG: ${err.message}`);
+        } finally {
+          wrap.remove();
+        }
+      };
+
+      printRekapBtn.addEventListener('click', () => {
+        const ym = rBulan.value || today().slice(0, 7);
+        const yr = rTahun.value || new Date().getFullYear();
+        const parseRupiah = (el) => Number(el.textContent.replace(/[^\d-]/g, '')) || 0;
+        const mInNum = parseRupiah(rMIn);
+        const mOutNum = parseRupiah(rMOut);
+        const yInNum = parseRupiah(rYIn);
+        const yOutNum = parseRupiah(rYOut);
+        printArea.innerHTML = `
+          <div class="inv-top">
+            <div>
+              <img class="nota-logo" src="./logoshine.png" alt="SHINE Screen Printing" onerror="this.style.display='none';" />
+              <h2 style="margin:0;font-size:1.45rem;">REKAP KEUANGAN — SHINE SCREEN PRINTING</h2>
+              <div>Bulan: <strong>${esc(ym)}</strong> · Tahun: <strong>${esc(yr)}</strong></div>
+            </div>
+          </div>
+          <table class="inv-tbl">
+            <thead><tr><th>Periode</th><th>Pemasukan</th><th>Pengeluaran</th><th>Laba Bersih</th></tr></thead>
+            <tbody>
+              <tr><td>Bulan ${esc(ym)}</td><td>${rMIn.textContent}</td><td>${rMOut.textContent}</td><td>${fmt(mInNum - mOutNum)}</td></tr>
+              <tr><td>Infaq Rezeki (10% Laba Bulan)</td><td colspan="3"><strong>${rMInfaq.textContent}</strong></td></tr>
+              <tr><td>Tahun ${esc(yr)}</td><td>${rYIn.textContent}</td><td>${rYOut.textContent}</td><td>${fmt(yInNum - yOutNum)}</td></tr>
+            </tbody>
+          </table>`;
+        window.print();
+      });
+
+      async function compressDesignImage(file, maxSide = 1000, quality = 0.72) {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+        const width = Math.max(1, Math.round(bitmap.width * scale));
+        const height = Math.max(1, Math.round(bitmap.height * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0, width, height);
+        bitmap.close?.();
+
+        const blob = await new Promise((resolve) =>
+          canvas.toBlob(resolve, 'image/webp', quality)
+        );
+        if (!blob || blob.size >= file.size) {
+          return { blob: file, ext: (file.name.split('.').pop() || 'png').toLowerCase(), contentType: file.type || 'image/png' };
+        }
+        return { blob, ext: 'webp', contentType: 'image/webp' };
+      }
+
+      orderForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!draftItems.length) { msg.textContent = 'Tambahkan minimal 1 baris item ke daftar nota dulu.'; return; }
+        const shouldPrint = e.submitter?.dataset.print === '1';
+        msg.textContent = 'Menyimpan pesanan...';
+
+        let designUrl = null;
+        const file = designFile.files?.[0] || null;
+        if (file) {
+          const compressed = await compressDesignImage(file);
+          const path = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${compressed.ext}`;
+          const up = await supabase.storage.from('designs').upload(path, compressed.blob, {
+            upsert: true,
+            contentType: compressed.contentType,
+          });
+          if (up.error) { msg.textContent = `Upload desain gagal: ${up.error.message}`; return; }
+          designUrl = supabase.storage.from('designs').getPublicUrl(path).data.publicUrl;
+        }
+
+        const totalQty = draftItems.reduce((s, x) => s + Number(x.qty || 0), 0);
+        const totalAmt = draftItems.reduce((s, x) => s + Number(x.subtotal || 0), 0);
+        const avgUnit = totalQty > 0 ? Math.round(totalAmt / totalQty) : 0;
+
+        const payload = {
+          spk_number: spk.value.trim() || generateNextSpk(orders),
+          customer_name: toTitleCase(nama.value),
+          customer_phone: wa.value.trim(),
+          item_spec: JSON.stringify(draftItems),
+          qty: totalQty,
+          unit_price: avgUnit,
+          paid_amount: Number(dp.value),
+          design_status: 'Disetujui',
+          design_url: designUrl,
+        };
+
+        const { data, error } = await supabase.from('orders_mvp').insert(payload).select().single();
+        if (error) { msg.textContent = `Gagal simpan: ${error.message}`; return; }
+
+        msg.textContent = `Tersimpan: ${payload.spk_number}`;
+        nama.value = ''; wa.value = ''; dp.value = '0';
+        draftItems = []; renderDraft();
+        designFile.value = ''; designPreview.style.display = 'none';
+        await loadData();
+        if (shouldPrint && data) window.cetakInvoice(data.id);
+      });
+
+      expForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await supabase.from('expenses_mvp').insert({
+          expense_date: eTgl.value,
+          category: 'Modal/Bahan',
+          notes: toTitleCase(eKet.value),
+          amount: Number(eNominal.value),
+        });
+        eKet.value = ''; eNominal.value = '';
+        await loadData();
+      });
+
+      searchInput.addEventListener('input', render);
+      rBulan.addEventListener('change', render);
+      rTahun.addEventListener('input', render);
+      syncBtn.addEventListener('click', loadData);
+      if ('serviceWorker' in navigator) {
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+
+        navigator.serviceWorker
+          .register('./sw.js', { updateViaCache: 'none' })
+          .then((reg) => {
+            // Cek pembaruan setiap kali aplikasi dibuka atau kembali dari background
+            reg.update();
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') reg.update();
+            });
+          })
+          .catch(() => {});
+      }
+      loadData();
+    </script>
+  </body>
+</html>
