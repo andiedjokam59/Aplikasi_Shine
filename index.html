@@ -190,19 +190,32 @@
       .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
       .clay-btn {
-        border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; padding: 9px 16px;
         font-weight: 700; font-size: 0.82rem; cursor: pointer;
-        color: var(--ink); background: var(--surface-hi);
-        box-shadow: var(--btn-out); transition: transform 0.14s ease;
+        color: #f6fbff;
+        background: linear-gradient(145deg, #4b7496, #355672);
+        box-shadow: var(--btn-out); transition: transform 0.14s ease, filter 0.14s ease;
         display: inline-flex; align-items: center; gap: 7px;
       }
+      .clay-btn:hover { filter: brightness(1.06); }
       .clay-btn:active { transform: translateY(2px); }
       .clay-btn.primary {
-        color: #f4f9fb; border-color: rgba(255, 255, 255, 0.14);
-        background: linear-gradient(145deg, #3c647d, var(--rail-2));
+        color: #f4f9fb; border-color: rgba(255, 255, 255, 0.22);
+        background: linear-gradient(145deg, #2b6ee8, #1c4fb3);
       }
       .clay-btn.sm { padding: 6px 12px; font-size: 0.76rem; }
-      .clay-btn.danger { color: #fff; background: linear-gradient(145deg, #c75b5b, var(--danger)); border-color: transparent; }
+      .clay-btn.danger { color: #fff; background: linear-gradient(145deg, #d05858, #a73a3a); border-color: transparent; }
+      .clay-btn.success { color: #fff; background: linear-gradient(145deg, #269c73, #1a7354); border-color: transparent; }
+      .clay-btn.info { color: #fff; background: linear-gradient(145deg, #2f86a6, #1f617a); border-color: transparent; }
+      .clay-btn.violet { color: #fff; background: linear-gradient(145deg, #6b63d1, #4b44a8); border-color: transparent; }
+      .clay-btn.teal { color: #fff; background: linear-gradient(145deg, #2a8f8a, #1b6965); border-color: transparent; }
+      .clay-btn.amber { color: #fff; background: linear-gradient(145deg, #c9862c, #9e6215); border-color: transparent; }
+
+      #syncBtn { background: linear-gradient(145deg, #2f86a6, #1f617a); color: #fff; }
+      #themeBtn { background: linear-gradient(145deg, #6a5fa3, #4a407a); color: #fff; }
+      [data-theme="dark"] #themeBtn { background: linear-gradient(145deg, #d19438, #a36d1d); color: #fff; }
+      #addItemBtn { background: linear-gradient(145deg, #269c73, #1a7354); color: #fff; }
+      #printRekapBtn { background: linear-gradient(145deg, #6b63d1, #4b44a8); color: #fff; }
 
       /* Banner Hero */
       .banner {
@@ -395,15 +408,15 @@
           grid-template-columns: 1fr auto;
           align-items: center;
           gap: 8px;
-          padding: 8px;
+          padding: 10px;
         }
         .brand-logo-box {
-          height: 58px;
-          padding: 8px 12px;
+          height: 92px;
+          padding: 14px 16px;
         }
         .brand-logo-img {
-          max-width: 100%;
-          max-height: 100%;
+          max-width: 56px;
+          max-height: 56px;
           width: auto;
           height: auto;
           object-fit: contain;
@@ -1110,13 +1123,39 @@
         });
       });
 
-      // Formatter titik ribuan otomatis untuk semua kolom rupiah
+      // Formatter titik ribuan otomatis + auto-clear angka 0 saat fokus
       document.querySelectorAll('input.rupiah-inp').forEach((inp) => {
+        inp.addEventListener('focus', () => {
+          const n = parseRupiahInput(inp.value);
+          if (n === 0) inp.value = '';
+          requestAnimationFrame(() => inp.select?.());
+        });
         inp.addEventListener('input', () => {
           const n = parseRupiahInput(inp.value);
           inp.value = n ? fmtNum(n) : '';
           if (inp.id === 'iHarga') itemPreviewPrice.textContent = `Harga/pcs: ${fmt(n)}`;
           if (inp.id === 'dp') updateTotalDraft();
+        });
+        inp.addEventListener('blur', () => {
+          const n = parseRupiahInput(inp.value);
+          if (inp.id === 'dp' || inp.id === 'editPaid') {
+            inp.value = fmtNum(n);
+          } else if (!inp.value.trim() && inp.id !== 'eNominal') {
+            inp.value = '0';
+          }
+          if (inp.id === 'iHarga') itemPreviewPrice.textContent = `Harga/pcs: ${fmt(n)}`;
+          if (inp.id === 'dp') updateTotalDraft();
+        });
+      });
+
+      sizeInputs.forEach((inp) => {
+        inp.addEventListener('focus', () => {
+          if (Number(inp.value) === 0) inp.value = '';
+          requestAnimationFrame(() => inp.select?.());
+        });
+        inp.addEventListener('blur', () => {
+          if (inp.value === '' || Number(inp.value) < 0) inp.value = '0';
+          updateSizeTotalPreview();
         });
       });
 
@@ -1130,7 +1169,7 @@
 
       function ambilSizesAktif() {
         return sizeInputs
-          .map((inp) => ({ size: inp.dataset.size, qty: Math.max(Number(inp.value || 0), 0) }))
+          .map((inp) => ({ size: inp.dataset.size, qty: Math.max(parseInt(inp.value, 10) || 0, 0) }))
           .filter((x) => x.qty > 0);
       }
 
@@ -1362,9 +1401,9 @@
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${sisa > 0 ? `<button class="clay-btn sm primary" onclick="window.lunasi('${o.id}', ${sisa}, ${total})">Lunasi</button>` : ''}
-            <button class="clay-btn sm" onclick="window.cetakInvoice('${o.id}')">Cetak Nota</button>
-            <button class="clay-btn sm" onclick="window.downloadNotaJPG('${o.id}')">Download JPG</button>
+            ${sisa > 0 ? `<button class="clay-btn sm success" onclick="window.lunasi('${o.id}', ${sisa}, ${total})">Lunasi</button>` : ''}
+            <button class="clay-btn sm info" onclick="window.cetakInvoice('${o.id}')">Cetak Nota</button>
+            <button class="clay-btn sm violet" onclick="window.downloadNotaJPG('${o.id}')">Download JPG</button>
             ${!compact ? `<button class="clay-btn sm danger" onclick="window.hapusOrder('${o.id}')">Hapus</button>` : ''}
           </div>
         </div>`;
