@@ -1,5 +1,5 @@
 // Naikkan angka versi ini bila ingin memaksa pembersihan cache lama secara instan
-const CACHE_NAME = 'shine-pwa-v2';
+const CACHE_NAME = 'shine-pwa-v3';
 
 const APP_SHELL = [
   './',
@@ -7,6 +7,7 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './logoshine.png',
   './logo-s.png',
+  './icon.jpeg',
 ];
 
 // Install: simpan aset dasar & langsung aktif tanpa menunggu tab ditutup
