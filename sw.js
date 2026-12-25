@@ -1,9 +1,9 @@
 // Naikkan angka versi ini bila ingin memaksa pembersihan cache lama secara instan
-const CACHE_NAME = 'shine-pwa-v1';
+const CACHE_NAME = 'shine-pwa-v2';
 
 const APP_SHELL = [
   './',
-  './AplikasiShine2.html',
+  './index.html',
   './manifest.webmanifest',
   './logoshine.png',
   './logo-s.png',
@@ -55,7 +55,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() =>
-          caches.match(req).then((cached) => cached || caches.match('./AplikasiShine2.html'))
+          caches.match(req).then((cached) => cached || caches.match('./index.html'))
         )
     );
   }

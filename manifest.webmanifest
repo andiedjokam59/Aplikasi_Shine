@@ -2,7 +2,7 @@
   "name": "SHINE Screen Printing",
   "short_name": "SHINE",
   "description": "Aplikasi pencatatan pesanan, desain, cetak nota, dan rekap keuangan SHINE Screen Printing.",
-  "start_url": "./AplikasiShine2.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
