@@ -278,7 +278,19 @@
       .kpi small { font-size: 0.74rem; font-weight: 700; color: var(--muted); display: block; }
       .kpi strong { font-size: 1.24rem; font-weight: 800; display: block; letter-spacing: -0.01em; }
 
-      .page { display: none; }
+      .kpi.clickable {
+        cursor: pointer;
+        transition: transform 0.14s ease, filter 0.14s ease;
+      }
+      .kpi.clickable:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.03);
+      }
+      .kpi.clickable:active {
+        transform: translateY(1px);
+      }
+	  
+	  .page { display: none; }
       .page.active { display: grid; gap: 16px; }
 
       .panel {
@@ -926,13 +938,13 @@
               <label>Tahun <input id="rTahun" type="number" min="2020" max="2099" /></label>
             </div>
             <div class="kpis" style="margin-top:14px;">
-              <div class="kpi t-teal"><div class="kpi-top"><small>Pemasukan Bulan</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M6 13l6 6 6-6"/></svg></span></div><strong id="rMIn">Rp 0</strong></div>
-              <div class="kpi t-ice"><div class="kpi-top"><small>Pengeluaran Bulan</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 11l6-6 6 6"/></svg></span></div><strong id="rMOut">Rp 0</strong></div>
-              <div class="kpi t-sage"><div class="kpi-top"><small>Laba Bersih Bulan</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M4 13h4l2.5-6 5 12 2.5-6H20"/></svg></span></div><strong id="rMNet">Rp 0</strong></div>
-              <div class="kpi t-lav"><div class="kpi-top"><small>Infaq Rezeki (10% Laba)</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span></div><strong id="rMInfaq">Rp 0</strong></div>
-              <div class="kpi t-ice"><div class="kpi-top"><small>Pemasukan Tahun</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span></div><strong id="rYIn">Rp 0</strong></div>
-              <div class="kpi t-teal"><div class="kpi-top"><small>Pengeluaran Tahun</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7h8M8 17h8"/></svg></span></div><strong id="rYOut">Rp 0</strong></div>
-              <div class="kpi t-sage"><div class="kpi-top"><small>Laba Bersih Tahun</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg></span></div><strong id="rYNet">Rp 0</strong></div>
+              <div class="kpi t-teal clickable" onclick="window.bukaDetailRekap('bulan','in')" title="Klik untuk lihat rincian"><div class="kpi-top"><small>Pemasukan Bulan</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M6 13l6 6 6-6"/></svg></span></div><strong id="rMIn">Rp 0</strong></div>
+              <div class="kpi t-ice clickable" onclick="window.bukaDetailRekap('bulan','out')" title="Klik untuk lihat rincian"><div class="kpi-top"><small>Pengeluaran Bulan</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 11l6-6 6 6"/></svg></span></div><strong id="rMOut">Rp 0</strong></div>
+              <div class="kpi t-sage clickable" onclick="window.bukaDetailRekap('bulan','net')" title="Klik untuk lihat rincian"><div class="kpi-top"><small>Laba Bersih Bulan</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M4 13h4l2.5-6 5 12 2.5-6H20"/></svg></span></div><strong id="rMNet">Rp 0</strong></div>
+              <div class="kpi t-lav clickable" onclick="window.bukaDetailRekap('bulan','infaq')" title="Klik untuk lihat rincian"><div class="kpi-top"><small>Infaq Rezeki (10% Laba)</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span></div><strong id="rMInfaq">Rp 0</strong></div>
+              <div class="kpi t-ice clickable" onclick="window.bukaDetailRekap('tahun','in')" title="Klik untuk lihat rincian"><div class="kpi-top"><small>Pemasukan Tahun</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></span></div><strong id="rYIn">Rp 0</strong></div>
+              <div class="kpi t-teal clickable" onclick="window.bukaDetailRekap('tahun','out')" title="Klik untuk lihat rincian"><div class="kpi-top"><small>Pengeluaran Tahun</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7h8M8 17h8"/></svg></span></div><strong id="rYOut">Rp 0</strong></div>
+              <div class="kpi t-sage clickable" onclick="window.bukaDetailRekap('tahun','net')" title="Klik untuk lihat rincian"><div class="kpi-top"><small>Laba Bersih Tahun</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg></span></div><strong id="rYNet">Rp 0</strong></div>
             </div>
           </div>
         </section>
@@ -965,6 +977,21 @@
           <button type="submit" class="clay-btn primary">Simpan Perubahan</button>
         </div>
       </form>
+    </div>
+	
+	<!-- Modal Rincian Rekap Bulanan & Tahunan -->
+    <div id="rekapDetailModal" style="display:none;position:fixed;inset:0;z-index:998;background:rgba(10,18,24,.6);padding:16px;overflow:auto;align-items:center;justify-content:center;">
+      <div class="panel" style="width:100%;max-width:680px;max-height:86vh;overflow:auto;margin:auto;display:grid;gap:12px;">
+        <div class="panel-head" style="margin-bottom:0;">
+          <div>
+            <h3 id="rekapDetailTitle">Rincian Rekap</h3>
+            <div class="muted" id="rekapDetailSub"></div>
+          </div>
+          <button type="button" class="clay-btn sm danger" id="closeRekapModal">Tutup</button>
+        </div>
+        <div id="rekapDetailSummary" style="padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:0.86rem;font-weight:700;"></div>
+        <div id="rekapDetailBody" class="list"></div>
+      </div>
     </div>
 
     <div id="printArea"></div>
@@ -1199,6 +1226,11 @@
       [kategoriItem, modelLengan, jenisKain, ...addonChecks].forEach((el) => el.addEventListener('change', syncItemBuilderUI));
       syncItemBuilderUI();
 
+      function isBigSize(sizeLabel) {
+        const norm = String(sizeLabel || '').trim().toUpperCase().replace(/\s+/g, '');
+        return ['XXL', '2XL', 'XXXL', '3XL', '4XL', '5XL'].includes(norm);
+      }
+
       addItemBtn.addEventListener('click', () => {
         const kat = kategoriItem.value;
         const sizesAktif = ambilSizesAktif();
@@ -1206,9 +1238,8 @@
         msg.textContent = '';
 
         const unit = Math.max(parseRupiahInput(iHarga.value), 0);
-        const qtyVal = sizesAktif.reduce((s, x) => s + x.qty, 0);
-        const upchargeTotal = sizesAktif.reduce((s, x) => s + x.qty * getUpchargePerSize(x.size, kat), 0);
-        const subtotal = qtyVal * unit + upchargeTotal;
+        const regularSizes = sizesAktif.filter((x) => !isBigSize(x.size));
+        const bigSizes = sizesAktif.filter((x) => isBigSize(x.size));
 
         let baseName = '';
         let material = '';
@@ -1231,21 +1262,55 @@
           material = 'Request';
         }
 
-        const sizeSummary = sizesAktif.map((x) => `${x.size}:${x.qty}`).join(', ');
         const note = toTitleCase(itemNote.value);
-        const itemName = `${baseName}${note ? ` — ${note}` : ''}`;
-        const desc = `${baseName} (${material}) [${sizeSummary}]${note ? ` — ${note}` : ''}`;
+        const suffixNote = note ? ` — ${note}` : '';
 
-        draftItems.push({
-          desc,
-          itemName,
-          material,
-          sizesText: sizeSummary,
-          qty: qtyVal,
-          unit,
-          subtotal,
-          sizes: sizesAktif,
-        });
+        if (regularSizes.length) {
+          const regQty = regularSizes.reduce((s, x) => s + x.qty, 0);
+          const regSubtotal = regQty * unit;
+          const regSummary = regularSizes.map((x) => `${x.size}:${x.qty}`).join(', ');
+          const regName = `${baseName}${suffixNote}`;
+          draftItems.push({
+            desc: `${baseName} (${material}) [${regSummary}]${suffixNote}`,
+            itemName: regName,
+            material,
+            sizesText: regSummary,
+            qty: regQty,
+            unit,
+            subtotal: regSubtotal,
+            sizes: regularSizes,
+          });
+        }
+
+        if (bigSizes.length) {
+          const bigByTier = new Map();
+          for (const sz of bigSizes) {
+            const upcharge = getUpchargePerSize(sz.size, kat);
+            const tierUnit = unit + upcharge;
+            const cur = bigByTier.get(tierUnit) || { unit: tierUnit, upcharge, sizes: [] };
+            cur.sizes.push(sz);
+            bigByTier.set(tierUnit, cur);
+          }
+
+          for (const group of bigByTier.values()) {
+            const bigQty = group.sizes.reduce((s, x) => s + x.qty, 0);
+            const bigSubtotal = bigQty * group.unit;
+            const bigSummary = group.sizes.map((x) => `${x.size}:${x.qty}`).join(', ');
+            const tierTag = group.upcharge > 0 ? ` (Size Besar +${fmtNum(group.upcharge)})` : ' (Size Besar)';
+            const bigName = `${baseName}${tierTag}${suffixNote}`;
+            draftItems.push({
+              desc: `${baseName}${tierTag} (${material}) [${bigSummary}]${suffixNote}`,
+              itemName: bigName,
+              material,
+              sizesText: bigSummary,
+              qty: bigQty,
+              unit: group.unit,
+              subtotal: bigSubtotal,
+              sizes: group.sizes,
+            });
+          }
+        }
+
         sizeInputs.forEach((inp) => { inp.value = '0'; });
         itemNote.value = '';
         addonChecks.forEach((c) => { c.checked = false; });
@@ -1570,7 +1635,9 @@
         const designSrc = designAsset?.src || null;
 
         const rowsHtml = items.map((it) => {
-          const avgUnit = it.qty > 0 ? Math.round(Number(it.subtotal || it.qty * it.unit) / it.qty) : Number(it.unit || 0);
+          const unitPrice = Number(it.unit) > 0
+            ? Number(it.unit)
+            : (it.qty > 0 ? Math.round(Number(it.subtotal || 0) / it.qty) : 0);
           const part = splitItemForNota(it);
           const showMaterialInline = materialLabel === 'Campuran' && part.material ? ` <span style="color:#555;">(${esc(part.material)})</span>` : '';
           return `
@@ -1578,7 +1645,7 @@
               <td class="qty">${fmtNum(it.qty)}</td>
               <td style="word-break:break-word;">${esc(part.name)}${showMaterialInline}</td>
               <td class="size-col" style="word-break:break-word;">${esc(part.sizesText)}</td>
-              <td class="price num">${fmtNum(avgUnit)}</td>
+              <td class="price num">${fmtNum(unitPrice)}</td>
               <td class="sub num">${fmtNum(it.subtotal)}</td>
             </tr>
           `;
@@ -1853,6 +1920,104 @@
       }
 
       loadData();
+	  
+	  const rekapDetailModal = document.getElementById('rekapDetailModal');
+      const closeRekapModal = document.getElementById('closeRekapModal');
+      closeRekapModal?.addEventListener('click', () => { rekapDetailModal.style.display = 'none'; });
+      rekapDetailModal?.addEventListener('click', (e) => {
+        if (e.target === rekapDetailModal) rekapDetailModal.style.display = 'none';
+      });
+
+      window.bukaDetailRekap = (periode, jenis) => {
+        const ym = rBulan.value || today().slice(0, 7);
+        const yr = String(rTahun.value || new Date().getFullYear());
+        const key = periode === 'bulan' ? ym : yr;
+        const labelPeriode = periode === 'bulan' ? `Bulan ${ym}` : `Tahun ${yr}`;
+
+        const listIn = orders.filter((x) => (x.created_at || '').startsWith(key));
+        const listOut = expenses.filter((x) => (x.expense_date || '').startsWith(key));
+        const sumIn = listIn.reduce((s, x) => s + Number(x.paid_amount || 0), 0);
+        const sumOut = listOut.reduce((s, x) => s + Number(x.amount || 0), 0);
+        const net = sumIn - sumOut;
+        const infaq = net > 0 ? Math.round(net * 0.1) : 0;
+
+        const titleMap = {
+          in: `Rincian Pemasukan — ${labelPeriode}`,
+          out: `Rincian Pengeluaran — ${labelPeriode}`,
+          net: `Rincian Laba Bersih — ${labelPeriode}`,
+          infaq: `Rincian Infaq Rezeki (10%) — ${labelPeriode}`,
+        };
+
+        rekapDetailTitle.textContent = titleMap[jenis] || `Rincian — ${labelPeriode}`;
+        rekapDetailSub.textContent = `${listIn.length} transaksi masuk · ${listOut.length} transaksi keluar`;
+
+        const renderInHtml = () => listIn.map((o) => {
+          const tgl = esc((o.created_at || '').slice(0, 10));
+          return `<div class="row">
+            <div><strong>${esc(o.spk_number)}</strong> · ${esc(o.customer_name)}<br><span class="muted">${tgl} · WA: ${esc(o.customer_phone || '-')}</span></div>
+            <strong style="color:#1a7354;">+ ${fmt(o.paid_amount || 0)}</strong>
+          </div>`;
+        }).join('') || '<div class="muted">Belum ada pemasukan pada periode ini.</div>';
+
+        const renderOutHtml = () => listOut.map((e) => `
+          <div class="row">
+            <div><strong>${esc(e.notes || e.category)}</strong><br><span class="muted">${esc(e.expense_date || '-')}</span></div>
+            <strong style="color:#a73a3a;">- ${fmt(e.amount || 0)}</strong>
+          </div>
+        `).join('') || '<div class="muted">Belum ada pengeluaran pada periode ini.</div>';
+
+        if (periode === 'tahun') {
+          const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+          const perBulan = NAMA_BULAN.map((namaBln, idx) => {
+            const ymKey = `${yr}-${String(idx + 1).padStart(2, '0')}`;
+            const bInList = listIn.filter((x) => (x.created_at || '').startsWith(ymKey));
+            const bOutList = listOut.filter((x) => (x.expense_date || '').startsWith(ymKey));
+            const bIn = bInList.reduce((s, x) => s + Number(x.paid_amount || 0), 0);
+            const bOut = bOutList.reduce((s, x) => s + Number(x.amount || 0), 0);
+            return { namaBln, ymKey, bIn, bOut, bNet: bIn - bOut, cntIn: bInList.length, cntOut: bOutList.length };
+          }).filter((b) => b.cntIn > 0 || b.cntOut > 0);
+
+          if (jenis === 'in') {
+            rekapDetailSummary.innerHTML = `Total Pemasukan Tahun ${esc(yr)}: ${fmt(sumIn)}`;
+            rekapDetailBody.innerHTML = perBulan.filter((b) => b.bIn > 0 || b.cntIn > 0).map((b) => `
+              <div class="row">
+                <div><strong>${b.namaBln} ${esc(yr)}</strong><br><span class="muted">${b.cntIn} transaksi masuk</span></div>
+                <strong style="color:#1a7354;">+ ${fmt(b.bIn)}</strong>
+              </div>
+            `).join('') || '<div class="muted">Belum ada pemasukan pada tahun ini.</div>';
+          } else if (jenis === 'out') {
+            rekapDetailSummary.innerHTML = `Total Pengeluaran Tahun ${esc(yr)}: ${fmt(sumOut)}`;
+            rekapDetailBody.innerHTML = perBulan.filter((b) => b.bOut > 0 || b.cntOut > 0).map((b) => `
+              <div class="row">
+                <div><strong>${b.namaBln} ${esc(yr)}</strong><br><span class="muted">${b.cntOut} transaksi keluar</span></div>
+                <strong style="color:#a73a3a;">- ${fmt(b.bOut)}</strong>
+              </div>
+            `).join('') || '<div class="muted">Belum ada pengeluaran pada tahun ini.</div>';
+          } else {
+            rekapDetailSummary.innerHTML = `Pemasukan ${fmt(sumIn)} − Pengeluaran ${fmt(sumOut)} = <strong>Laba Bersih ${fmt(net)}</strong>`;
+            rekapDetailBody.innerHTML = perBulan.map((b) => `
+              <div class="row">
+                <div><strong>${b.namaBln} ${esc(yr)}</strong><br><span class="muted">Masuk ${fmt(b.bIn)} · Keluar ${fmt(b.bOut)}</span></div>
+                <strong style="color:${b.bNet >= 0 ? '#1a7354' : '#a73a3a'};">${b.bNet >= 0 ? '+' : ''}${fmt(b.bNet)}</strong>
+              </div>
+            `).join('') || '<div class="muted">Belum ada transaksi pada tahun ini.</div>';
+          }
+        } else if (jenis === 'in') {
+          rekapDetailSummary.innerHTML = `Total Pemasukan: ${fmt(sumIn)}`;
+          rekapDetailBody.innerHTML = renderInHtml();
+        } else if (jenis === 'out') {
+          rekapDetailSummary.innerHTML = `Total Pengeluaran: ${fmt(sumOut)}`;
+          rekapDetailBody.innerHTML = renderOutHtml();
+        } else if (jenis === 'infaq') {
+          rekapDetailSummary.innerHTML = `Pemasukan ${fmt(sumIn)} − Pengeluaran ${fmt(sumOut)} = Laba ${fmt(net)} · Infaq 10%: <strong>${fmt(infaq)}</strong>`;
+          rekapDetailBody.innerHTML = `<div class="muted" style="font-weight:700;">Dasar Pemasukan:</div>${renderInHtml()}<div class="muted" style="font-weight:700;margin-top:8px;">Dasar Pengeluaran:</div>${renderOutHtml()}`;
+        } else {
+          rekapDetailSummary.innerHTML = `Pemasukan ${fmt(sumIn)} − Pengeluaran ${fmt(sumOut)} = <strong>Laba Bersih ${fmt(net)}</strong>`;
+          rekapDetailBody.innerHTML = `<div class="muted" style="font-weight:700;">Pemasukan:</div>${renderInHtml()}<div class="muted" style="font-weight:700;margin-top:8px;">Pengeluaran:</div>${renderOutHtml()}`;
+        }
+
+        rekapDetailModal.style.display = 'flex';
+      };
     </script>
   </body>
 </html>
