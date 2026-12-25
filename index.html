@@ -151,12 +151,41 @@
       }
       .rail-foot small { color: var(--rail-muted); font-size: 0.73rem; line-height: 1.45; }
 
+      .menu-btn {
+        display: none;
+        width: 40px; height: 40px; flex: 0 0 auto;
+        border: 1px solid var(--line); border-radius: 13px;
+        background: var(--surface-hi); color: var(--ink);
+        box-shadow: var(--btn-out);
+        align-items: center; justify-content: center;
+        cursor: pointer;
+      }
+      .menu-btn:active { transform: translateY(1px); }
+
+      .drawer-backdrop {
+        display: none;
+        position: fixed; inset: 0; z-index: 980;
+        background: rgba(10, 18, 24, 0.52);
+        backdrop-filter: blur(2px);
+      }
+      .drawer-backdrop.open { display: block; }
+
+      .rail-close {
+        display: none;
+        margin-left: auto;
+        border: 0; border-radius: 10px;
+        background: rgba(255, 255, 255, 0.12);
+        color: var(--rail-ink);
+        padding: 6px 10px; font-weight: 700; cursor: pointer;
+      }
+
       /* Main Area */
       .main { padding: 20px 22px 36px; display: grid; gap: 16px; align-content: start; }
 
       .topbar {
         display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
       }
+      .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
       .page-h1 { margin: 0; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
       .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
@@ -258,13 +287,82 @@
       input:focus, select:focus, textarea:focus { border-color: var(--accent); }
       input.cap-words { text-transform: capitalize; }
 
-      .addon-box {
-        margin-top: 12px; padding: 14px; border-radius: 18px;
-        background: var(--surface); box-shadow: var(--clay-in); border: 1px solid var(--line);
+      #page-pesanan-baru .panel {
+        background: linear-gradient(160deg, var(--surface-hi) 0%, var(--surface) 100%);
       }
-      .addon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; margin-top: 8px; }
-      .chk { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); cursor: pointer; }
+      #page-pesanan-baru .panel-head {
+        padding-bottom: 10px;
+        border-bottom: 1px solid color-mix(in srgb, var(--rail) 18%, transparent);
+      }
+      #page-pesanan-baru .panel-head h3 {
+        color: var(--rail);
+      }
+      [data-theme="dark"] #page-pesanan-baru .panel-head h3 {
+        color: #cfe0ea;
+      }
+
+      .addon-box {
+        margin-top: 14px; padding: 15px 16px; border-radius: 20px;
+        background: linear-gradient(145deg, color-mix(in srgb, var(--c-ice) 68%, var(--surface-hi)), color-mix(in srgb, var(--c-teal) 24%, var(--surface)));
+        box-shadow: var(--clay-in), 0 6px 14px rgba(27, 43, 56, 0.08);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--rail);
+      }
+      [data-theme="dark"] .addon-box {
+        background: linear-gradient(145deg, color-mix(in srgb, var(--rail) 55%, var(--surface)), color-mix(in srgb, var(--c-teal) 32%, var(--surface-hi)));
+        border-left-color: #7db4ba;
+      }
+      .addon-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; margin-top: 10px; }
+      .chk {
+        flex-direction: row; align-items: center; gap: 8px; color: var(--ink); cursor: pointer;
+        padding: 7px 10px; border-radius: 12px;
+        background: rgba(255, 255, 255, 0.48);
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      [data-theme="dark"] .chk {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+      .chk:has(input:checked) {
+        background: linear-gradient(145deg, color-mix(in srgb, var(--c-teal) 35%, #fff), var(--c-ice));
+        border-color: var(--rail);
+        color: var(--ink);
+      }
+      [data-theme="dark"] .chk:has(input:checked) {
+        background: linear-gradient(145deg, #356d75, #2b4152);
+        border-color: #9ecbd0;
+        color: #f4f9fb;
+      }
       .chk input { width: 16px; height: 16px; box-shadow: none; accent-color: var(--rail); }
+
+      #page-pesanan-baru .sz-inp {
+        background: linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--c-ice) 55%, var(--surface)));
+        font-weight: 700;
+        text-align: center;
+      }
+      [data-theme="dark"] #page-pesanan-baru .sz-inp {
+        background: linear-gradient(180deg, #2d3f4e, #22303c);
+      }
+
+      .order-items-box {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 18px;
+        background: color-mix(in srgb, var(--c-sage) 18%, var(--surface));
+        border: 1px solid var(--line);
+      }
+      .order-summary-bar {
+        margin-top: 14px;
+        padding: 12px 16px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, color-mix(in srgb, var(--c-lav) 26%, var(--surface-hi)), color-mix(in srgb, var(--c-ice) 65%, var(--surface)));
+        border: 1px solid var(--line);
+        box-shadow: var(--clay-in);
+      }
+      [data-theme="dark"] .order-summary-bar {
+        background: linear-gradient(135deg, color-mix(in srgb, var(--c-lav) 35%, var(--surface)), var(--surface-hi));
+      }
 
       .list { display: grid; gap: 10px; }
       .row {
@@ -280,12 +378,39 @@
 
       @media (max-width: 900px) {
         .app { grid-template-columns: minmax(0, 1fr); width: 100%; margin: 0; min-height: 100vh; border: 0; border-radius: 0; overflow: clip; }
-        .rail { padding: 12px 14px 10px; gap: 10px; }
-        .profile { padding: 7px; }
-        .brand-logo-box { height: 54px; }
-        .nav { display: flex; gap: 7px; overflow-x: auto; overscroll-behavior-x: contain; padding: 2px 2px 8px; scrollbar-width: thin; }
-        .nav-btn { flex: 0 0 auto; width: auto; white-space: nowrap; padding: 10px 12px; font-size: .78rem; }
-        .rail-foot { display: none; }
+        .menu-btn { display: inline-flex; }
+        .rail-close { display: inline-flex; align-items: center; justify-content: center; }
+        .rail {
+          position: fixed; top: 0; left: 0; bottom: 0; z-index: 990;
+          width: min(276px, 82vw);
+          padding: 16px 14px; gap: 12px;
+          overflow-y: auto;
+          transform: translateX(-104%);
+          transition: transform 0.22s ease;
+          box-shadow: 10px 0 28px rgba(0, 0, 0, 0.35);
+        }
+        .rail.open { transform: translateX(0); }
+        .profile {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          align-items: center;
+          gap: 8px;
+          padding: 8px;
+        }
+        .brand-logo-box {
+          height: 58px;
+          padding: 8px 12px;
+        }
+        .brand-logo-img {
+          max-width: 100%;
+          max-height: 100%;
+          width: auto;
+          height: auto;
+          object-fit: contain;
+        }
+        .nav { display: grid; gap: 7px; overflow: visible; padding: 0; }
+        .nav-btn { width: 100%; white-space: normal; padding: 11px 13px; font-size: .84rem; }
+        .rail-foot { display: grid; }
         .main { min-width: 0; padding: 16px 14px 28px; gap: 14px; }
         .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         .banner { grid-template-columns: minmax(0, 1fr); padding: 18px; }
@@ -337,15 +462,13 @@
       /* Print Nota SHINE (Efisien & Mudah Dipahami Pelanggan) */
       #printArea { display: none; }
       @media print {
-        @page { size: A4 portrait; margin: 8mm; }
+        @page { size: 215mm 330mm portrait; margin: 6mm; }
         html, body { width: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; color: #111 !important; }
         body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .app, #editOrderModal { display: none !important; }
         #printArea { display: block !important; position: static !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; color: #111 !important; }
-        #printArea .nota-sheet { width: 100% !important; max-width: none !important; margin: 0 auto !important; padding: 5mm !important; box-shadow: none !important; }
-        #printArea .nota-table-wrap, #printArea .nota-bottom, #printArea .nota-kop, #printArea .nota-meta { break-inside: avoid; page-break-inside: avoid; }
-        #printArea table { page-break-inside: auto; }
-        #printArea tr { break-inside: avoid; page-break-inside: avoid; }
+        #printArea .nota-sheet { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 10mm 4mm 6mm 4mm !important; box-shadow: none !important; }
+        #printArea .nota-table-wrap, #printArea .nota-bottom, #printArea .nota-kop, #printArea .nota-meta, #printArea .nota-material-bar { break-inside: avoid; page-break-inside: avoid; }
         #printArea img { max-width: 100% !important; }
       }
 
@@ -392,27 +515,40 @@
         font-weight: 700;
       }
 
+      .nota-sheet {
+        position: relative;
+        background: #fff;
+        color: #111;
+        font-family: "Plus Jakarta Sans", Arial, sans-serif;
+        font-size: 11px;
+        min-height: 110mm;
+      }
       .nota-table-wrap {
         position: relative;
         margin-top: 0;
         border: 1.6px solid #111;
         border-top: 0;
-        overflow: hidden;
+        overflow: visible;
       }
       .nota-watermark {
         position: absolute;
         inset: 0;
-        display: grid;
-        place-items: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         pointer-events: none;
         z-index: 0;
+        overflow: visible;
       }
       .nota-watermark img {
-        width: 58%;
-        max-height: 82%;
+        width: auto;
+        height: auto;
+        max-width: 340px;
+        max-height: 150px;
         object-fit: contain;
-        opacity: 0.16;
-        filter: grayscale(20%);
+        opacity: 0.09;
+        filter: grayscale(25%);
+        transform: translateY(14px);
       }
       table.nota-tbl {
         position: relative;
@@ -493,8 +629,9 @@
     </style>
   </head>
   <body>
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
     <div class="app">
-      <aside class="rail">
+      <aside class="rail" id="railDrawer" aria-label="Sidebar navigasi">
         <div class="profile" title="SHINE Screen Printing">
           <div class="brand-logo-box">
             <img
@@ -504,6 +641,7 @@
               onerror="this.onerror=null;this.src='./logoshine.png';"
             />
           </div>
+          <button class="rail-close" id="closeDrawerBtn" type="button" aria-label="Tutup menu">✕</button>
         </div>
 
         <nav class="nav" aria-label="Menu utama">
@@ -538,7 +676,12 @@
 
       <main class="main">
         <header class="topbar">
-          <h1 class="page-h1" id="pageTitle">Dashboard SHINE</h1>
+          <div class="topbar-left">
+            <button class="menu-btn" id="openDrawerBtn" type="button" aria-label="Buka menu" aria-expanded="false">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+            <h1 class="page-h1" id="pageTitle">Dashboard SHINE</h1>
+          </div>
           <div class="top-actions">
             <button class="clay-btn sm" id="syncBtn" type="button">
               <svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15.5-6.36L3 8m0-5v5h5M3 12a9 9 0 0 0 15.5 6.36L21 16m0 5v-5h-5"/></svg>
@@ -546,7 +689,7 @@
             </button>
             <button class="clay-btn sm" id="themeBtn" type="button">
               <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-              Dark Mode
+              Dark
             </button>
           </div>
         </header>
@@ -709,8 +852,8 @@
               </div>
             </div>
 
-            <div style="margin-top:14px;">
-              <div class="muted" style="margin-bottom:8px;font-weight:700;">Item dalam Nota Ini:</div>
+            <div class="order-items-box">
+              <div class="muted" style="margin-bottom:8px;font-weight:700;color:var(--ink);">Item dalam Nota Ini:</div>
               <div id="draftItems" class="list"></div>
             </div>
 
@@ -718,8 +861,8 @@
               <label>DP / Sudah Bayar (Rp) <input id="dp" class="rupiah-inp" type="text" inputmode="numeric" value="0" required /></label>
             </div>
 
-            <div class="panel-head" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;">
-              <div id="calcText" class="muted">Total: Rp 0 · Sisa: Rp 0</div>
+            <div class="panel-head order-summary-bar">
+              <div id="calcText" style="font-weight:800;color:var(--ink);">Total: Rp 0 · Sisa: Rp 0</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button class="clay-btn" type="submit" data-print="0">Simpan</button>
                 <button class="clay-btn primary" type="submit" data-print="1">Simpan &amp; Cetak Nota</button>
@@ -831,14 +974,29 @@
 
       const navBtns = [...document.querySelectorAll('.nav-btn')];
       const pages = [...document.querySelectorAll('.page')];
+      const railDrawer = document.getElementById('railDrawer');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const openDrawerBtn = document.getElementById('openDrawerBtn');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+      function setDrawerOpen(open) {
+        railDrawer?.classList.toggle('open', open);
+        drawerBackdrop?.classList.toggle('open', open);
+        openDrawerBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
       function bukaMenu(key) {
         navBtns.forEach((b) => b.classList.toggle('active', b.dataset.page === key));
         pages.forEach((p) => p.classList.toggle('active', p.id === `page-${key}`));
         pageTitle.textContent = PAGE_TITLES[key] || 'Dashboard SHINE';
         localStorage.setItem('konveksi_page', key);
+        setDrawerOpen(false);
       }
       window.bukaMenu = bukaMenu;
       navBtns.forEach((b) => b.addEventListener('click', () => bukaMenu(b.dataset.page)));
+      openDrawerBtn?.addEventListener('click', () => setDrawerOpen(true));
+      closeDrawerBtn?.addEventListener('click', () => setDrawerOpen(false));
+      drawerBackdrop?.addEventListener('click', () => setDrawerOpen(false));
       bukaMenu(localStorage.getItem('konveksi_page') || 'ringkasan');
 
       const root = document.documentElement;
@@ -849,8 +1007,8 @@
         localStorage.setItem('konveksi_theme', next);
         const isDark = next === 'dark';
         themeBtn.innerHTML = isDark
-          ? '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>Light Mode'
-          : '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Dark Mode';
+          ? '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>Light'
+          : '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Dark';
         if (metaTheme) metaTheme.setAttribute('content', isDark ? '#1c2730' : '#9fb2be');
       }
       applyTheme(localStorage.getItem('konveksi_theme') || 'light');
@@ -1372,20 +1530,15 @@
         const logoSrc = logoAsset;
         const designSrc = designAsset?.src || null;
 
-        const minRows = Math.max(8, items.length);
-        const rowsHtml = Array.from({ length: minRows }, (_, i) => {
-          const it = items[i];
-          if (!it) {
-            return `<tr><td class="qty">&nbsp;</td><td>&nbsp;</td><td class="size-col">&nbsp;</td><td class="price">&nbsp;</td><td class="sub">&nbsp;</td></tr>`;
-          }
+        const rowsHtml = items.map((it) => {
           const avgUnit = it.qty > 0 ? Math.round(Number(it.subtotal || it.qty * it.unit) / it.qty) : Number(it.unit || 0);
           const part = splitItemForNota(it);
           const showMaterialInline = materialLabel === 'Campuran' && part.material ? ` <span style="color:#555;">(${esc(part.material)})</span>` : '';
           return `
             <tr>
               <td class="qty">${fmtNum(it.qty)}</td>
-              <td>${esc(part.name)}${showMaterialInline}</td>
-              <td class="size-col">${esc(part.sizesText)}</td>
+              <td style="word-break:break-word;">${esc(part.name)}${showMaterialInline}</td>
+              <td class="size-col" style="word-break:break-word;">${esc(part.sizesText)}</td>
               <td class="price num">${fmtNum(avgUnit)}</td>
               <td class="sub num">${fmtNum(it.subtotal)}</td>
             </tr>
@@ -1393,8 +1546,11 @@
         }).join('');
 
         return `
-          <div class="nota-sheet" style="width:760px;padding:24px;background:#fff;box-sizing:border-box;">
-            <div class="nota-kop">
+          <div class="nota-sheet" style="width:760px;min-height:360px;padding:12px 14px 14px;background:#fff;box-sizing:border-box;">
+            <div class="nota-watermark">
+              <img src="${logoSrc}" alt="" />
+            </div>
+            <div class="nota-kop" style="position:relative;z-index:1;">
               <div>
                 <img class="nota-logo" src="${logoSrc}" alt="SHINE Screen Printing" />
                 <div class="nota-addr">
@@ -1429,10 +1585,7 @@
               <span>${esc(materialLabel)}</span>
             </div>
 
-            <div class="nota-table-wrap">
-              <div class="nota-watermark">
-                <img src="${logoSrc}" alt="" />
-              </div>
+            <div class="nota-table-wrap" style="z-index:1;">
               <table class="nota-tbl">
                 <thead>
                   <tr>
