@@ -22,49 +22,49 @@
     <style>
       :root,
       [data-theme="light"] {
-        --bg: #9fb2be;
-        --bg-2: #b8c7d1;
-        --rail: #364e62;
-        --rail-2: #2b4052;
-        --surface: #c6d3dc;
-        --surface-hi: #d7e2e9;
-        --ink: #17242e;
-        --muted: #435766;
-        --rail-ink: #eef4f7;
-        --rail-muted: #a9bcc8;
-        --line: rgba(255, 255, 255, 0.45);
-        --clay-out: 10px 12px 22px rgba(27, 43, 56, 0.22), -6px -6px 14px rgba(255, 255, 255, 0.48);
-        --clay-in: inset 0 2px 3px rgba(255, 255, 255, 0.65), inset 0 -3px 6px rgba(27, 43, 56, 0.16);
-        --btn-out: 5px 6px 12px rgba(20, 34, 46, 0.28), -3px -3px 8px rgba(255, 255, 255, 0.35);
-        --c-teal: #7db4ba;
-        --c-ice: #dce8ef;
-        --c-lav: #9fa3c7;
-        --c-sage: #8bb5ab;
-        --accent: #1d63e6;
-        --danger: #b84a4a;
+        --bg: #dfe6ee;
+        --bg-2: #eef2f7;
+        --rail: #101822;
+        --rail-2: #0a1017;
+        --surface: #e8edf3;
+        --surface-hi: #f7f9fc;
+        --ink: #111b26;
+        --muted: #526275;
+        --rail-ink: #f4f8fc;
+        --rail-muted: #8ea3b8;
+        --line: rgba(255, 255, 255, 0.85);
+        --clay-out: 12px 14px 24px rgba(15, 28, 44, 0.14), -9px -9px 18px rgba(255, 255, 255, 0.96);
+        --clay-in: inset 3px 3px 7px rgba(15, 28, 44, 0.12), inset -3px -3px 7px rgba(255, 255, 255, 0.92);
+        --btn-out: 6px 7px 14px rgba(15, 28, 44, 0.16), -5px -5px 12px rgba(255, 255, 255, 0.95);
+        --c-teal: #dceeff;
+        --c-ice: #eef3f8;
+        --c-lav: #dfe8f7;
+        --c-sage: #e2f1f8;
+        --accent: #009dff;
+        --danger: #c64545;
       }
 
       [data-theme="dark"] {
-        --bg: #1c2730;
-        --bg-2: #253440;
-        --rail: #141d24;
-        --rail-2: #10171d;
-        --surface: #263542;
-        --surface-hi: #2f4150;
-        --ink: #eaf2f6;
-        --muted: #9eb2c0;
-        --rail-ink: #eef4f7;
-        --rail-muted: #8298a8;
-        --line: rgba(255, 255, 255, 0.1);
-        --clay-out: 10px 12px 24px rgba(6, 11, 15, 0.55), -4px -4px 12px rgba(255, 255, 255, 0.04);
-        --clay-in: inset 0 2px 2px rgba(255, 255, 255, 0.12), inset 0 -3px 6px rgba(0, 0, 0, 0.45);
-        --btn-out: 5px 6px 14px rgba(5, 9, 13, 0.5), -2px -2px 6px rgba(255, 255, 255, 0.05);
-        --c-teal: #356d75;
-        --c-ice: #3a5263;
-        --c-lav: #4d5278;
-        --c-sage: #3b6961;
-        --accent: #4c8c9c;
-        --danger: #d46a6a;
+        --bg: #0a1017;
+        --bg-2: #121c27;
+        --rail: #070b10;
+        --rail-2: #05080c;
+        --surface: #111923;
+        --surface-hi: #182330;
+        --ink: #eef6ff;
+        --muted: #8aa3bd;
+        --rail-ink: #f0f7ff;
+        --rail-muted: #6f88a3;
+        --line: rgba(0, 179, 255, 0.18);
+        --clay-out: 12px 14px 26px rgba(2, 5, 9, 0.78), -5px -5px 14px rgba(34, 58, 86, 0.28);
+        --clay-in: inset 3px 3px 8px rgba(2, 5, 9, 0.72), inset -2px -2px 6px rgba(56, 152, 255, 0.14);
+        --btn-out: 6px 8px 16px rgba(2, 5, 9, 0.7), -3px -3px 8px rgba(45, 86, 130, 0.22);
+        --c-teal: #0e2d44;
+        --c-ice: #142233;
+        --c-lav: #162640;
+        --c-sage: #0f293a;
+        --accent: #00b3ff;
+        --danger: #e06666;
       }
 
       * { box-sizing: border-box; }
@@ -73,7 +73,22 @@
         font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
         color: var(--ink);
         background: linear-gradient(145deg, var(--bg-2), var(--bg));
-        transition: background 0.25s ease, color 0.25s ease;
+        transition: background 0.72s cubic-bezier(0.22, 1, 0.36, 1), color 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .app, .rail, .panel, .kpi, .banner, .row, .clay-btn, .nav-btn, input, select, textarea, .addon-box, .order-items-box, .order-summary-bar {
+        transition:
+          background 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+          background-color 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+          color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html, body, .app, .rail, .panel, .kpi, .banner, .row, .clay-btn, .nav-btn, input, select, textarea, .page.active {
+          transition: none !important;
+          animation: none !important;
+        }
       }
 
       .ico {
@@ -86,16 +101,16 @@
         max-width: 1180px;
         margin: 14px auto;
         min-height: calc(100vh - 28px);
-        border-radius: 30px;
+        border-radius: 34px;
         overflow: hidden;
         display: grid;
         grid-template-columns: 256px 1fr;
-        background: var(--surface);
+        background: linear-gradient(155deg, var(--surface-hi), var(--surface));
         box-shadow: var(--clay-out);
         border: 1px solid var(--line);
       }
 
-      /* Sidebar Clay */
+      /* Sidebar 3D Neumorphic Dark */
       .rail {
         background: linear-gradient(180deg, var(--rail), var(--rail-2));
         color: var(--rail-ink);
@@ -103,6 +118,7 @@
         display: flex;
         flex-direction: column;
         gap: 14px;
+        box-shadow: inset -4px 0 12px rgba(0, 0, 0, 0.35);
       }
       .profile {
         display: flex; align-items: center; justify-content: center;
@@ -131,17 +147,19 @@
         font-weight: 700; font-size: 0.86rem;
         color: var(--rail-muted); background: transparent;
         display: flex; align-items: center; gap: 10px;
-        transition: all 0.18s ease;
       }
       .nav-btn:hover { color: var(--rail-ink); background: rgba(255, 255, 255, 0.06); }
       .nav-btn.active {
-        color: var(--ink);
-        background: linear-gradient(145deg, #e6eff4, #b6c8d3);
-        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28), inset 0 2px 2px rgba(255, 255, 255, 0.8);
+        color: #f4fbff;
+        background: linear-gradient(145deg, #0b243a, #071624);
+        border: 1px solid rgba(0, 179, 255, 0.65);
+        box-shadow: 0 0 16px rgba(0, 179, 255, 0.35), inset 0 1px 2px rgba(120, 220, 255, 0.45);
       }
       [data-theme="dark"] .nav-btn.active {
-        color: #eef5f8;
-        background: linear-gradient(145deg, #3e5b70, #2b4152);
+        color: #eef9ff;
+        background: linear-gradient(145deg, #0e3252, #091d30);
+        border: 1px solid rgba(0, 195, 255, 0.72);
+        box-shadow: 0 0 18px rgba(0, 179, 255, 0.32), inset 0 1px 2px rgba(140, 228, 255, 0.35);
       }
 
       .rail-foot {
@@ -195,7 +213,7 @@
         font-weight: 700; font-size: 0.82rem; cursor: pointer;
         color: #f6fbff;
         background: linear-gradient(145deg, #4b7496, #355672);
-        box-shadow: var(--btn-out); transition: transform 0.14s ease, filter 0.14s ease;
+        box-shadow: var(--btn-out);
         display: inline-flex; align-items: center; gap: 7px;
       }
       .clay-btn:hover { filter: brightness(1.06); }
@@ -212,7 +230,11 @@
       .clay-btn.teal { color: #fff; background: linear-gradient(145deg, #2a8f8a, #1b6965); border-color: transparent; }
       .clay-btn.amber { color: #fff; background: linear-gradient(145deg, #c9862c, #9e6215); border-color: transparent; }
 
-      #syncBtn { background: linear-gradient(145deg, #2f86a6, #1f617a); color: #fff; }
+      #syncBtn {
+        background: linear-gradient(145deg, #00a8ff, #006fd6);
+        color: #fff;
+        box-shadow: var(--btn-out), 0 0 14px rgba(0, 168, 255, 0.35);
+      }
       #themeBtn { background: linear-gradient(145deg, #6a5fa3, #4a407a); color: #fff; }
       [data-theme="dark"] #themeBtn { background: linear-gradient(145deg, #d19438, #a36d1d); color: #fff; }
       #addItemBtn { background: linear-gradient(145deg, #269c73, #1a7354); color: #fff; }
@@ -220,10 +242,11 @@
 
       /* Banner Hero */
       .banner {
+        position: relative;
         display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: center;
         padding: 22px 24px; border-radius: 24px;
-        background: linear-gradient(135deg, var(--surface-hi), var(--surface));
-        box-shadow: var(--clay-out), var(--clay-in);
+        background: linear-gradient(145deg, var(--surface-hi), var(--surface));
+        box-shadow: var(--clay-out), inset 0 0 0 1px rgba(0, 179, 255, 0.16);
         border: 1px solid var(--line);
       }
       .banner-eyebrow {
@@ -232,7 +255,9 @@
         color: var(--muted); margin-bottom: 6px;
       }
       .banner-eyebrow::before {
-        content: ""; width: 7px; height: 7px; border-radius: 999px; background: #1d63e6;
+        content: ""; width: 8px; height: 8px; border-radius: 999px;
+        background: var(--accent);
+        box-shadow: 0 0 10px rgba(0, 179, 255, 0.85);
       }
       .banner h2 { margin: 0 0 6px; font-size: 1.24rem; font-weight: 800; letter-spacing: -0.015em; }
       .banner p { margin: 0 0 14px; color: var(--muted); font-size: 0.87rem; max-width: 56ch; line-height: 1.5; }
@@ -290,9 +315,23 @@
       .kpi.clickable:active {
         transform: translateY(1px);
       }
-	  
-	  .page { display: none; }
-      .page.active { display: grid; gap: 16px; }
+
+      @keyframes tabEnter {
+        from {
+          opacity: 0;
+          transform: translateY(18px) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .page { display: none; }
+      .page.active {
+        display: grid;
+        gap: 16px;
+        animation: tabEnter 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
 
       .panel {
         padding: 20px; border-radius: 24px;
@@ -344,7 +383,6 @@
         padding: 7px 10px; border-radius: 12px;
         background: rgba(255, 255, 255, 0.48);
         border: 1px solid rgba(255, 255, 255, 0.55);
-        transition: background 0.15s ease, border-color 0.15s ease;
       }
       [data-theme="dark"] .chk {
         background: rgba(255, 255, 255, 0.06);
@@ -485,13 +523,92 @@
         .nota-meta-right { min-width: 0; }
       }
 
+      /* Transisi halus saat ganti tema Light <-> Dark */
+      html.theme-animating::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        pointer-events: none;
+        background: var(--bg);
+        opacity: 0;
+        animation: themePulse 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes themePulse {
+        0% { opacity: 0; }
+        35% { opacity: 0.42; }
+        100% { opacity: 0; }
+      }
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation-duration: 0.68s;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Indikator Loading / Kerja Aplikasi */
+      .activity-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--ink);
+        background: var(--surface-hi);
+        border: 1px solid var(--line);
+        box-shadow: var(--clay-in);
+        white-space: nowrap;
+      }
+      .activity-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: #22c55e;
+        box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+      }
+      .activity-pill.busy .activity-dot {
+        background: var(--accent);
+        box-shadow: 0 0 10px rgba(0, 179, 255, 0.9);
+        animation: dotPulse 0.9s ease-in-out infinite;
+      }
+      @keyframes dotPulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.45); opacity: 0.45; }
+      }
+      .busy-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        width: 100%;
+        z-index: 9998;
+        pointer-events: none;
+        opacity: 0;
+        overflow: hidden;
+        transition: opacity 0.28s ease;
+      }
+      .busy-bar.active { opacity: 1; }
+      .busy-bar::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        animation: busySlide 1.1s linear infinite;
+      }
+      @keyframes busySlide {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(350%); }
+      }
+
       /* Print Nota SHINE (Efisien & Mudah Dipahami Pelanggan) */
       #printArea { display: none; }
       @media print {
         @page { size: 215mm 330mm portrait; margin: 6mm; }
         html, body { width: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; color: #111 !important; }
         body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .app, #editOrderModal { display: none !important; }
+        .app, #editOrderModal, #rekapDetailModal { display: none !important; }
         #printArea { display: block !important; position: static !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; color: #111 !important; }
         #printArea .nota-sheet { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 10mm 4mm 6mm 4mm !important; box-shadow: none !important; }
         #printArea .nota-table-wrap, #printArea .nota-bottom, #printArea .nota-kop, #printArea .nota-meta, #printArea .nota-material-bar { break-inside: avoid; page-break-inside: avoid; }
@@ -499,10 +616,12 @@
       }
 
       .nota-sheet {
+        position: relative;
         background: #fff;
         color: #111;
         font-family: "Plus Jakarta Sans", Arial, sans-serif;
-        font-size: 12px;
+        font-size: 11px;
+        min-height: 110mm;
       }
       .nota-kop {
         display: grid;
@@ -541,14 +660,6 @@
         font-weight: 700;
       }
 
-      .nota-sheet {
-        position: relative;
-        background: #fff;
-        color: #111;
-        font-family: "Plus Jakarta Sans", Arial, sans-serif;
-        font-size: 11px;
-        min-height: 110mm;
-      }
       .nota-table-wrap {
         position: relative;
         margin-top: 0;
@@ -709,6 +820,10 @@
             <h1 class="page-h1" id="pageTitle">Dashboard SHINE</h1>
           </div>
           <div class="top-actions">
+            <div class="activity-pill" id="activityPill" aria-live="polite">
+              <span class="activity-dot"></span>
+              <span id="activityText">Siap</span>
+            </div>
             <button class="clay-btn sm" id="syncBtn" type="button">
               <svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-15.5-6.36L3 8m0-5v5h5M3 12a9 9 0 0 0 15.5 6.36L21 16m0 5v-5h-5"/></svg>
               Sync
@@ -979,8 +1094,8 @@
         </div>
       </form>
     </div>
-	
-	<!-- Modal Rincian Rekap Bulanan & Tahunan -->
+
+    <!-- Modal Rincian Rekap Bulanan & Tahunan -->
     <div id="rekapDetailModal" style="display:none;position:fixed;inset:0;z-index:998;background:rgba(10,18,24,.6);padding:16px;overflow:auto;align-items:center;justify-content:center;">
       <div class="panel" style="width:100%;max-width:680px;max-height:86vh;overflow:auto;margin:auto;display:grid;gap:12px;">
         <div class="panel-head" style="margin-bottom:0;">
@@ -990,8 +1105,33 @@
           </div>
           <button type="button" class="clay-btn sm danger" id="closeRekapModal">Tutup</button>
         </div>
+        <div id="infaqRangeBar" style="display:none;gap:10px;align-items:end;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);">
+          <label style="flex:1 1 160px;">Dari Tanggal <input id="infaqStartDate" type="date" /></label>
+          <label style="flex:1 1 160px;">Sampai Tanggal <input id="infaqEndDate" type="date" /></label>
+          <button type="button" class="clay-btn sm primary" id="applyInfaqRangeBtn">Terapkan Rentang</button>
+          <button type="button" class="clay-btn sm" id="resetInfaqRangeBtn">Reset Bulan</button>
+        </div>
         <div id="rekapDetailSummary" style="padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:0.86rem;font-weight:700;"></div>
         <div id="rekapDetailBody" class="list"></div>
+      </div>
+    </div>
+
+    <div class="busy-bar" id="busyBar" aria-hidden="true"></div>
+
+    <!-- Modal Konfirmasi Hapus Custom -->
+    <div id="confirmModal" style="display:none;position:fixed;inset:0;z-index:1005;background:rgba(10,18,24,.62);padding:16px;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
+      <div class="panel" style="width:100%;max-width:420px;margin:auto;display:grid;gap:14px;text-align:center;">
+        <div style="width:52px;height:52px;border-radius:18px;margin:0 auto;display:grid;place-items:center;background:rgba(208,88,88,.14);color:var(--danger);">
+          <svg class="ico" style="width:26px;height:26px;" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v6M14 11v6"/></svg>
+        </div>
+        <div>
+          <h3 id="confirmTitle" style="margin:0 0 6px;font-size:1.08rem;">Konfirmasi Hapus</h3>
+          <p id="confirmMessage" class="muted" style="margin:0;line-height:1.5;">Yakin ingin menghapus data ini?</p>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;">
+          <button type="button" class="clay-btn sm" id="confirmCancelBtn" style="flex:1;justify-content:center;">Batal</button>
+          <button type="button" class="clay-btn sm danger" id="confirmOkBtn" style="flex:1;justify-content:center;">Ya, Hapus</button>
+        </div>
       </div>
     </div>
 
@@ -1050,10 +1190,62 @@
         themeBtn.innerHTML = isDark
           ? '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>Light'
           : '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Dark';
-        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#1c2730' : '#ffffff');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0a1017' : '#e8edf3');
       }
       applyTheme(localStorage.getItem('konveksi_theme') || 'light');
-      themeBtn.addEventListener('click', () => applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+      themeBtn.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        if (document.startViewTransition) {
+          document.startViewTransition(() => applyTheme(next));
+        } else {
+          root.classList.add('theme-animating');
+          applyTheme(next);
+          setTimeout(() => root.classList.remove('theme-animating'), 700);
+        }
+      });
+
+      const busyBar = document.getElementById('busyBar');
+      const activityPill = document.getElementById('activityPill');
+      const activityText = document.getElementById('activityText');
+      let busyCount = 0;
+
+      function setBusy(isBusy, label = 'Memproses...') {
+        busyCount = Math.max(0, busyCount + (isBusy ? 1 : -1));
+        const active = busyCount > 0;
+        busyBar?.classList.toggle('active', active);
+        activityPill?.classList.toggle('busy', active);
+        if (activityText) activityText.textContent = active ? label : 'Siap';
+      }
+
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmTitle = document.getElementById('confirmTitle');
+      const confirmMessage = document.getElementById('confirmMessage');
+      const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+      const confirmOkBtn = document.getElementById('confirmOkBtn');
+
+      function showConfirm(title, message, okLabel = 'Ya, Hapus') {
+        return new Promise((resolve) => {
+          confirmTitle.textContent = title;
+          confirmMessage.textContent = message;
+          confirmOkBtn.textContent = okLabel;
+          confirmModal.style.display = 'flex';
+
+          const cleanup = (result) => {
+            confirmModal.style.display = 'none';
+            confirmCancelBtn.removeEventListener('click', onCancel);
+            confirmOkBtn.removeEventListener('click', onOk);
+            confirmModal.removeEventListener('click', onBackdrop);
+            resolve(result);
+          };
+          const onCancel = () => cleanup(false);
+          const onOk = () => cleanup(true);
+          const onBackdrop = (e) => { if (e.target === confirmModal) cleanup(false); };
+
+          confirmCancelBtn.addEventListener('click', onCancel);
+          confirmOkBtn.addEventListener('click', onOk);
+          confirmModal.addEventListener('click', onBackdrop);
+        });
+      }
 
       const PRICE_DEWASA = {
         'Lengan Pendek': { '30s': 55000, '24s': 60000, '20s': 65000 },
@@ -1138,11 +1330,12 @@
         return `${prefix}${String(nextSeq).padStart(3, '0')}`;
       }
 
-      // Isi tanggal & no. nota langsung
+      // Isi tanggal, no. nota, dan catatan warna terakhir langsung
       eTgl.value = today();
       rBulan.value = today().slice(0, 7);
       rTahun.value = new Date().getFullYear();
       spk.value = generateNextSpk([]);
+      itemNote.value = localStorage.getItem('shine_sticky_item_note') || '';
 
       // Auto-kapital awal kata saat keluar kolom
       document.querySelectorAll('input.cap-words').forEach((inp) => {
@@ -1312,8 +1505,11 @@
           }
         }
 
+        const STICKY_NOTE_KEY = 'shine_sticky_item_note';
+        localStorage.setItem(STICKY_NOTE_KEY, note);
+
         sizeInputs.forEach((inp) => { inp.value = '0'; });
-        itemNote.value = '';
+        itemNote.value = note;
         addonChecks.forEach((c) => { c.checked = false; });
         updateSizeTotalPreview();
         syncItemBuilderUI();
@@ -1380,18 +1576,23 @@
       }
 
       async function loadData() {
-        const [o, ex] = await Promise.all([
-          supabase.from('orders_mvp').select('*').order('created_at', { ascending: false }),
-          supabase.from('expenses_mvp').select('*').order('expense_date', { ascending: false }),
-        ]);
-        const dbStateEl = document.getElementById('dbState');
-        if (dbStateEl) dbStateEl.textContent = o.error ? 'Cek tabel' : 'Terhubung';
-        orders = o.data || [];
-        expenses = ex.data || [];
-        if (!nama.value.trim() && !draftItems.length) {
-          spk.value = generateNextSpk(orders);
+        setBusy(true, 'Sinkronisasi...');
+        try {
+          const [o, ex] = await Promise.all([
+            supabase.from('orders_mvp').select('*').order('created_at', { ascending: false }),
+            supabase.from('expenses_mvp').select('*').order('expense_date', { ascending: false }),
+          ]);
+          const dbStateEl = document.getElementById('dbState');
+          if (dbStateEl) dbStateEl.textContent = o.error ? 'Cek tabel' : 'Terhubung';
+          orders = o.data || [];
+          expenses = ex.data || [];
+          if (!nama.value.trim() && !draftItems.length) {
+            spk.value = generateNextSpk(orders);
+          }
+          render();
+        } finally {
+          setBusy(false);
         }
-        render();
       }
 
       function parseItems(specStr, qty, unitPrice) {
@@ -1446,6 +1647,9 @@
         const total = items.reduce((s, x) => s + Number(x.subtotal || 0), 0) || Number(o.qty || 0) * Number(o.unit_price || 0);
         const sisa = Math.max(total - Number(o.paid_amount || 0), 0);
         const ringkas = items.map((x) => `${x.desc} (${x.qty})`).join(' · ');
+        const prevPaid = Number(localStorage.getItem(`shine_prev_paid_${o.id}`));
+        const hasPrevPaid = Number.isFinite(prevPaid) && prevPaid < Number(o.paid_amount || 0);
+
         return `<div class="row">
           <div class="row-left">
             <button
@@ -1467,10 +1671,13 @@
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${sisa > 0 ? `<button class="clay-btn sm success" onclick="window.lunasi('${o.id}', ${sisa}, ${total})">Lunasi</button>` : ''}
-            <button class="clay-btn sm info" onclick="window.cetakInvoice('${o.id}')">Cetak Nota</button>
-            <button class="clay-btn sm violet" onclick="window.downloadNotaJPG('${o.id}')">Download JPG</button>
-            ${!compact ? `<button class="clay-btn sm danger" onclick="window.hapusOrder('${o.id}')">Hapus</button>` : ''}
+            ${sisa > 0
+              ? `<button class="clay-btn sm success" type="button" onclick="window.lunasi('${o.id}', ${sisa}, ${total})">Lunasi</button>`
+              : `<button class="clay-btn sm amber" type="button" onclick="window.batalLunasi('${o.id}', ${hasPrevPaid ? prevPaid : 0})">Batal Lunas</button>`
+            }
+            <button class="clay-btn sm info" type="button" onclick="window.cetakInvoice('${o.id}')">Cetak Nota</button>
+            <button class="clay-btn sm violet" type="button" onclick="window.downloadNotaJPG('${o.id}')">Download JPG</button>
+            ${!compact ? `<button class="clay-btn sm danger" type="button" onclick="window.hapusOrder('${o.id}')">Hapus</button>` : ''}
           </div>
         </div>`;
       }
@@ -1503,8 +1710,11 @@
         orderList.innerHTML = filtered.map((o) => renderOrderRow(o, false)).join('') || '<div class="muted">Belum ada pesanan.</div>';
         expList.innerHTML = expenses.map((e) => `
           <div class="row">
-            <div><strong>${esc(e.notes || e.category)}</strong><br><span class="muted">${e.expense_date}</span></div>
-            <strong>${fmt(e.amount)}</strong>
+            <div><strong>${esc(e.notes || e.category)}</strong><br><span class="muted">${esc(e.expense_date)}</span></div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <strong>${fmt(e.amount)}</strong>
+              <button class="clay-btn sm danger" type="button" onclick="window.hapusExpense('${e.id}')">Hapus</button>
+            </div>
           </div>
         `).join('') || '<div class="muted">Belum ada pengeluaran tercatat.</div>';
       }
@@ -1512,24 +1722,58 @@
       window.lunasi = async (id, sisa, total) => {
         const o = orders.find((x) => x.id === id);
         if (!o) return;
-        await supabase.from('orders_mvp').update({ paid_amount: Math.max(Number(o.paid_amount || 0) + sisa, total) }).eq('id', id);
+        const currentPaid = Number(o.paid_amount || 0);
+        localStorage.setItem(`shine_prev_paid_${id}`, String(currentPaid));
+        const { error } = await supabase.from('orders_mvp').update({ paid_amount: Math.max(currentPaid + sisa, total) }).eq('id', id);
+        if (error) { alert(`Gagal melunasi: ${error.message}`); return; }
         await loadData();
       };
 
-      window.hapusOrder = async (id) => {
-        if (!confirm('Hapus pesanan ini beserta file desainnya di penyimpanan?')) return;
+      window.batalLunasi = async (id, fallbackPaid = 0) => {
         const o = orders.find((x) => x.id === id);
-
-        const { error } = await supabase.from('orders_mvp').delete().eq('id', id);
-        if (error) { alert(`Gagal hapus pesanan: ${error.message}`); return; }
-
-        if (o?.design_url) {
-          const storagePath = extractDesignStoragePath(o.design_url);
-          if (storagePath) {
-            await supabase.storage.from('designs').remove([storagePath]);
-          }
-        }
+        if (!o) return;
+        const stored = localStorage.getItem(`shine_prev_paid_${id}`);
+        const targetPaid = stored !== null && Number.isFinite(Number(stored))
+          ? Math.max(Number(stored), 0)
+          : Math.max(Number(fallbackPaid) || 0, 0);
+        const { error } = await supabase.from('orders_mvp').update({ paid_amount: targetPaid }).eq('id', id);
+        if (error) { alert(`Gagal membatalkan pelunasan: ${error.message}`); return; }
+        localStorage.removeItem(`shine_prev_paid_${id}`);
         await loadData();
+      };
+
+      window.hapusExpense = async (id) => {
+        const ok = await showConfirm('Hapus Pengeluaran', 'Catatan pengeluaran ini akan dihapus permanen dari riwayat.');
+        if (!ok) return;
+        setBusy(true, 'Menghapus...');
+        try {
+          const { error } = await supabase.from('expenses_mvp').delete().eq('id', id);
+          if (error) { alert(`Gagal hapus pengeluaran: ${error.message}`); return; }
+          await loadData();
+        } finally {
+          setBusy(false);
+        }
+      };
+
+      window.hapusOrder = async (id) => {
+        const ok = await showConfirm('Hapus Pesanan', 'Pesanan ini beserta file desainnya di penyimpanan akan dihapus permanen.');
+        if (!ok) return;
+        setBusy(true, 'Menghapus...');
+        try {
+          const o = orders.find((x) => x.id === id);
+          const { error } = await supabase.from('orders_mvp').delete().eq('id', id);
+          if (error) { alert(`Gagal hapus pesanan: ${error.message}`); return; }
+
+          if (o?.design_url) {
+            const storagePath = extractDesignStoragePath(o.design_url);
+            if (storagePath) {
+              await supabase.storage.from('designs').remove([storagePath]);
+            }
+          }
+          await loadData();
+        } finally {
+          setBusy(false);
+        }
       };
 
       // Modal Edit Rincian & Desain
@@ -1878,6 +2122,8 @@
 
         msg.textContent = `Tersimpan: ${payload.spk_number}`;
         nama.value = ''; wa.value = ''; dp.value = '0';
+        itemNote.value = '';
+        localStorage.removeItem('shine_sticky_item_note');
         draftItems = []; renderDraft();
         designFile.value = ''; designPreview.style.display = 'none';
         await loadData();
@@ -1921,22 +2167,87 @@
       }
 
       loadData();
-	  
-	  const rekapDetailModal = document.getElementById('rekapDetailModal');
+
+      const rekapDetailModal = document.getElementById('rekapDetailModal');
       const closeRekapModal = document.getElementById('closeRekapModal');
       closeRekapModal?.addEventListener('click', () => { rekapDetailModal.style.display = 'none'; });
       rekapDetailModal?.addEventListener('click', (e) => {
         if (e.target === rekapDetailModal) rekapDetailModal.style.display = 'none';
       });
 
-      window.bukaDetailRekap = (periode, jenis) => {
+      const infaqRangeBar = document.getElementById('infaqRangeBar');
+      const infaqStartDate = document.getElementById('infaqStartDate');
+      const infaqEndDate = document.getElementById('infaqEndDate');
+      const applyInfaqRangeBtn = document.getElementById('applyInfaqRangeBtn');
+      const resetInfaqRangeBtn = document.getElementById('resetInfaqRangeBtn');
+
+      let activeRekapCtx = { periode: 'bulan', jenis: 'in', customRange: null };
+
+      function getMonthBounds(ym) {
+        const [y, m] = String(ym || today().slice(0, 7)).split('-').map(Number);
+        const start = `${y}-${String(m).padStart(2, '0')}-01`;
+        const lastDay = new Date(y, m, 0).getDate();
+        const end = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+        return { start, end };
+      }
+
+      function inDateRange(dateStr, start, end) {
+        const d = String(dateStr || '').slice(0, 10);
+        if (!d) return false;
+        if (start && d < start) return false;
+        if (end && d > end) return false;
+        return true;
+      }
+
+      applyInfaqRangeBtn?.addEventListener('click', () => {
+        if (!infaqStartDate.value || !infaqEndDate.value) {
+          alert('Pilih tanggal awal dan tanggal akhir terlebih dahulu.');
+          return;
+        }
+        if (infaqStartDate.value > infaqEndDate.value) {
+          alert('Tanggal awal tidak boleh melebihi tanggal akhir.');
+          return;
+        }
+        activeRekapCtx.customRange = { start: infaqStartDate.value, end: infaqEndDate.value };
+        window.bukaDetailRekap(activeRekapCtx.periode, activeRekapCtx.jenis, activeRekapCtx.customRange);
+      });
+
+      resetInfaqRangeBtn?.addEventListener('click', () => {
+        const bounds = getMonthBounds(rBulan.value || today().slice(0, 7));
+        infaqStartDate.value = bounds.start;
+        infaqEndDate.value = bounds.end;
+        activeRekapCtx.customRange = null;
+        window.bukaDetailRekap(activeRekapCtx.periode, activeRekapCtx.jenis, null);
+      });
+
+      window.bukaDetailRekap = (periode, jenis, customRange = null) => {
+        activeRekapCtx = { periode, jenis, customRange };
         const ym = rBulan.value || today().slice(0, 7);
         const yr = String(rTahun.value || new Date().getFullYear());
         const key = periode === 'bulan' ? ym : yr;
-        const labelPeriode = periode === 'bulan' ? `Bulan ${ym}` : `Tahun ${yr}`;
 
-        const listIn = orders.filter((x) => (x.created_at || '').startsWith(key));
-        const listOut = expenses.filter((x) => (x.expense_date || '').startsWith(key));
+        const isInfaq = jenis === 'infaq';
+        if (infaqRangeBar) infaqRangeBar.style.display = isInfaq ? 'flex' : 'none';
+
+        let listIn;
+        let listOut;
+        let labelPeriode;
+
+        if (isInfaq && customRange?.start && customRange?.end) {
+          listIn = orders.filter((x) => inDateRange(x.created_at, customRange.start, customRange.end));
+          listOut = expenses.filter((x) => inDateRange(x.expense_date, customRange.start, customRange.end));
+          labelPeriode = `${customRange.start} s/d ${customRange.end}`;
+        } else {
+          if (isInfaq) {
+            const bounds = getMonthBounds(ym);
+            infaqStartDate.value = bounds.start;
+            infaqEndDate.value = bounds.end;
+          }
+          listIn = orders.filter((x) => (x.created_at || '').startsWith(key));
+          listOut = expenses.filter((x) => (x.expense_date || '').startsWith(key));
+          labelPeriode = periode === 'bulan' ? `Bulan ${ym}` : `Tahun ${yr}`;
+        }
+
         const sumIn = listIn.reduce((s, x) => s + Number(x.paid_amount || 0), 0);
         const sumOut = listOut.reduce((s, x) => s + Number(x.amount || 0), 0);
         const net = sumIn - sumOut;
