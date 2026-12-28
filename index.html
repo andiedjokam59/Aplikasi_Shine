@@ -954,6 +954,7 @@
 
             <div class="grid" style="margin-top:14px;">
               <label>DP / Sudah Bayar (Rp) <input id="dp" class="rupiah-inp" type="text" inputmode="numeric" value="0" required /></label>
+              <label>Deadline Selesai (Opsional) <input id="orderDeadline" type="date" /></label>
             </div>
 
             <div class="panel-head order-summary-bar">
@@ -1045,6 +1046,7 @@
           <label>Nama Pemesan <input id="editNama" class="cap-words" required /></label>
           <label>No. WA <input id="editWa" type="tel" /></label>
           <label>DP / Sudah Bayar (Rp) <input id="editPaid" class="rupiah-inp" type="text" inputmode="numeric" required /></label>
+          <label>Deadline Selesai (Opsional) <input id="editDeadline" type="date" /></label>
         </div>
         <div style="display:grid;gap:8px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1126,6 +1128,7 @@
             <div class="muted" id="cutDetailSub"></div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="clay-btn sm success" id="saveCutBtn">Simpan</button>
             <button type="button" class="clay-btn sm info" id="printCutBtn">Cetak</button>
             <button type="button" class="clay-btn sm danger" id="closeCutModal">Tutup</button>
           </div>
@@ -1152,8 +1155,24 @@
       </div>
     </div>
 	
-	<div id="printArea"></div>
+	<!-- Modal Zoom Detail Desain -->
+    <div id="designZoomModal" style="display:none;position:fixed;inset:0;z-index:1010;background:rgba(6,10,16,0.88);padding:16px;align-items:center;justify-content:center;flex-direction:column;gap:12px;backdrop-filter:blur(5px);">
+      <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:760px;gap:10px;">
+        <div id="designZoomTitle" style="color:#fff;font-weight:700;font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Detail Desain</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="clay-btn sm" id="zoomOutBtn" title="Perkecil">−</button>
+          <button type="button" class="clay-btn sm" id="zoomResetBtn" title="Reset ukuran">100%</button>
+          <button type="button" class="clay-btn sm" id="zoomInBtn" title="Perbesar">+</button>
+          <button type="button" class="clay-btn sm danger" id="closeDesignZoomBtn">Tutup</button>
+        </div>
+      </div>
+      <div style="width:100%;max-width:760px;max-height:76vh;overflow:auto;display:flex;align-items:center;justify-content:center;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);padding:10px;">
+        <img id="designZoomImg" src="" alt="Zoom desain" style="max-width:100%;max-height:72vh;object-fit:contain;border-radius:10px;transform-origin:center center;transition:transform 0.14s ease;" />
+      </div>
+    </div>
 
+	<div id="printArea"></div>
+	
     <script type="module">
       import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -1805,26 +1824,118 @@
         return out;
       }
 
+      // --- Helper Deadline (simpan lokal agar tidak perlu ubah skema DB) ---
+      const DEADLINE_KEY_PREFIX = 'shine_deadline_';
+      function getOrderDeadline(orderId) {
+        return localStorage.getItem(`${DEADLINE_KEY_PREFIX}${orderId}`) || '';
+      }
+      function setOrderDeadline(orderId, dateStr) {
+        if (dateStr) localStorage.setItem(`${DEADLINE_KEY_PREFIX}${orderId}`, dateStr);
+        else localStorage.removeItem(`${DEADLINE_KEY_PREFIX}${orderId}`);
+      }
+      function getDeadlineBadgeHtml(orderId) {
+        const dl = getOrderDeadline(orderId);
+        if (!dl) return '';
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        const target = new Date(`${dl}T00:00:00`);
+        const diffDays = Math.round((target - now) / 86400000);
+
+        let bg = 'rgba(0,157,255,0.14)';
+        let border = 'rgba(0,157,255,0.38)';
+        let color = 'var(--ink)';
+        let text = `Deadline: ${dl}`;
+        if (diffDays < 0) {
+          bg = 'rgba(198,69,69,0.16)'; border = 'rgba(198,69,69,0.5)'; color = 'var(--danger)';
+          text = `Lewat ${Math.abs(diffDays)} hari (${dl})`;
+        } else if (diffDays === 0) {
+          bg = 'rgba(198,69,69,0.18)'; border = 'rgba(198,69,69,0.55)'; color = 'var(--danger)';
+          text = `Deadline HARI INI (${dl})`;
+        } else if (diffDays <= 2) {
+          bg = 'rgba(201,134,44,0.18)'; border = 'rgba(201,134,44,0.5)'; color = '#9e6215';
+          text = `H-${diffDays} (${dl})`;
+        } else {
+          text = `H-${diffDays} (${dl})`;
+        }
+        return `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:800;background:${bg};border:1px solid ${border};color:${color};">⏰ ${esc(text)}</span>`;
+      }
+
+      // --- Helper Status Potong per Pesanan ---
+      function getOrderCutStatus(orderId, items) {
+        const cutGroups = groupItemsForCut(items);
+        const checks = getCutChecks(orderId);
+        let total = 0;
+        let done = 0;
+        for (const g of cutGroups) {
+          for (const s of g.sizesSorted) {
+            total += 1;
+            if (checks[`${g.key}_${s.size}`]) done += 1;
+          }
+        }
+        if (total > 0 && done === total) {
+          return { state: 'done', label: 'Sudah Potong', done, total, border: '#1a7354', bg: 'rgba(26,115,84,0.14)', color: '#1a7354' };
+        }
+        if (done > 0) {
+          return { state: 'progress', label: `Proses ${done}/${total}`, done, total, border: '#c9862c', bg: 'rgba(201,134,44,0.16)', color: '#9e6215' };
+        }
+        return { state: 'pending', label: 'Belum Potong', done, total, border: 'var(--danger)', bg: 'rgba(198,69,69,0.12)', color: 'var(--danger)' };
+      }
+
+      // --- Modal Zoom Detail Desain ---
+      const designZoomModal = document.getElementById('designZoomModal');
+      const designZoomImg = document.getElementById('designZoomImg');
+      const designZoomTitle = document.getElementById('designZoomTitle');
+      let zoomScale = 1;
+      function applyZoom() {
+        if (designZoomImg) designZoomImg.style.transform = `scale(${zoomScale})`;
+        const rst = document.getElementById('zoomResetBtn');
+        if (rst) rst.textContent = `${Math.round(zoomScale * 100)}%`;
+      }
+      window.bukaZoomDesain = (url, title = 'Detail Desain') => {
+        if (!url || !designZoomModal) return;
+        zoomScale = 1;
+        designZoomImg.src = url;
+        designZoomTitle.textContent = title;
+        applyZoom();
+        designZoomModal.style.display = 'flex';
+      };
+      document.getElementById('zoomInBtn')?.addEventListener('click', () => { zoomScale = Math.min(3.5, zoomScale + 0.25); applyZoom(); });
+      document.getElementById('zoomOutBtn')?.addEventListener('click', () => { zoomScale = Math.max(0.5, zoomScale - 0.25); applyZoom(); });
+      document.getElementById('zoomResetBtn')?.addEventListener('click', () => { zoomScale = 1; applyZoom(); });
+      document.getElementById('closeDesignZoomBtn')?.addEventListener('click', () => { designZoomModal.style.display = 'none'; });
+      designZoomModal?.addEventListener('click', (e) => { if (e.target === designZoomModal) designZoomModal.style.display = 'none'; });
+
       function renderPesananCard(o) {
         const items = parseItems(o.item_spec, o.qty, o.unit_price);
         const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
+        const addedTotal = items.reduce((s, x) => s + (Number(x.addedQty) || 0), 0);
+        const cutStatus = getOrderCutStatus(o.id, items);
+        const deadlineBadge = getDeadlineBadgeHtml(o.id);
         const estimasiList = hitungEstimasiKainOrder(items);
         const badgeHtml = estimasiList
           .map((txt) => `<span style="display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:0.74rem;font-weight:700;background:color-mix(in srgb,var(--accent) 14%,var(--surface-hi));border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));color:var(--ink);">${esc(txt)}</span>`)
           .join('');
+        const addedBadge = addedTotal > 0
+          ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:800;background:rgba(201,134,44,0.2);border:1px solid rgba(201,134,44,0.55);color:#9e6215;">+${addedTotal} Tambahan Edit</span>`
+          : '';
+        const statusBadge = `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:800;background:${cutStatus.bg};border:1px solid ${cutStatus.border};color:${cutStatus.color};">${cutStatus.label}</span>`;
+        const safeTitle = esc(`${o.customer_name} — ${o.spk_number}`).replace(/'/g, "\\'");
 
-        return `<div class="row" style="flex-direction:column;align-items:stretch;">
+        return `<div class="row" style="flex-direction:column;align-items:stretch;border-left:5px solid ${cutStatus.border};${cutStatus.state === 'done' ? 'opacity:0.9;' : ''}">
           <div class="row-left">
-            <button type="button" title="Edit rincian & desain" onclick="window.bukaEditOrder('${o.id}')" style="border:0;padding:0;background:transparent;cursor:pointer;border-radius:14px;overflow:hidden;flex:0 0 auto;">
-              ${o.design_url
-                ? `<img class="thumb" src="${o.design_url}" alt="desain" loading="lazy" />`
-                : `<div class="thumb" style="display:grid;place-items:center;background:var(--surface-hi);color:var(--ink);"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>`
-              }
-            </button>
+            ${o.design_url
+              ? `<button type="button" title="Klik untuk zoom desain" onclick="window.bukaZoomDesain('${esc(o.design_url).replace(/'/g, "\\'")}', '${safeTitle}')" style="border:0;padding:0;background:transparent;cursor:zoom-in;border-radius:14px;overflow:hidden;flex:0 0 auto;"><img class="thumb" src="${o.design_url}" alt="desain" loading="lazy" /></button>`
+              : `<div class="thumb" style="display:grid;place-items:center;background:var(--surface-hi);color:var(--ink);flex:0 0 auto;"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>`
+            }
             <div>
               <strong>${esc(o.customer_name)}</strong> · <span style="color:var(--danger);font-weight:500;">${esc(o.spk_number)}</span><br>
               <span class="muted">Total Keseluruhan: <strong>${totalQty} pcs</strong> · ${items.length} jenis item</span>
-              <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                ${statusBadge}
+                ${deadlineBadge}
+                ${addedBadge}
+              </div>
+              <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
                 ${badgeHtml}
               </div>
             </div>
@@ -2169,6 +2280,8 @@
         editNama.value = o.customer_name || '';
         editWa.value = o.customer_phone || '';
         editPaid.value = fmtNum(o.paid_amount || 0);
+        const editDl = document.getElementById('editDeadline');
+        if (editDl) editDl.value = getOrderDeadline(o.id);
         renderEditItemRows();
 
         editExistingUrl = o.design_url || null;
@@ -2206,11 +2319,96 @@
       editOrderForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = editOrderId.value;
+        const prevOrder = orders.find((x) => x.id === id);
+        const prevItems = prevOrder ? parseItems(prevOrder.item_spec, prevOrder.qty, prevOrder.unit_price) : [];
+
+        // Peta qty sebelumnya per (nama+bahan) agar tahan meski urutan baris edit berubah
+        const prevByKey = new Map();
+        for (const pit of prevItems) {
+          const ppart = splitItemForNota(pit);
+          const key = `${(ppart.name || '').toLowerCase()}__${(ppart.material || '').toLowerCase()}`;
+          const cur = prevByKey.get(key) || { qty: 0, addedQty: 0, sizes: {} };
+          cur.qty += Number(pit.qty || 0);
+          cur.addedQty += Number(pit.addedQty || 0);
+          for (const sp of extractSizePairs(pit)) {
+            const sz = String(sp.size || '').trim().toUpperCase();
+            cur.sizes[sz] = (cur.sizes[sz] || 0) + (Number(sp.qty) || 0);
+          }
+          prevByKey.set(key, cur);
+        }
+
+        let hasNewAddition = false;
+
         const parsedLines = editDraftItems
-          .map((it) => {
+          .map((it, idx) => {
             syncEditItemSizeDerived(it);
             const nameClean = String(it.itemName || '').trim();
             const matClean = String(it.material || '').trim();
+            const key = `${nameClean.toLowerCase()}__${matClean.toLowerCase()}`;
+            const matchedPrev = prevByKey.get(key) || prevItems[idx] || null;
+
+            const prevQty = matchedPrev ? Number(matchedPrev.qty || 0) : 0;
+            const prevAdded = matchedPrev ? Number(matchedPrev.addedQty || 0) : 0;
+            const prevSizesMap = matchedPrev?.sizes && !Array.isArray(matchedPrev.sizes)
+              ? matchedPrev.sizes
+              : Object.fromEntries(extractSizePairs(matchedPrev || {}).map((sp) => [String(sp.size).toUpperCase(), Number(sp.qty) || 0]));
+
+            // Kunci data awal masuk (fallback ke snapshot sebelum edit jika order lama belum punya initialSizes)
+            const baseInitialSizes = matchedPrev?.initialSizes && Object.keys(matchedPrev.initialSizes).length
+              ? { ...matchedPrev.initialSizes }
+              : { ...prevSizesMap };
+            const baseInitialQty = Number(matchedPrev?.initialQty || prevQty || 0);
+
+            const prevAddedSizes = { ...(matchedPrev?.addedSizes || {}) };
+            const prevRemovedSizes = { ...(matchedPrev?.removedSizes || {}) };
+            const addedSizes = { ...prevAddedSizes };
+            const removedSizes = { ...prevRemovedSizes };
+            const lastEditDiff = {};
+            const editHistory = {};
+            for (const [k, arr] of Object.entries(matchedPrev?.editHistory || {})) {
+              if (Array.isArray(arr)) editHistory[k] = [...arr];
+            }
+
+            const allSizeKeys = new Set([
+              ...Object.keys(prevSizesMap),
+              ...(it.sizes || []).map((sp) => String(sp.size || '').trim().toUpperCase()),
+            ]);
+
+            let stepAdded = 0;
+            let stepRemoved = 0;
+
+            for (const sz of allSizeKeys) {
+              const nowQ = Number((it.sizes || []).find((sp) => String(sp.size || '').trim().toUpperCase() === sz)?.qty || 0);
+              const oldQ = Number(prevSizesMap[sz] || 0);
+              const delta = nowQ - oldQ;
+              if (delta > 0) {
+                addedSizes[sz] = (Number(addedSizes[sz]) || 0) + delta;
+                lastEditDiff[sz] = delta;
+                editHistory[sz] = [...(editHistory[sz] || []), delta];
+                stepAdded += delta;
+              } else if (delta < 0) {
+                const cut = Math.abs(delta);
+                removedSizes[sz] = (Number(removedSizes[sz]) || 0) + cut;
+                lastEditDiff[sz] = delta;
+                stepRemoved += cut;
+              }
+            }
+
+            if (prevQty === 0 && it.qty > 0) {
+              stepAdded = it.qty;
+              for (const sp of it.sizes || []) {
+                const sz = String(sp.size || '').trim().toUpperCase();
+                const q = Number(sp.qty || 0);
+                addedSizes[sz] = q;
+                lastEditDiff[sz] = q;
+                editHistory[sz] = [q];
+              }
+            }
+
+            const addedQty = Object.values(addedSizes).reduce((s, v) => s + (Number(v) || 0), 0);
+            const removedQty = Object.values(removedSizes).reduce((s, v) => s + (Number(v) || 0), 0);
+            if (stepAdded > 0 || stepRemoved > 0) hasNewAddition = true;
+
             const matPart = matClean ? ` (${matClean})` : '';
             const sizePart = it.sizesText ? ` [${it.sizesText}]` : '';
             return {
@@ -2220,11 +2418,32 @@
               sizesText: it.sizesText,
               sizes: it.sizes,
               qty: it.qty,
+              initialQty: baseInitialQty > 0 ? baseInitialQty : it.qty,
+              initialSizes: baseInitialSizes,
+              addedQty,
+              addedSizes,
+              removedQty,
+              removedSizes,
+              lastEditDiff,
+              editHistory,
               unit: Math.max(Number(it.unit) || 0, 0),
               subtotal: it.subtotal,
             };
           })
           .filter((it) => it.itemName && it.qty > 0);
+
+        // Jika ada penambahan edit, buka kembali ceklis potong agar tukang potong cek bagian tambahannya
+        if (hasNewAddition && id) {
+          const curChecks = getCutChecks(id);
+          const resetChecks = {};
+          for (const [k, v] of Object.entries(curChecks)) {
+            if (v) resetChecks[k] = false;
+          }
+          setCutChecks(id, resetChecks);
+        }
+
+        const editDlVal = document.getElementById('editDeadline')?.value || '';
+        setOrderDeadline(id, editDlVal);
 
         if (!parsedLines.length) { editOrderMsg.textContent = 'Isi nama item dan minimal 1 jumlah size.'; return; }
 
@@ -2275,12 +2494,18 @@
       const printCutBtn = document.getElementById('printCutBtn');
       let activeCutOrderId = null;
       let activeCutMode = 'pesanan'; // 'pesanan' (pakai ceklis) | 'nota' (tanpa ceklis)
+      let draftCutChecks = {};
+      const saveCutBtn = document.getElementById('saveCutBtn');
 
       document.getElementById('closeCutModal')?.addEventListener('click', () => {
+        draftCutChecks = {};
         cutDetailModal.style.display = 'none';
       });
       cutDetailModal?.addEventListener('click', (e) => {
-        if (e.target === cutDetailModal) cutDetailModal.style.display = 'none';
+        if (e.target === cutDetailModal) {
+          draftCutChecks = {};
+          cutDetailModal.style.display = 'none';
+        }
       });
 
       function getCutChecks(orderId) {
@@ -2291,12 +2516,31 @@
         }
       }
 
+      function setCutChecks(orderId, state) {
+        localStorage.setItem(`shine_cut_checks_${orderId}`, JSON.stringify(state || {}));
+      }
+
       window.toggleCutCheck = (orderId, key, checked) => {
-        const state = getCutChecks(orderId);
-        state[key] = Boolean(checked);
-        localStorage.setItem(`shine_cut_checks_${orderId}`, JSON.stringify(state));
-        window.bukaRincianPotong(orderId, 'pesanan');
+        if (activeCutOrderId !== orderId) return;
+        draftCutChecks[key] = Boolean(checked);
+        window.bukaRincianPotong(orderId, 'pesanan', { useDraft: true });
       };
+
+      saveCutBtn?.addEventListener('click', () => {
+        if (!activeCutOrderId || activeCutMode !== 'pesanan') return;
+        setCutChecks(activeCutOrderId, draftCutChecks);
+        render();
+        const savedOrderId = activeCutOrderId;
+        draftCutChecks = {};
+        cutDetailModal.style.display = 'none';
+
+        const o = orders.find((x) => x.id === savedOrderId);
+        if (o) {
+          const status = getOrderCutStatus(savedOrderId, parseItems(o.item_spec, o.qty, o.unit_price));
+          const msgEl = document.getElementById('msg');
+          if (msgEl) msgEl.textContent = `Status potong ${o.spk_number}: ${status.label}`;
+        }
+      });
 
       function extractSizePairs(it) {
         if (Array.isArray(it.sizes) && it.sizes.length) {
@@ -2414,12 +2658,18 @@
               material: matLabel,
               color: colorLabel,
               totalQty: 0,
+              addedQty: 0,
               sleeveCounts: new Map(),
               sizeMap: new Map(), // size -> { qty, sleeves: Map }
             });
           }
 
           const g = groups.get(groupKey);
+          const addedForItem = Number(it.addedQty || 0);
+          if (addedForItem > 0) {
+            g.addedQty += addedForItem;
+          }
+
           const pairs = extractSizePairs(it);
           for (const p of pairs) {
             const sz = String(p.size || '-').trim().toUpperCase();
@@ -2430,10 +2680,26 @@
             g.sleeveCounts.set(sleeveTag, (g.sleeveCounts.get(sleeveTag) || 0) + q);
 
             if (!g.sizeMap.has(sz)) {
-              g.sizeMap.set(sz, { size: sz, qty: 0, sleeves: new Map() });
+              g.sizeMap.set(sz, {
+                size: sz,
+                qty: 0,
+                initialQty: 0,
+                addedQty: 0,
+                removedQty: 0,
+                lastDiff: 0,
+                editHistory: [],
+                sleeves: new Map(),
+              });
             }
             const sObj = g.sizeMap.get(sz);
             sObj.qty += q;
+            sObj.initialQty += Number(it.initialSizes?.[sz] || 0);
+            sObj.addedQty += Number(it.addedSizes?.[sz] || 0);
+            sObj.removedQty += Number(it.removedSizes?.[sz] || 0);
+            sObj.lastDiff += Number(it.lastEditDiff?.[sz] || 0);
+            if (Array.isArray(it.editHistory?.[sz])) {
+              sObj.editHistory.push(...it.editHistory[sz]);
+            }
             sObj.sleeves.set(sleeveTag, (sObj.sleeves.get(sleeveTag) || 0) + q);
           }
         }
@@ -2455,7 +2721,7 @@
         });
       }
 
-      window.bukaRincianPotong = (id, mode = 'pesanan') => {
+     window.bukaRincianPotong = (id, mode = 'pesanan', opts = {}) => {
         const o = orders.find((x) => x.id === id);
         if (!o) return;
         activeCutOrderId = id;
@@ -2465,7 +2731,11 @@
         const items = parseItems(o.item_spec, o.qty, o.unit_price);
         const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
         const estBadges = hitungEstimasiKainOrder(items);
-        const checks = showChecklist ? getCutChecks(id) : {};
+        if (showChecklist && !opts.useDraft) {
+          draftCutChecks = { ...getCutChecks(id) };
+        }
+        const checks = showChecklist ? draftCutChecks : {};
+        if (saveCutBtn) saveCutBtn.style.display = showChecklist ? 'inline-flex' : 'none';
 
         let totalChecks = 0;
         let doneChecks = 0;
@@ -2503,6 +2773,16 @@
                   <strong>${s.qty} pcs</strong>
                 </div>
                 ${showBreak ? `<div class="muted" style="font-size:0.72rem;padding-left:24px;">${esc(sleeveBreak)}</div>` : ''}
+                ${(s.addedQty > 0 || s.removedQty > 0 || s.lastDiff !== 0 || s.editHistory.length > 0) ? `
+                  <div style="font-size:0.69rem;font-weight:800;padding-left:24px;display:flex;gap:5px;flex-wrap:wrap;">
+                    <span style="color:var(--muted);">Awal ${s.initialQty || Math.max(0, s.qty - s.addedQty + s.removedQty)}</span>
+                    ${s.removedQty > 0 ? `<span style="color:var(--danger);">-${s.removedQty} kurang</span>` : ''}
+                    ${s.editHistory.length > 0
+                      ? s.editHistory.map((d) => `<span style="color:#9e6215;">+${d}</span>`).join('')
+                      : (s.addedQty > 0 ? `<span style="color:#9e6215;">+${s.addedQty} tambah</span>` : '')}
+                    ${s.lastDiff !== 0 ? `<span style="color:${s.lastDiff > 0 ? '#1a7354' : 'var(--danger)'};">(Terakhir: ${s.lastDiff > 0 ? '+' : ''}${s.lastDiff})</span>` : ''}
+                  </div>
+                ` : ''}
               </label>
             `;
           }).join('');
@@ -2514,7 +2794,12 @@
                   <strong>${gIdx + 1}. ${esc(g.polaLabel)} — ${esc(g.color)}</strong>
                   <div class="muted" style="font-size:0.78rem;">Bahan: <strong>${esc(g.material)}</strong> · ${esc(g.sleeveSummary)}</div>
                 </div>
-                <strong>${g.totalQty} pcs</strong>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  ${g.addedQty > 0
+                    ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:800;background:rgba(201,134,44,0.2);border:1px solid rgba(201,134,44,0.55);color:#9e6215;">+${g.addedQty}</span>`
+                    : ''}
+                  <strong>${g.totalQty} pcs</strong>
+                </div>
               </div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;font-size:0.88rem;">
                 ${sizeRows}
@@ -2547,11 +2832,26 @@
           const sizeLines = g.sizesSorted.map((s) => {
             const sleeveBreak = [...s.sleeves.entries()].map(([lbl, q]) => `${lbl}: ${q}`).join(', ');
             const breakHtml = ` <span style="font-size:10.5px;color:#444;">(${esc(sleeveBreak)})</span>`;
-            return `<tr><td style="padding:6px 8px;border:1px solid #222;">☐ ${esc(s.size)}${breakHtml}</td><td style="padding:6px 8px;border:1px solid #222;text-align:center;font-weight:800;">${s.qty} pcs</td></tr>`;
+            const partsPrint = [];
+            if (s.initialQty > 0) partsPrint.push(`Awal ${s.initialQty}`);
+            if (s.removedQty > 0) partsPrint.push(`-${s.removedQty} kurang`);
+            if (s.editHistory.length > 0) {
+              partsPrint.push(...s.editHistory.map((d) => `+${d}`));
+            } else if (s.addedQty > 0) {
+              partsPrint.push(`+${s.addedQty} tambah`);
+            }
+            if (s.lastDiff !== 0) partsPrint.push(`Terakhir ${s.lastDiff > 0 ? '+' : ''}${s.lastDiff}`);
+            const addPrint = partsPrint.length
+              ? ` <span style="color:#9e6215;font-weight:800;">(${partsPrint.join(' · ')})</span>`
+              : '';
+            return `<tr><td style="padding:6px 8px;border:1px solid #222;">☐ ${esc(s.size)}${breakHtml}${addPrint}</td><td style="padding:6px 8px;border:1px solid #222;text-align:center;font-weight:800;">${s.qty} pcs</td></tr>`;
           }).join('');
+          const printAddedTag = g.addedQty > 0
+            ? ` <span style="display:inline-block;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800;border:1px solid #9e6215;color:#9e6215;background:#fff4e2;">+${g.addedQty} tambahan</span>`
+            : '';
           return `
             <div style="margin-bottom:12px;break-inside:avoid;">
-              <div style="font-weight:800;font-size:13px;margin-bottom:3px;">${idx + 1}. ${esc(g.polaLabel)} — ${esc(g.color)} (${g.totalQty} pcs)</div>
+              <div style="font-weight:800;font-size:13px;margin-bottom:3px;">${idx + 1}. ${esc(g.polaLabel)} — ${esc(g.color)} (${g.totalQty} pcs)${printAddedTag}</div>
               <div style="font-size:11.5px;margin-bottom:5px;">Bahan: <strong>${esc(g.material)}</strong> · ${esc(g.sleeveSummary)}</div>
               <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
                 <thead><tr><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;text-align:left;">Cek / Size</th><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;width:110px;">Jumlah</th></tr></thead>
@@ -2764,10 +3064,32 @@
             designUrl = supabase.storage.from('designs').getPublicUrl(path).data.publicUrl;
           }
 
-          const totalQty = draftItems.reduce((s, x) => s + Number(x.qty || 0), 0);
-          const totalAmt = draftItems.reduce((s, x) => s + Number(x.subtotal || 0), 0);
+          const normalizedDraftItems = draftItems.map((it) => {
+            const initMap = {};
+            for (const sp of extractSizePairs(it)) {
+              const sz = String(sp.size || '').trim().toUpperCase();
+              initMap[sz] = (initMap[sz] || 0) + (Number(sp.qty) || 0);
+            }
+            return {
+              ...it,
+              initialQty: Number(it.qty || 0),
+              initialSizes: initMap,
+              addedQty: 0,
+              addedSizes: {},
+              removedQty: 0,
+              removedSizes: {},
+              lastEditDiff: {},
+              editHistory: {},
+            };
+          });
+
+          const totalQty = normalizedDraftItems.reduce((s, x) => s + Number(x.qty || 0), 0);
+          const totalAmt = normalizedDraftItems.reduce((s, x) => s + Number(x.subtotal || 0), 0);
           const payload = {
             spk_number: spk.value.trim() || generateNextSpk(orders),
+            customer_name: toTitleCase(nama.value),
+            customer_phone: wa.value.trim(),
+            item_spec: JSON.stringify(normalizedDraftItems),
             customer_name: toTitleCase(nama.value),
             customer_phone: wa.value.trim(),
             item_spec: JSON.stringify(draftItems),
@@ -2781,10 +3103,14 @@
           const { data, error } = await supabase.from('orders_mvp').insert(payload).select().single();
           if (error) { msg.textContent = `Gagal simpan: ${error.message}`; return; }
 
+          const dlVal = document.getElementById('orderDeadline')?.value || '';
+          if (dlVal && data?.id) setOrderDeadline(data.id, dlVal);
           orders = [data, ...orders];
           saveCache();
           msg.textContent = `Tersimpan: ${payload.spk_number}`;
           nama.value = ''; wa.value = ''; dp.value = '0'; itemNote.value = '';
+          const dlInp = document.getElementById('orderDeadline');
+          if (dlInp) dlInp.value = '';
           localStorage.removeItem('shine_sticky_item_note');
           addonChecks.forEach((c) => { c.checked = false; });
           poloAddonChecks.forEach((c) => { c.checked = false; });
