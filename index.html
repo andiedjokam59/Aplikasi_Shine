@@ -561,34 +561,48 @@
         .row > * { min-width: 0; }
       }
       @media (max-width: 600px) {
-        html, body { width: 100%; overflow-x: hidden; }
-        .main { padding: 12px 10px 24px; }
+        html, body { width: 100%; max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+        .app, .main, .page, .panel, .row, .row-left, .row-left > div, .grid > *, .addon-grid > * {
+          min-width: 0;
+          max-width: 100%;
+        }
+        .main { padding: 12px 10px 28px; }
         .topbar { align-items: stretch; gap: 10px; }
         .page-h1 { font-size: 1.18rem; }
-        .top-actions { gap: 7px; }
-        .top-actions .clay-btn { flex: 1; justify-content: center; }
+        .top-actions { width: 100%; gap: 7px; }
+        .top-actions .clay-btn { flex: 1 1 auto; justify-content: center; }
         .banner { padding: 16px; border-radius: 18px; }
         .banner h2 { font-size: 1.08rem; }
         .banner p { font-size: .82rem; }
-        .kpis { gap: 8px; }
+        .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
         .kpi { min-width: 0; padding: 12px; border-radius: 16px; }
         .kpi small { font-size: .68rem; line-height: 1.35; }
-        .kpi strong { font-size: clamp(.92rem, 4vw, 1.12rem); overflow-wrap: anywhere; }
+        .kpi strong { font-size: clamp(.9rem, 3.8vw, 1.1rem); overflow-wrap: anywhere; }
         .kpi-icon { width: 29px; height: 29px; }
         .panel { padding: 13px; border-radius: 17px; }
-        .panel-head { align-items: flex-start; }
+        .panel-head { align-items: flex-start; flex-direction: column; }
         .panel-head h3 { font-size: .98rem; }
         .panel-head > input { width: 100%; max-width: none !important; }
         .grid, .addon-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
         .addon-box { padding: 11px; }
-        label { min-width: 0; font-size: .75rem; }
-        input, select, textarea { width: 100%; min-width: 0; min-height: 44px; font-size: 16px; }
-        input[type="checkbox"] { width: 18px; min-height: 18px; }
+        label { min-width: 0; width: 100%; font-size: .75rem; }
+        input, select, textarea {
+          width: 100%;
+          max-width: 100%;
+          min-width: 0;
+          min-height: 44px;
+          font-size: 16px;
+          -webkit-appearance: none;
+          appearance: none;
+        }
+        input[type="date"] { display: block; line-height: 1.25; }
+        input[type="checkbox"] { width: 18px; height: 18px; min-height: 18px; -webkit-appearance: checkbox; appearance: checkbox; }
         .chk { flex-direction: row; align-items: center; }
         .row { padding: 11px; gap: 9px; border-radius: 14px; }
-        .row-left { align-items: flex-start; gap: 9px; }
-        .row-left > div { min-width: 0; overflow-wrap: anywhere; }
-        .row .clay-btn { padding: 8px 10px; }
+        .row-left { width: 100%; align-items: flex-start; gap: 9px; }
+        .row-left > div { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+        .row .clay-btn { flex: 0 0 auto; }
+		.size-grid-mobile { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
         #draftItems .row > div:last-child { width: 100%; }
         #orderForm .panel-head[style] { align-items: stretch; }
         #orderForm .panel-head[style] > div:last-child { width: 100%; }
@@ -713,6 +727,13 @@
       .inv-top { display: flex; justify-content: space-between; border-bottom: 2px solid #111; padding-bottom: 12px; margin-bottom: 16px; }
       table.inv-tbl { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9rem; }
       table.inv-tbl th, table.inv-tbl td { border-bottom: 1px solid #e5e5e5; padding: 8px 6px; text-align: left; }
+	  
+	  @supports (padding: max(0px)) {
+        .main { padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+      }
+      #editOrderModal, #rekapDetailModal, #cutDetailModal, #notaDetailModal, #confirmModal, #designZoomModal {
+        -webkit-overflow-scrolling: touch;
+      }
     </style>
   </head>
   <body>
@@ -945,7 +966,7 @@
                 <div class="muted" style="margin-bottom:6px;">
                   Jumlah Per Size — <strong>Total Qty: <span id="iQtyTotal">0</span> pcs</strong>
                 </div>
-                <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px;">
+                <div class="size-grid-mobile" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px;">
                   <label>XS <input class="sz-inp" data-size="XS" type="number" min="0" value="0" /></label>
                   <label>S <input class="sz-inp" data-size="S" type="number" min="0" value="0" /></label>
                   <label>M <input class="sz-inp" data-size="M" type="number" min="0" value="0" /></label>
@@ -2227,7 +2248,7 @@
               <label>Nama Item / Bahan
                 <input type="text" value="${esc(it.itemName || it.desc || '')}" oninput="window.updateEditItemField(${idx}, 'name', this.value)" placeholder="Contoh: Kaos Dewasa Lengan Pendek" />
               </label>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px;">
+              <div class="size-grid-mobile" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px;">
                 ${sizeInputsHtml}
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;">
