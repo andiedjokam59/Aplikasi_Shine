@@ -1720,7 +1720,7 @@
         if (!silent) setBusy(true, 'Sinkronisasi...');
         try {
           const [o, ex] = await Promise.all([
-            supabase.from('orders_mvp').select('id,spk_number,customer_name,customer_phone,item_spec,qty,unit_price,paid_amount,design_url,created_at').order('created_at', { ascending: false }).limit(500),
+            supabase.from('orders_mvp').select('id,spk_number,customer_name,customer_phone,item_spec,qty,unit_price,paid_amount,design_url,created_at,cut_checks,deadline').order('created_at', { ascending: false }).limit(500),
             supabase.from('expenses_mvp').select('id,expense_date,category,notes,amount').order('expense_date', { ascending: false }).limit(500),
           ]);
           const dbStateEl = document.getElementById('dbState');
@@ -1840,14 +1840,16 @@
         return out;
       }
 
-      // --- Helper Deadline (simpan lokal agar tidak perlu ubah skema DB) ---
-      const DEADLINE_KEY_PREFIX = 'shine_deadline_';
+      // --- Helper Deadline (sinkron via Supabase orders_mvp.deadline) ---
       function getOrderDeadline(orderId) {
-        return localStorage.getItem(`${DEADLINE_KEY_PREFIX}${orderId}`) || '';
+        const o = orders.find((x) => x.id === orderId);
+        return o?.deadline || '';
       }
-      function setOrderDeadline(orderId, dateStr) {
-        if (dateStr) localStorage.setItem(`${DEADLINE_KEY_PREFIX}${orderId}`, dateStr);
-        else localStorage.removeItem(`${DEADLINE_KEY_PREFIX}${orderId}`);
+      async function setOrderDeadline(orderId, dateStr) {
+        const cleanVal = dateStr || null;
+        orders = orders.map((o) => (o.id === orderId ? { ...o, deadline: cleanVal } : o));
+        saveCache();
+        await supabase.from('orders_mvp').update({ deadline: cleanVal }).eq('id', orderId);
       }
       function getDeadlineBadgeHtml(orderId) {
         const dl = getOrderDeadline(orderId);
@@ -2537,15 +2539,24 @@
       });
 
       function getCutChecks(orderId) {
-        try {
-          return JSON.parse(localStorage.getItem(`shine_cut_checks_${orderId}`) || '{}');
-        } catch (_) {
-          return {};
+        const o = orders.find((x) => x.id === orderId);
+        if (o && o.cut_checks && typeof o.cut_checks === 'object') {
+          return o.cut_checks;
         }
+        return {};
       }
 
-      function setCutChecks(orderId, state) {
-        localStorage.setItem(`shine_cut_checks_${orderId}`, JSON.stringify(state || {}));
+      async function setCutChecks(orderId, state) {
+        const cleanState = state && typeof state === 'object' ? { ...state } : {};
+        orders = orders.map((o) => (o.id === orderId ? { ...o, cut_checks: cleanState } : o));
+        saveCache();
+        const { error } = await supabase
+          .from('orders_mvp')
+          .update({ cut_checks: cleanState })
+          .eq('id', orderId);
+        if (error) {
+          alert(`Gagal sinkron status potong ke server: ${error.message}`);
+        }
       }
 
       window.toggleCutCheck = (orderId, key, checked) => {
@@ -2554,13 +2565,18 @@
         window.bukaRincianPotong(orderId, 'pesanan', { useDraft: true });
       };
 
-      saveCutBtn?.addEventListener('click', () => {
+      saveCutBtn?.addEventListener('click', async () => {
         if (!activeCutOrderId || activeCutMode !== 'pesanan') return;
-        setCutChecks(activeCutOrderId, draftCutChecks);
-        render();
         const savedOrderId = activeCutOrderId;
-        draftCutChecks = {};
-        cutDetailModal.style.display = 'none';
+        setBusy(true, 'Menyimpan status...');
+        try {
+          await setCutChecks(savedOrderId, draftCutChecks);
+          render();
+          draftCutChecks = {};
+          cutDetailModal.style.display = 'none';
+        } finally {
+          setBusy(false);
+        }
 
         const o = orders.find((x) => x.id === savedOrderId);
         if (o) {
@@ -3126,13 +3142,12 @@
             paid_amount: parseRupiahInput(dp.value),
             design_status: 'Disetujui',
             design_url: designUrl,
+            deadline: document.getElementById('orderDeadline')?.value || null,
+            cut_checks: {},
           };
 
           const { data, error } = await supabase.from('orders_mvp').insert(payload).select().single();
           if (error) { msg.textContent = `Gagal simpan: ${error.message}`; return; }
-
-          const dlVal = document.getElementById('orderDeadline')?.value || '';
-          if (dlVal && data?.id) setOrderDeadline(data.id, dlVal);
           orders = [data, ...orders];
           saveCache();
           msg.textContent = `Tersimpan: ${payload.spk_number}`;
