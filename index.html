@@ -524,6 +524,48 @@
         padding: 12px 14px; border-radius: 18px; background: var(--surface);
         border: 1px solid var(--line); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
       }
+      .row.nota-lunas {
+        border-left: 4px solid var(--success);
+        background: linear-gradient(90deg, color-mix(in srgb, var(--success) 11%, var(--surface)) 0%, var(--surface) 42%);
+        box-shadow: 0 4px 12px rgba(27, 107, 83, 0.12), inset 2px 0 0 color-mix(in srgb, var(--success) 25%, transparent);
+      }
+      .row.nota-belum {
+        border-left: 4px solid var(--danger);
+        background: linear-gradient(90deg, color-mix(in srgb, var(--danger) 11%, var(--surface)) 0%, var(--surface) 42%);
+        box-shadow: 0 4px 12px rgba(184, 66, 66, 0.12), inset 2px 0 0 color-mix(in srgb, var(--danger) 25%, transparent);
+      }
+      .row.potong-done {
+        border-left: 4px solid var(--success);
+        background: linear-gradient(90deg, color-mix(in srgb, var(--success) 11%, var(--surface)) 0%, var(--surface) 42%);
+        box-shadow: 0 4px 12px rgba(27, 107, 83, 0.12), inset 2px 0 0 color-mix(in srgb, var(--success) 25%, transparent);
+        opacity: 0.92;
+      }
+      .row.potong-progress {
+        border-left: 4px solid var(--amber);
+        background: linear-gradient(90deg, color-mix(in srgb, var(--amber) 12%, var(--surface)) 0%, var(--surface) 42%);
+        box-shadow: 0 4px 12px rgba(168, 109, 31, 0.12), inset 2px 0 0 color-mix(in srgb, var(--amber) 25%, transparent);
+      }
+      .row.potong-pending {
+        border-left: 4px solid var(--danger);
+        background: linear-gradient(90deg, color-mix(in srgb, var(--danger) 11%, var(--surface)) 0%, var(--surface) 42%);
+        box-shadow: 0 4px 12px rgba(184, 66, 66, 0.12), inset 2px 0 0 color-mix(in srgb, var(--danger) 25%, transparent);
+      }
+      .pay-pill {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 2px 9px; border-radius: 999px;
+        font-size: 0.71rem; font-weight: 800; letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+      .pay-pill.lunas {
+        color: var(--success);
+        background: color-mix(in srgb, var(--success) 14%, transparent);
+        border: 1px solid color-mix(in srgb, var(--success) 32%, transparent);
+      }
+      .pay-pill.belum {
+        color: var(--danger);
+        background: color-mix(in srgb, var(--danger) 14%, transparent);
+        border: 1px solid color-mix(in srgb, var(--danger) 32%, transparent);
+      }
       .row-left { display: flex; align-items: center; gap: 12px; }
       .thumb { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; border: 1px solid var(--line); display: block; }
       .muted { color: var(--ink); opacity: 0.78; font-size: 0.86rem; font-weight: 500; }
@@ -1441,8 +1483,12 @@
       }
 
       function generateNextSpk(list = orders) {
-        const ymd = new Date().toISOString().slice(2, 10).replaceAll('-', '');
-        const prefix = `INV-${ymd}-`;
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = String(now.getFullYear());
+        const dmy = `${dd}${mm}${yyyy}`;
+        const prefix = `INV-${dmy}-`;
         let maxSeq = 0;
 
         for (const item of list) {
@@ -1452,7 +1498,7 @@
             if (!Number.isNaN(n) && n > maxSeq) maxSeq = n;
           }
         }
-        const nextSeq = Math.max(maxSeq + 1, list.length + 1);
+        const nextSeq = maxSeq + 1;
         return `${prefix}${String(nextSeq).padStart(3, '0')}`;
       }
 
@@ -1960,7 +2006,11 @@
         const statusBadge = `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:800;background:${cutStatus.bg};border:1px solid ${cutStatus.border};color:${cutStatus.color};">${cutStatus.label}</span>`;
         const safeTitle = esc(`${o.customer_name} — ${o.spk_number}`).replace(/'/g, "\\'");
 
-        return `<div class="row" style="flex-direction:column;align-items:stretch;border-left:5px solid ${cutStatus.border};${cutStatus.state === 'done' ? 'opacity:0.9;' : ''}">
+        const cutRowClass = cutStatus.state === 'done'
+          ? 'potong-done'
+          : (cutStatus.state === 'progress' ? 'potong-progress' : 'potong-pending');
+
+        return `<div class="row ${cutRowClass}" style="flex-direction:column;align-items:stretch;">
           <div class="row-left">
             ${o.design_url
               ? `<button type="button" title="Klik untuk zoom desain" onclick="window.bukaZoomDesain('${esc(o.design_url).replace(/'/g, "\\'")}', '${safeTitle}')" style="border:0;padding:0;background:transparent;cursor:zoom-in;border-radius:14px;overflow:hidden;flex:0 0 auto;"><img class="thumb" src="${o.design_url}" alt="desain" loading="lazy" /></button>`
@@ -1999,15 +2049,17 @@
         const total = items.reduce((s, x) => s + Number(x.subtotal || 0), 0) || Number(o.qty || 0) * Number(o.unit_price || 0);
         const paid = Number(o.paid_amount || 0);
         const sisa = Math.max(total - paid, 0);
+        const isLunas = sisa === 0;
         const prevPaid = Number(localStorage.getItem(`shine_prev_paid_${o.id}`));
         const hasPrevPaid = Number.isFinite(prevPaid) && prevPaid < paid;
 
-        return `<div class="row" style="flex-direction:column;align-items:stretch;">
-          <div class="row-left">
+        return `<div class="row ${isLunas ? 'nota-lunas' : 'nota-belum'}" style="flex-direction:column;align-items:stretch;">
+          <div class="row-left" style="justify-content:space-between;width:100%;">
             <div>
               <strong>${esc(o.customer_name)}</strong> · <span style="color:var(--danger);font-weight:500;">${esc(o.spk_number)}</span><br>
-              <span class="muted">${totalQty} pcs · Total ${fmt(total)} · <span style="color:#1a7354;font-weight:700;">DP ${fmt(paid)}</span> · <strong>${sisa === 0 ? 'LUNAS' : `Sisa ${fmt(sisa)}`}</strong></span>
+              <span class="muted">${totalQty} pcs · Total ${fmt(total)} · <span style="color:var(--success);font-weight:700;">DP ${fmt(paid)}</span></span>
             </div>
+            <span class="pay-pill ${isLunas ? 'lunas' : 'belum'}">${isLunas ? 'LUNAS' : `Sisa ${fmt(sisa)}`}</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
             <button class="clay-btn sm primary" type="button" title="Rincian Nota" aria-label="Rincian Nota" onclick="window.bukaRincianNota('${o.id}')" style="width:34px;height:34px;padding:0;border-radius:12px;justify-content:center;">
