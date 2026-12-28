@@ -3364,38 +3364,56 @@
       );
 
       const BANNER_QUOTES = [
-        {
-          title: 'Jahitan rapi hari ini, orderan mengalir besok.',
-          desc: 'Fokus per baris potongan dan detail sablon—konsistensi kecil membangun reputasi SHINE.',
-        },
-        {
-          title: 'Satu nota beres, satu kepercayaan pelanggan terjaga.',
-          desc: 'Ukuran tepat, warna presisi, dan pengiriman tepat waktu selalu berbuah repeat order.',
-        },
-        {
-          title: 'Mesin boleh panas, semangat tetap dingin dan terukur.',
-          desc: 'Kerjakan tahap demi tahap agar hasil kaos, DTF, dan jersey tetap juara.',
-        },
-        {
-          title: 'Kualitas yang jujur tidak pernah butuh banyak promosi.',
-          desc: 'Cek ulang size, screen, dan nota sebelum naik produksi biar bebas revisi.',
-        },
-        {
-          title: 'Pelan-pelan tapi pasti, target produksi terlampaui.',
-          desc: 'Setiap helai yang selesai hari ini adalah modal besar untuk langkah berikutnya.',
-        },
-        {
-          title: 'Presisi di meja potong, berkah di rezeki bulanan.',
-          desc: 'Jaga ritme kerja tim dan pastikan kas rapi agar usaha makin kuat.',
-        },
-        {
-          title: 'Desain tajam, warna solid, pelanggan puas.',
-          desc: 'Detail kecil di awal menyelamatkan banyak waktu saat finishing.',
-        },
-        {
-          title: 'Kerja tuntas tanpa drama, nota siap kirim.',
-          desc: 'Catat DP dan sisa tagihan dengan jelas supaya arus kas tetap sehat.',
-        },
+        { title: 'Jahitan rapi hari ini, orderan mengalir besok.', desc: 'Fokus per baris potongan dan detail sablon—konsistensi kecil membangun reputasi SHINE.' },
+        { title: 'Satu nota beres, satu kepercayaan pelanggan terjaga.', desc: 'Ukuran tepat, warna presisi, dan pengiriman tepat waktu selalu berbuah repeat order.' },
+        { title: 'Mesin boleh panas, semangat tetap dingin dan terukur.', desc: 'Kerjakan tahap demi tahap agar hasil kaos, DTF, dan jersey tetap juara.' },
+        { title: 'Kualitas yang jujur tidak pernah butuh banyak promosi.', desc: 'Cek ulang size, screen, dan nota sebelum naik produksi biar bebas revisi.' },
+        { title: 'Pelan-pelan tapi pasti, target produksi terlampaui.', desc: 'Setiap helai yang selesai hari ini adalah modal besar untuk langkah berikutnya.' },
+        { title: 'Presisi di meja potong, berkah di rezeki bulanan.', desc: 'Jaga ritme kerja tim dan pastikan kas rapi agar usaha makin kuat.' },
+        { title: 'Desain tajam, warna solid, pelanggan puas.', desc: 'Detail kecil di awal menyelamatkan banyak waktu saat finishing.' },
+        { title: 'Kerja tuntas tanpa drama, nota siap kirim.', desc: 'Catat DP dan sisa tagihan dengan jelas supaya arus kas tetap sehat.' },
+        { title: 'Tinta yang pas melahirkan karya yang berkelas.', desc: 'Pastikan campuran warna dan tekanan rakel konsisten dari kaos pertama sampai terakhir.' },
+        { title: 'Jangan buru-buru, yang penting akurat dan mulus.', desc: 'Satu menit cek ulang size lebih murah daripada mengulang satu lusin potongan.' },
+        { title: 'Dari gulungan kain jadi kebanggaan pelanggan.', desc: 'Setiap pesanan yang kita pegang membawa nama baik acara dan komunitas mereka.' },
+        { title: 'Arus kas rapi, pikiran tenang, produksi lancar.', desc: 'Biasakan mencatat modal keluar dan pelunasan di hari yang sama.' },
+        { title: 'Rezeki tidak tertukar, kualitas yang berbicara.', desc: 'Berikan standar terbaik di setiap kaos polos, sablon, polo, maupun bordir.' },
+        { title: 'Meja potong bersih, hitungan size makin jernih.', desc: 'Kerapian area kerja bikin proses potong lebih cepat dan minim salah hitung.' },
+        { title: 'Pelanggan suka yang cepat, jatuh cinta pada yang rapi.', desc: 'Tepati deadline tanpa mengorbankan kerapian jahitan dan kemasan.' },
+        { title: 'Kecil di mata orang, besar dampaknya di hasil akhir.', desc: 'Ujung lengan, kerah, dan posisi sablon adalah pembeda produk biasa dan istimewa.' },
+        { title: 'Hari ini kerja cerdas, besok panen repeat order.', desc: 'Simpan catatan bahan dan warna dengan jelas agar pemesanan ulang makin mudah.' },
+        { title: 'Tenang, semua pesanan terdata dengan rapi.', desc: 'Selesaikan satu per satu sesuai prioritas deadline terdekat.' },
+        { title: 'Cek dua kali, potong sekali.', desc: 'Disiplin di awal selalu menghemat kain, tenaga, dan waktu produksi.' },
+        { title: 'Setiap lusin yang keluar adalah portofolio berjalan.', desc: 'Kaos yang nyaman dipakai akan otomatis mempromosikan SHINE ke orang baru.' },
+        { title: 'Stok bahan terjaga, order dadakan bukan masalah.', desc: 'Pantau estimasi kebutuhan kain dan rib sejak nota pertama dibuat.' },
+        { title: 'Lelah boleh, standar kualitas jangan turun.', desc: 'Ambil napas sejenak, lalu lanjutkan dengan fokus yang sama tajamnya.' },
+        { title: 'Nota jelas bikin pelanggan nyaman dan percaya.', desc: 'Transparansi harga, DP, dan sisa bayar adalah fondasi kerja sama jangka panjang.' },
+        { title: 'Karya bagus dimulai dari persiapan yang matang.', desc: 'Pastikan file desain sudah final dan warna kain sesuai sebelum naik cetak.' },
+        { title: 'Semangat terus, setiap progres layak diapresiasi.', desc: 'Dari satu pcs tambahan sampai ratusan pcs partai besar, semuanya berarti.' },
+        { title: 'Fokus selesaikan yang sudah di meja kerja.', desc: 'Satu item beres jauh lebih baik daripada sepuluh rencana yang tertunda.' },
+        { title: 'Detail sablon presisi, jahitan kuat, hati pun lega.', desc: 'Kepuasan pelanggan selalu dimulai dari ketelitian kita hari ini.' },
+        { title: 'Usaha besar dibangun dari disiplin harian yang kecil.', desc: 'Buka dashboard, cek deadline, bereskan nota, dan jaga kualitas.' },
+        { title: 'Warna yang konsisten bikin brand pelanggan makin hidup.', desc: 'Jaga kualitas tinta dan suhu press agar hasil sablon awet dicuci.' },
+        { title: 'Kerja bareng kompak, deadline seberat apa pun terasa ringan.', desc: 'Komunikasi jelas antara potong, jahit, sablon, dan finishing adalah kunci.' },
+        { title: 'Biar hasil akhir yang menjawab keraguan.', desc: 'Tetap konsisten memberi yang terbaik meski tidak ada yang mengawasi.' },
+        { title: 'Selamat bekerja, semoga hari ini penuh kemudahan dan berkah.', desc: 'Setiap langkah rapi hari ini mendekatkan SHINE ke target yang lebih besar.' },
+        { title: 'Potongan presisi hari ini, jahit pun meluncur mulus.', desc: 'Pola yang rapi di meja potong memangkas setengah masalah di ruang jahit.' },
+        { title: 'Jangan remehkan satu pcs yang dikerjakan dengan hati.', desc: 'Sering kali order partai besar justru berawal dari pesanan kecil yang memuaskan.' },
+        { title: 'Bahan bagus ketemu eksekusi rapi hasilnya tak terbantahkan.', desc: 'Jaga standar pemilihan kain, benang, dan tinta agar SHINE selalu jadi rujukan.' },
+        { title: 'Selesaikan yang mendesak, rapikan yang tersisa.', desc: 'Atur urutan kerja berdasarkan deadline supaya tidak ada pesanan yang terkejar waktu.' },
+        { title: 'Sabar dalam proses, puas di hasil akhir.', desc: 'Tidak ada jalan pintas untuk kualitas yang benar-benar tahan lama.' },
+        { title: 'Cetak bersih, lipat rapi, siap bikin pelanggan senyum.', desc: 'Kemasan akhir yang bersih memberi kesan profesional sejak paket dibuka.' },
+        { title: 'Setiap revisi yang terhindar adalah untung yang tersimpan.', desc: 'Konfirmasi ulang desain dan rincian ukuran sebelum masuk tahap produksi.' },
+        { title: 'Rencana boleh besar, langkah pertama tetap dari hari ini.', desc: 'Fokus menuntaskan target kecil satu per satu hingga menjadi capaian besar.' },
+        { title: 'Jaga kualitas saat sepi, pertahankan saat ramai.', desc: 'Justru ketika orderan padat, ketelitian adalah penyelamat nama baik usaha.' },
+        { title: 'Tangan yang tekun tak pernah mengkhianati hasil.', desc: 'Terus latih kerapian dan kecepatan tanpa mengorbankan presisi.' },
+        { title: 'Kaos nyaman, sablon awet, pelanggan balik lagi.', desc: 'Itulah rumus sederhana yang menjaga roda produksi tetap berputar.' },
+        { title: 'Audit kecil setiap sore bikin besok pagi lebih ringan.', desc: 'Pastikan status potong dan catatan bayar sudah sinkron sebelum tutup.' },
+        { title: 'Kerja rapi itu bentuk penghormatan pada rezeki sendiri.', desc: 'Rawat alat kerja, jaga bahan, dan hargai setiap kepercayaan yang masuk.' },
+        { title: 'Bekerja dengan niat baik membuat lelah terasa lebih bernilai.', desc: 'Semoga setiap tetes keringat hari ini berubah jadi keberkahan untuk keluarga.' },
+        { title: 'Tidak perlu sempurna untuk mulai, cukup jujur untuk terus membaik.', desc: 'Evaluasi hasil kerja minggu lalu agar produksi minggu ini lebih efektif.' },
+        { title: 'Orderan ramai itu anugerah, manajemen rapi itu kunci.', desc: 'Manfaatkan daftar potong dan catatan nota agar semua tetap terkendali.' },
+        { title: 'Satu tim, satu standar, satu kualitas terbaik.', desc: 'Pastikan semua bagian kerja melihat rincian nota yang sama sebelum eksekusi.' },
+        { title: 'Hari baru, peluang baru, semangat baru untuk SHINE.', desc: 'Tetap konsisten, tetap teliti, dan siap menyambut pesanan terbaik hari ini.' },
       ];
 
       function applyRandomBannerQuote() {
@@ -3403,14 +3421,25 @@
         const descEl = document.getElementById('bannerQuoteDesc');
         if (!titleEl || !descEl || BANNER_QUOTES.length < 2) return;
 
-        const key = 'shine_last_banner_quote_idx';
-        const lastIdx = Number(localStorage.getItem(key));
-        const candidates = BANNER_QUOTES
-          .map((_, idx) => idx)
-          .filter((idx) => idx !== lastIdx);
-        const nextIdx = candidates[Math.floor(Math.random() * candidates.length)];
+        const queueKey = 'shine_banner_quote_queue_v1';
+        let queue = [];
+        try {
+          const saved = JSON.parse(localStorage.getItem(queueKey) || '[]');
+          if (Array.isArray(saved)) {
+            queue = saved.filter((i) => Number.isInteger(i) && i >= 0 && i < BANNER_QUOTES.length);
+          }
+        } catch (_) {}
 
-        localStorage.setItem(key, String(nextIdx));
+        if (!queue.length) {
+          queue = BANNER_QUOTES.map((_, idx) => idx);
+          for (let i = queue.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [queue[i], queue[j]] = [queue[j], queue[i]];
+          }
+        }
+
+        const nextIdx = queue.pop();
+        localStorage.setItem(queueKey, JSON.stringify(queue));
         titleEl.textContent = BANNER_QUOTES[nextIdx].title;
         descEl.textContent = BANNER_QUOTES[nextIdx].desc;
       }
