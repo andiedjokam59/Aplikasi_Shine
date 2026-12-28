@@ -528,9 +528,10 @@
           box-shadow: 10px 0 28px rgba(0, 0, 0, 0.35);
         }
         .rail.open { transform: translateX(0); }
-        .profile { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 10px; }
-        .brand-logo-box { height: 92px; padding: 14px 16px; }
-        .brand-logo-img { max-width: 56px; max-height: 56px; width: auto; height: auto; object-fit: contain; }
+        .profile { position: relative; display: flex; align-items: center; justify-content: center; padding: 10px; }
+        .brand-logo-box { width: 100%; height: 74px; padding: 8px 38px 8px 14px; display: flex; align-items: center; justify-content: center; }
+        .brand-logo-img { width: 100%; height: 100%; max-width: 100%; max-height: 58px; object-fit: contain; display: block; }
+        .rail-close { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); margin-left: 0; }
         .nav { display: grid; gap: 7px; overflow: visible; padding: 0; }
         .nav-btn { width: 100%; white-space: normal; padding: 11px 13px; font-size: .84rem; }
         .rail-foot { display: grid; }
@@ -1608,8 +1609,6 @@
         localStorage.setItem('shine_sticky_item_note', note);
         sizeInputs.forEach((inp) => { inp.value = '0'; });
         itemNote.value = note;
-        addonChecks.forEach((c) => { c.checked = false; });
-        poloAddonChecks.forEach((c) => { c.checked = false; });
         updateSizeTotalPreview();
         syncItemBuilderUI();
         renderDraft();
@@ -2371,6 +2370,91 @@
         notaDetailModal.style.display = 'flex';
       };
 
+      function groupItemsForCut(items) {
+        const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL', '4XL', '5XL'];
+        const groups = new Map();
+
+        for (const it of items) {
+          const part = splitItemForNota(it);
+          const rawName = String(part.name || it.desc || '');
+          const rawLower = `${rawName} ${it.desc || ''}`.toLowerCase();
+
+          // Ambil warna/catatan setelah tanda "—" (jika ada)
+          const noteIdx = rawName.indexOf('—');
+          const colorNote = noteIdx !== -1 ? rawName.slice(noteIdx + 1).trim() : '';
+
+          // Pola potong: Syar'i dipisah, Kerah dipisah (leher beda), Pendek/Tanggung/Panjang digabung jadi "Standar"
+          const isSyari = rawLower.includes("syar'i") || rawLower.includes('syari');
+          const isPolo = rawLower.includes('polo');
+          const tanpaKerah = rawLower.includes('tanpa kerah');
+          const hasKerah = (isPolo && !tanpaKerah) || /\bkerah\b/.test(rawLower);
+
+          const polaKey = isSyari ? 'syari' : (hasKerah ? 'kerah' : 'std');
+          const polaLabel = isSyari
+            ? "Pola Syar'i"
+            : (hasKerah ? 'Pola Kerah (Leher Berkerah)' : 'Pola Standar (Pendek/Tanggung/Panjang)');
+
+          // Sub-label lengan untuk rincian jumlah lengan di bawah tiap size
+          let sleeveTag = 'Pendek';
+          if (isSyari) sleeveTag = "Syar'i";
+          else if (rawLower.includes('panjang')) sleeveTag = 'Panjang';
+          else if (rawLower.includes('tanggung')) sleeveTag = 'Tanggung';
+
+          // Kunci penggabungan: Pola + Bahan + Warna (case-insensitive)
+          const matLabel = part.material || '-';
+          const colorLabel = colorNote || 'Tanpa Warna';
+          const groupKey = `${polaKey}__${matLabel.toLowerCase()}__${colorLabel.toLowerCase()}`;
+
+          if (!groups.has(groupKey)) {
+            groups.set(groupKey, {
+              key: groupKey,
+              polaLabel,
+              isSyari,
+              hasKerah,
+              material: matLabel,
+              color: colorLabel,
+              totalQty: 0,
+              sleeveCounts: new Map(),
+              sizeMap: new Map(), // size -> { qty, sleeves: Map }
+            });
+          }
+
+          const g = groups.get(groupKey);
+          const pairs = extractSizePairs(it);
+          for (const p of pairs) {
+            const sz = String(p.size || '-').trim().toUpperCase();
+            const q = Number(p.qty) || 0;
+            if (q <= 0) continue;
+
+            g.totalQty += q;
+            g.sleeveCounts.set(sleeveTag, (g.sleeveCounts.get(sleeveTag) || 0) + q);
+
+            if (!g.sizeMap.has(sz)) {
+              g.sizeMap.set(sz, { size: sz, qty: 0, sleeves: new Map() });
+            }
+            const sObj = g.sizeMap.get(sz);
+            sObj.qty += q;
+            sObj.sleeves.set(sleeveTag, (sObj.sleeves.get(sleeveTag) || 0) + q);
+          }
+        }
+
+        // Urutkan size agar rapi (XS -> 5XL)
+        return [...groups.values()].map((g) => {
+          const sizesSorted = [...g.sizeMap.values()].sort((a, b) => {
+            const ia = SIZE_ORDER.indexOf(a.size);
+            const ib = SIZE_ORDER.indexOf(b.size);
+            if (ia === -1 && ib === -1) return a.size.localeCompare(b.size);
+            if (ia === -1) return 1;
+            if (ib === -1) return -1;
+            return ia - ib;
+          });
+          const sleeveSummary = [...g.sleeveCounts.entries()]
+            .map(([lbl, q]) => `${lbl}: ${q}`)
+            .join(' · ');
+          return { ...g, sizesSorted, sleeveSummary };
+        });
+      }
+
       window.bukaRincianPotong = (id, mode = 'pesanan') => {
         const o = orders.find((x) => x.id === id);
         if (!o) return;
@@ -2391,47 +2475,60 @@
           : `Rincian Nota — ${o.customer_name}`;
         cutDetailSub.textContent = `${o.spk_number} · Tgl: ${(o.created_at || '').slice(0, 10)}`;
 
-        cutDetailBody.innerHTML = items.map((it, itemIdx) => {
-          const part = splitItemForNota(it);
-          const pairs = extractSizePairs(it);
-          const sizeRows = pairs.map((p) => {
+        const cutGroups = groupItemsForCut(items);
+        cutDetailBody.innerHTML = cutGroups.map((g, gIdx) => {
+          const sizeRows = g.sizesSorted.map((s) => {
+            const sleeveBreak = [...s.sleeves.entries()]
+              .map(([lbl, q]) => `${lbl}: ${q}`)
+              .join(', ');
+            const showBreak = true;
             if (!showChecklist) {
-              return `<div style="display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px dashed var(--line);"><span>${esc(p.size)}</span><strong>${p.qty} pcs</strong></div>`;
+              return `
+                <div style="padding:5px 2px;border-bottom:1px dashed var(--line);">
+                  <div style="display:flex;justify-content:space-between;"><span>${esc(s.size)}</span><strong>${s.qty} pcs</strong></div>
+                  ${showBreak ? `<div class="muted" style="font-size:0.72rem;">${esc(sleeveBreak)}</div>` : ''}
+                </div>`;
             }
-            const ckKey = `${itemIdx}_${p.size}`;
+            const ckKey = `${g.key}_${s.size}`;
             const isDone = Boolean(checks[ckKey]);
             totalChecks += 1;
             if (isDone) doneChecks += 1;
             return `
-              <label class="chk" style="justify-content:space-between;padding:7px 10px;${isDone ? 'opacity:0.6;text-decoration:line-through;' : ''}">
-                <span style="display:flex;align-items:center;gap:8px;">
-                  <input type="checkbox" ${isDone ? 'checked' : ''} onchange="window.toggleCutCheck('${o.id}','${ckKey}',this.checked)" />
-                  <strong>${esc(p.size)}</strong>
-                </span>
-                <strong>${p.qty} pcs</strong>
+              <label class="chk" style="flex-direction:column;align-items:stretch;gap:2px;padding:7px 10px;${isDone ? 'opacity:0.6;text-decoration:line-through;' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <span style="display:flex;align-items:center;gap:8px;">
+                    <input type="checkbox" ${isDone ? 'checked' : ''} onchange="window.toggleCutCheck('${o.id}','${ckKey.replace(/'/g, "\\'")}',this.checked)" />
+                    <strong>${esc(s.size)}</strong>
+                  </span>
+                  <strong>${s.qty} pcs</strong>
+                </div>
+                ${showBreak ? `<div class="muted" style="font-size:0.72rem;padding-left:24px;">${esc(sleeveBreak)}</div>` : ''}
               </label>
             `;
           }).join('');
 
           return `
             <div class="order-items-box" style="margin-top:0;padding:10px 12px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
                 <div>
-                  <strong>${itemIdx + 1}. ${esc(part.name)}</strong>
-                  ${part.material ? `<div class="muted" style="font-size:0.78rem;">${esc(part.material)}</div>` : ''}
+                  <strong>${gIdx + 1}. ${esc(g.polaLabel)} — ${esc(g.color)}</strong>
+                  <div class="muted" style="font-size:0.78rem;">Bahan: <strong>${esc(g.material)}</strong> · ${esc(g.sleeveSummary)}</div>
                 </div>
-                <strong>${it.qty} pcs</strong>
+                <strong>${g.totalQty} pcs</strong>
               </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;font-size:0.88rem;">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;font-size:0.88rem;">
                 ${sizeRows}
               </div>
             </div>
           `;
         }).join('') || '<div class="muted">Belum ada rincian item.</div>';
 
+        const isCutDone = totalChecks > 0 && doneChecks === totalChecks;
+        const cutCheckColor = isCutDone ? '#1a7354' : 'var(--danger)';
+
         cutDetailSummary.innerHTML = `
           <span>Total 1 Nota: <strong>${totalQty} pcs</strong></span>
-          ${showChecklist ? `<span>· Ceklis: <strong>${doneChecks}/${totalChecks}</strong></span>` : ''}
+          ${showChecklist ? `<span style="color:${cutCheckColor};font-weight:700;">· Ceklis: <strong>${doneChecks}/${totalChecks}</strong></span>` : ''}
           ${showChecklist ? estBadges.map((b) => `<span style="padding:2px 8px;border-radius:999px;font-size:0.74rem;background:color-mix(in srgb,var(--accent) 14%,var(--surface-hi));border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));">${esc(b)}</span>`).join('') : ''}
         `;
 
@@ -2445,14 +2542,17 @@
         const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
         const estText = hitungEstimasiKainOrder(items).join(' · ');
 
-        const bodyHtml = items.map((it, idx) => {
-          const part = splitItemForNota(it);
-          const pairs = extractSizePairs(it);
-          const sizeLines = pairs.map((p) => `<tr><td style="padding:6px 8px;border:1px solid #222;">☐ ${esc(p.size)}</td><td style="padding:6px 8px;border:1px solid #222;text-align:center;font-weight:800;">${p.qty} pcs</td></tr>`).join('');
+        const cutGroups = groupItemsForCut(items);
+        const bodyHtml = cutGroups.map((g, idx) => {
+          const sizeLines = g.sizesSorted.map((s) => {
+            const sleeveBreak = [...s.sleeves.entries()].map(([lbl, q]) => `${lbl}: ${q}`).join(', ');
+            const breakHtml = ` <span style="font-size:10.5px;color:#444;">(${esc(sleeveBreak)})</span>`;
+            return `<tr><td style="padding:6px 8px;border:1px solid #222;">☐ ${esc(s.size)}${breakHtml}</td><td style="padding:6px 8px;border:1px solid #222;text-align:center;font-weight:800;">${s.qty} pcs</td></tr>`;
+          }).join('');
           return `
             <div style="margin-bottom:12px;break-inside:avoid;">
-              <div style="font-weight:800;font-size:13px;margin-bottom:3px;">${idx + 1}. ${esc(part.name)} — ${it.qty} pcs</div>
-              <div style="font-size:11.5px;margin-bottom:5px;">Bahan: <strong>${esc(part.material || '-')}</strong></div>
+              <div style="font-weight:800;font-size:13px;margin-bottom:3px;">${idx + 1}. ${esc(g.polaLabel)} — ${esc(g.color)} (${g.totalQty} pcs)</div>
+              <div style="font-size:11.5px;margin-bottom:5px;">Bahan: <strong>${esc(g.material)}</strong> · ${esc(g.sleeveSummary)}</div>
               <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
                 <thead><tr><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;text-align:left;">Cek / Size</th><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;width:110px;">Jumlah</th></tr></thead>
                 <tbody>${sizeLines}</tbody>
@@ -2686,7 +2786,10 @@
           msg.textContent = `Tersimpan: ${payload.spk_number}`;
           nama.value = ''; wa.value = ''; dp.value = '0'; itemNote.value = '';
           localStorage.removeItem('shine_sticky_item_note');
+          addonChecks.forEach((c) => { c.checked = false; });
+          poloAddonChecks.forEach((c) => { c.checked = false; });
           draftItems = []; renderDraft();
+          syncItemBuilderUI();
           designFile.value = ''; designPreview.style.display = 'none';
           spk.value = generateNextSpk(orders);
           render();
