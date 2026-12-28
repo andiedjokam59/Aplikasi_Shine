@@ -653,7 +653,7 @@
         @page { size: 215mm 330mm portrait; margin: 6mm; }
         html, body { width: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: #fff !important; color: #111 !important; }
         body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .app, #editOrderModal, #rekapDetailModal, #cutDetailModal, #confirmModal { display: none !important; }
+        .app, #editOrderModal, #rekapDetailModal, #cutDetailModal, #notaDetailModal, #confirmModal { display: none !important; }
         #printArea { display: block !important; position: static !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; color: #111 !important; }
         #printArea .nota-sheet { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 10mm 4mm 6mm 4mm !important; box-shadow: none !important; }
         #printArea .nota-table-wrap, #printArea .nota-bottom, #printArea .nota-kop, #printArea .nota-meta, #printArea .nota-material-bar { break-inside: avoid; page-break-inside: avoid; }
@@ -868,11 +868,11 @@
               <div class="grid">
                 <label>Kategori Produk
                   <select id="kategoriItem">
-                    <option value="dewasa_dtf">Kaos Dewasa Oblong (DTF)</option>
-                    <option value="anak_dtf">Kaos Anak Oblong (DTF)</option>
-                    <option value="seragam_anak">Seragam Sekolah Anak (1 Setel - 45k)</option>
-                    <option value="jersey_atasan">Jersey Full Print - Atasan Saja (90k)</option>
-                    <option value="jersey_set">Jersey Full Print - Atas &amp; Bawah (130k)</option>
+                    <option value="dewasa_dtf">Kaos Dewasa</option>
+                    <option value="anak_dtf">Kaos Anak</option>
+                    <option value="seragam_anak">Seragam Sekolah Anak</option>
+                    <option value="jersey_atasan">Jersey Full Print - Atasan</option>
+                    <option value="jersey_set">Jersey Full Print - Set</option>
                     <option value="custom">Custom / Request Harga</option>
                   </select>
                 </label>
@@ -880,6 +880,7 @@
                 <label id="wrapLengan">Model Lengan
                   <select id="modelLengan">
                     <option value="Lengan Pendek">Lengan Pendek</option>
+                    <option value="Lengan Tanggung">Lengan Tanggung</option>
                     <option value="Lengan Panjang">Lengan Panjang</option>
                     <option value="Lengan Panjang Syar'i">Lengan Panjang Syar'i</option>
                   </select>
@@ -890,6 +891,12 @@
                     <option value="30s">Cotton Combed 30s</option>
                     <option value="24s">Cotton Combed 24s</option>
                     <option value="20s">Cotton Combed 20s</option>
+                    <option value="PE">PE</option>
+                    <option value="Polo PE">Polo PE</option>
+                    <option value="Polo CVC">Polo CVC</option>
+                    <option value="Carded 30s">Cotton Carded 30s</option>
+                    <option value="Carded 24s">Cotton Carded 24s</option>
+                    <option value="Carded 20s">Cotton Carded 20s</option>
                     <option value="custom">Kain Request / Lainnya</option>
                   </select>
                 </label>
@@ -901,10 +908,16 @@
 
               <div id="wrapAddons" class="addon-grid">
                 <label class="chk"><input type="checkbox" class="addon-chk" data-label="Sablon 2 sisi" value="5000" /> Sablon 2 sisi (+5k)</label>
+                <label class="chk"><input type="checkbox" class="addon-chk" data-label="Reflektif" value="15000" /> Reflektif (+15k)</label>
                 <label class="chk"><input type="checkbox" class="addon-chk" data-label="Bordir" value="10000" /> Bordir (+10k)</label>
                 <label class="chk"><input type="checkbox" class="addon-chk" data-label="Kerah kancing" value="7000" /> Kerah kancing (+7k)</label>
                 <label class="chk"><input type="checkbox" class="addon-chk" data-label="Kerutan lengan" value="3000" /> Kerutan lengan (+3k)</label>
                 <label class="chk"><input type="checkbox" class="addon-chk" data-label="Kancing saja" value="3000" /> Kancing saja (+3k)</label>
+              </div>
+              <div id="wrapPoloAddons" class="addon-grid" style="display:none;">
+                <label class="chk"><input type="checkbox" class="polo-addon-chk" data-label="Tanpa kerah" value="-5000" /> Tanpa kerah (-5k)</label>
+                <label class="chk"><input type="checkbox" class="polo-addon-chk" data-label="Tanpa kerah kancing" value="-7000" /> Tanpa kerah kancing (-7k)</label>
+                <label class="chk"><input type="checkbox" class="polo-addon-chk" data-label="Manset" value="3000" /> Manset (+3k)</label>
               </div>
 
               <div class="grid" style="margin-top:10px;">
@@ -1032,12 +1045,29 @@
           <label>No. WA <input id="editWa" type="tel" /></label>
           <label>DP / Sudah Bayar (Rp) <input id="editPaid" class="rupiah-inp" type="text" inputmode="numeric" required /></label>
         </div>
-        <label>Rincian Item (1 baris = 1 item, format: Nama Item | Qty | HargaSatuan | Subtotal)
-          <textarea id="editItemsText" rows="5"></textarea>
-        </label>
+        <div style="display:grid;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:0.76rem;font-weight:700;color:var(--muted);">Rincian Item</span>
+            <button type="button" class="clay-btn sm success" id="addEditItemRowBtn">+ Tambah Item</button>
+          </div>
+          <div id="editItemsList" style="display:grid;gap:8px;max-height:280px;overflow-y:auto;padding-right:2px;"></div>
+          <div id="editItemsTotalBar" style="font-size:0.86rem;font-weight:800;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span>Total Item: <span id="editTotalQty">0</span> pcs</span>
+            <span>Total Harga: <span id="editTotalAmt">Rp 0</span></span>
+          </div>
+        </div>
         <div class="grid" style="align-items:center;">
           <label>Ganti Foto Desain (Opsional) <input id="editDesignFile" type="file" accept="image/*" /></label>
-          <img id="editDesignPreview" class="preview" style="display:none;max-height:110px;margin-top:0;" alt="Preview desain" />
+          <div style="position:relative;display:inline-flex;width:fit-content;max-width:100%;">
+            <img id="editDesignPreview" class="preview" style="display:none;max-height:110px;margin-top:0;" alt="Preview desain" />
+            <button
+              type="button"
+              id="removeEditDesignBtn"
+              title="Hapus desain"
+              aria-label="Hapus desain"
+              style="display:none;position:absolute;top:-7px;right:-7px;width:24px;height:24px;border:0;border-radius:999px;background:var(--danger);color:#fff;font-weight:800;font-size:13px;line-height:1;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.28);"
+            >✕</button>
+          </div>
         </div>
         <div id="editOrderMsg" class="msg"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
@@ -1106,7 +1136,22 @@
       </div>
     </div>
 
-    <div id="printArea"></div>
+    <!-- Modal Rincian Nota (Simpel, Terpisah dari Daftar Potong) -->
+    <div id="notaDetailModal" style="display:none;position:fixed;inset:0;z-index:1003;background:rgba(10,18,24,.62);padding:16px;overflow:auto;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
+      <div class="panel" style="width:100%;max-width:460px;max-height:86vh;overflow:auto;margin:auto;display:grid;gap:12px;">
+        <div class="panel-head" style="margin-bottom:0;">
+          <div>
+            <h3 id="notaDetailTitle" style="margin:0;">Rincian Nota</h3>
+            <div class="muted" id="notaDetailSub"></div>
+          </div>
+          <button type="button" class="clay-btn sm danger" id="closeNotaDetailModal">Tutup</button>
+        </div>
+        <div id="notaDetailBody" style="padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:0.9rem;line-height:1.55;"></div>
+        <div id="notaDetailFooter" style="font-size:0.86rem;font-weight:700;padding:8px 12px;border-radius:12px;background:var(--surface-hi);border:1px solid var(--line);"></div>
+      </div>
+    </div>
+	
+	<div id="printArea"></div>
 
     <script type="module">
       import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -1227,6 +1272,7 @@
 
       const PRICE_DEWASA = {
         'Lengan Pendek': { '30s': 55000, '24s': 60000, '20s': 65000 },
+        'Lengan Tanggung': { '30s': 58000, '24s': 63000, '20s': 68000 },
         'Lengan Panjang': { '30s': 63000, '24s': 68000, '20s': 73000 },
         "Lengan Panjang Syar'i": { '30s': 70000, '24s': 75000, '20s': 80000 },
       };
@@ -1235,7 +1281,38 @@
         'Lengan Panjang': { '30s': 45000, '24s': 50000, '20s': 55000 },
         "Lengan Panjang Syar'i": { '30s': 50000, '24s': 55000, '20s': 60000 },
       };
+      const EXTRA_FABRIC_DEWASA = {
+        PE: 30000,
+        'Polo PE': 55000,
+        'Polo CVC': 75000,
+        'Carded 30s': 50000,
+        'Carded 24s': 55000,
+        'Carded 20s': 60000,
+      };
+      const EXTRA_FABRIC_ANAK = {
+        PE: 20000,
+        'Polo PE': 35000,
+        'Polo CVC': 55000,
+        'Carded 30s': 35000,
+        'Carded 24s': 40000,
+        'Carded 20s': 45000,
+      };
+      const EXTRA_SLEEVE_UPCHARGE = {
+        dewasa_dtf: {
+          'Lengan Pendek': 0,
+          'Lengan Tanggung': 3000,
+          'Lengan Panjang': 7000,
+          "Lengan Panjang Syar'i": 15000,
+        },
+        anak_dtf: {
+          'Lengan Pendek': 0,
+          'Lengan Panjang': 5000,
+          "Lengan Panjang Syar'i": 10000,
+        },
+      };
       const addonChecks = [...document.querySelectorAll('.addon-chk')];
+      const poloAddonChecks = [...document.querySelectorAll('.polo-addon-chk')];
+      const wrapPoloAddons = document.getElementById('wrapPoloAddons');
       const sizeInputs = [...document.querySelectorAll('.sz-inp')];
       const iQtyTotalEl = document.getElementById('iQtyTotal');
       const draftItemsEl = document.getElementById('draftItems');
@@ -1384,24 +1461,60 @@
       sizeInputs.forEach((inp) => inp.addEventListener('input', updateSizeTotalPreview));
       updateSizeTotalPreview();
 
+      function isPoloFabric(kain) {
+        return kain === 'Polo PE' || kain === 'Polo CVC';
+      }
+
       function syncItemBuilderUI() {
         const kat = kategoriItem.value;
         const isDtf = kat === 'dewasa_dtf' || kat === 'anak_dtf';
+        const isPolo = isDtf && isPoloFabric(jenisKain.value);
+
         wrapLengan.style.display = isDtf ? '' : 'none';
         wrapKain.style.display = isDtf ? '' : 'none';
-        wrapAddons.style.display = isDtf ? 'grid' : 'none';
+        wrapAddons.style.display = isDtf && !isPolo ? 'grid' : 'none';
+        if (wrapPoloAddons) wrapPoloAddons.style.display = isPolo ? 'grid' : 'none';
 
-        const addons = isDtf ? addonChecks.filter((c) => c.checked).reduce((s, c) => s + Number(c.value || 0), 0) : 0;
+        const optTanggung = modelLengan.querySelector('option[value="Lengan Tanggung"]');
+        if (optTanggung) {
+          const isDewasa = kat === 'dewasa_dtf';
+          optTanggung.hidden = !isDewasa;
+          optTanggung.disabled = !isDewasa;
+          if (!isDewasa && modelLengan.value === 'Lengan Tanggung') {
+            modelLengan.value = 'Lengan Pendek';
+          }
+        }
+
+        const activeChecks = isPolo ? poloAddonChecks : addonChecks;
+        const addons = isDtf
+          ? activeChecks.filter((c) => c.checked).reduce((s, c) => s + Number(c.value || 0), 0)
+          : 0;
+
         let base = null;
-        if (kat === 'dewasa_dtf') base = PRICE_DEWASA[modelLengan.value]?.[jenisKain.value];
-        if (kat === 'anak_dtf') base = PRICE_ANAK[modelLengan.value]?.[jenisKain.value];
+        let sleeveAdd = 0;
+        if (kat === 'dewasa_dtf') {
+          base = PRICE_DEWASA[modelLengan.value]?.[jenisKain.value];
+          if (base === undefined && EXTRA_FABRIC_DEWASA[jenisKain.value] !== undefined) {
+            base = EXTRA_FABRIC_DEWASA[jenisKain.value];
+            sleeveAdd = isPolo ? 0 : (EXTRA_SLEEVE_UPCHARGE.dewasa_dtf[modelLengan.value] || 0);
+          }
+        }
+        if (kat === 'anak_dtf') {
+          base = PRICE_ANAK[modelLengan.value]?.[jenisKain.value];
+          if (base === undefined && EXTRA_FABRIC_ANAK[jenisKain.value] !== undefined) {
+            base = EXTRA_FABRIC_ANAK[jenisKain.value];
+            sleeveAdd = isPolo ? 0 : (EXTRA_SLEEVE_UPCHARGE.anak_dtf[modelLengan.value] || 0);
+          }
+        }
         if (kat === 'seragam_anak') base = 45000;
         if (kat === 'jersey_atasan') base = 90000;
         if (kat === 'jersey_set') base = 130000;
-        if (base !== null && base !== undefined) iHarga.value = fmtNum(base + addons);
+        if (base !== null && base !== undefined) {
+          iHarga.value = fmtNum(Math.max(0, base + sleeveAdd + addons));
+        }
         itemPreviewPrice.textContent = `Harga/pcs: ${fmt(parseRupiahInput(iHarga.value))}`;
       }
-      [kategoriItem, modelLengan, jenisKain, ...addonChecks].forEach((el) => el.addEventListener('change', syncItemBuilderUI));
+      [kategoriItem, modelLengan, jenisKain, ...addonChecks, ...poloAddonChecks].forEach((el) => el.addEventListener('change', syncItemBuilderUI));
       syncItemBuilderUI();
 
       function isBigSize(sizeLabel) {
@@ -1423,8 +1536,15 @@
         let material = '';
         if (kat === 'dewasa_dtf' || kat === 'anak_dtf') {
           const prefix = kat === 'dewasa_dtf' ? 'Kaos Dewasa' : 'Kaos Anak';
-          const addLbl = addonChecks.filter((c) => c.checked).map((c) => c.dataset.label).join(', ');
-          material = jenisKain.value === 'custom' ? 'Kain Request' : `Cotton Combed ${jenisKain.value}`;
+          const isPolo = isPoloFabric(jenisKain.value);
+          const activeChecks = isPolo ? poloAddonChecks : addonChecks;
+          const addLbl = activeChecks.filter((c) => c.checked).map((c) => c.dataset.label).join(', ');
+          const isExtraFabric =
+            Object.prototype.hasOwnProperty.call(EXTRA_FABRIC_DEWASA, jenisKain.value) ||
+            Object.prototype.hasOwnProperty.call(EXTRA_FABRIC_ANAK, jenisKain.value);
+          material = jenisKain.value === 'custom'
+            ? 'Kain Request'
+            : (isExtraFabric ? jenisKain.value : `Cotton Combed ${jenisKain.value}`);
           baseName = `${prefix} ${modelLengan.value}${addLbl ? ` + ${addLbl}` : ''}`;
         } else if (kat === 'seragam_anak') {
           baseName = 'Seragam Sekolah Anak (1 Setel)';
@@ -1489,15 +1609,30 @@
         sizeInputs.forEach((inp) => { inp.value = '0'; });
         itemNote.value = note;
         addonChecks.forEach((c) => { c.checked = false; });
+        poloAddonChecks.forEach((c) => { c.checked = false; });
         updateSizeTotalPreview();
         syncItemBuilderUI();
         renderDraft();
       });
 
+      function formatItemLinesHtml(it) {
+        const part = splitItemForNota(it);
+        const pairs = extractSizePairs(it);
+        const sizeLines = pairs
+          .map((p) => `${esc(p.size)} : ${p.qty}`)
+          .join('<br>');
+        const matLine = part.material ? `${esc(part.material)}<br>` : '';
+        return `${matLine}${sizeLines}`;
+      }
+
       function renderDraft() {
         draftItemsEl.innerHTML = draftItems.map((it, idx) => `
           <div class="row">
-            <div><strong>${esc(it.desc)}</strong><br><span class="muted">${it.qty} pcs × ${fmt(it.unit)} = <strong>${fmt(it.subtotal)}</strong></span></div>
+            <div>
+              <strong>${esc(splitItemForNota(it).name)}</strong>
+              <div class="muted" style="margin-top:4px;line-height:1.45;">${formatItemLinesHtml(it)}</div>
+              <div class="muted" style="margin-top:4px;">${it.qty} pcs × ${fmt(it.unit)} = <strong>${fmt(it.subtotal)}</strong></div>
+            </div>
             <button class="clay-btn sm danger" type="button" onclick="window.removeDraft(${idx})">Hapus</button>
           </div>
         `).join('') || '<div class="muted">Belum ada baris item.</div>';
@@ -1601,57 +1736,85 @@
       function detectCommonMaterial(parsedItems) {
         const mats = parsedItems.map((it) => splitItemForNota(it).material).filter(Boolean);
         if (!mats.length) return '-';
-        const unique = [...new Set(mats.map((m) => m.toLowerCase()))];
-        return unique.length === 1 ? mats[0] : 'Campuran';
+        const unique = [...new Map(mats.map((m) => [m.toLowerCase(), m])).values()];
+        return unique.join(', ');
       }
 
       function hitungEstimasiKainOrder(items) {
-        const KG_PER_PCS = {
-          '30s': 0.17,
-          '24s': 0.21,
-          '20s': 0.25,
-          '20s_syari': 0.40,
-          dryfit: 0.22,
+        const YIELD_DEWASA = {
+          '20s': { syari: 2.5, panjang: 3, tanggung: 3.25, pendek: 3.5 },
+          '24s': { syari: 3.5, panjang: 4, tanggung: 4.25, pendek: 4.5 },
+          '30s': { syari: 4,   panjang: 4.5, tanggung: 5, pendek: 5.5 },
+          polo:  { syari: 2,   panjang: 2.5, tanggung: 2.75, pendek: 3 },
         };
-        const LABEL_MAP = {
-          '30s': '30S',
-          '24s': '24S',
-          '20s': '20S',
-          '20s_syari': "20S SYAR'I",
-          dryfit: 'DRYFIT',
+        const YIELD_ANAK = {
+          '30s': { syari: 6, panjang: 7, tanggung: 7.5, pendek: 8 },
+          '24s': { syari: 5, panjang: 6, tanggung: 6.5, pendek: 7 },
+          '20s': { syari: 4, panjang: 5, tanggung: 5.5, pendek: 6 },
+          polo:  { syari: 4, panjang: 5, tanggung: 5.5, pendek: 6 },
         };
-        const map = new Map();
+
+        const fabricKgMap = new Map();
+        let ribCm = 0;
+        let kerahQty = 0;
+
         for (const it of items) {
+          const qty = Number(it.qty || 0);
+          if (qty <= 0) continue;
+
           const part = splitItemForNota(it);
           const raw = `${part.material} ${it.desc || ''}`.toLowerCase();
-          const isSyari = raw.includes("syar'i") || raw.includes('syari');
+          const isAnak = raw.includes('kaos anak') || raw.includes('anak');
+          const isPolo = raw.includes('polo');
 
-          let key = '30s';
-          if (raw.includes('20s') && isSyari) key = '20s_syari';
-          else if (raw.includes('24s')) key = '24s';
-          else if (raw.includes('20s')) key = '20s';
-          else if (raw.includes('dryfit') || raw.includes('jersey')) key = 'dryfit';
+          let sleeveKey = 'pendek';
+          if (raw.includes("syar'i") || raw.includes('syari')) sleeveKey = 'syari';
+          else if (raw.includes('panjang')) sleeveKey = 'panjang';
+          else if (raw.includes('tanggung')) sleeveKey = 'tanggung';
 
-          const isLong = raw.includes('panjang');
-          const sizeMult = key === '20s_syari' ? 1 : (isBigSize(part.sizesText) ? 1.2 : 1);
-          const sleeveMult = (key === '20s_syari' || !isLong) ? 1 : 1.15;
-          const buffer = key === '20s_syari' ? 1 : 1.08;
-          const kg = Number(it.qty || 0) * KG_PER_PCS[key] * sizeMult * sleeveMult * buffer;
-          map.set(key, (map.get(key) || 0) + kg);
+          let gramasiKey = '30s';
+          if (raw.includes('24s')) gramasiKey = '24s';
+          else if (raw.includes('20s')) gramasiKey = '20s';
+
+          const yieldTable = isAnak ? YIELD_ANAK : YIELD_DEWASA;
+          const fabricGroupKey = isPolo ? 'polo' : gramasiKey;
+          const perKg = (yieldTable[fabricGroupKey] || yieldTable['30s'])[sleeveKey] || 3.5;
+
+          const kg = qty / perKg;
+          const labelKey = isPolo
+            ? `${isAnak ? 'ANAK ' : ''}${part.material || 'POLO'}`
+            : `${isAnak ? 'ANAK ' : ''}${gramasiKey.toUpperCase()}`;
+          fabricKgMap.set(labelKey, (fabricKgMap.get(labelKey) || 0) + kg);
+
+          const isKaos = raw.includes('kaos') || raw.includes('polo') || raw.includes('combed') || raw.includes('carded') || raw.includes('pe');
+
+          // Rib: sama untuk dewasa & anak (6 cm per 4 kaos), tidak dihitung bila pakai manset polo
+          const pakaiMansetPolo = isPolo && raw.includes('manset');
+          if (isKaos && !pakaiMansetPolo) {
+            ribCm += (qty / 4) * 6;
+          }
+
+          // Kerah: otomatis untuk Polo kecuali "tanpa kerah" / "tanpa kerah kancing", atau item berkerah
+          const tanpaKerah = raw.includes('tanpa kerah');
+          const pakaiKerah = (isPolo && !tanpaKerah) || raw.includes('kerah');
+          if (pakaiKerah) kerahQty += qty;
         }
-        return [...map.entries()].map(([k, kg]) => `${LABEL_MAP[k] || k.toUpperCase()} ≈ ${kg.toFixed(2)} kg`);
+
+        const out = [...fabricKgMap.entries()].map(([lbl, kg]) => `${lbl} ≈ ${kg.toFixed(2)} kg`);
+        if (ribCm > 0) out.push(`RIB ≈ ${Math.ceil(ribCm)} cm`);
+        if (kerahQty > 0) out.push(`KERAH: ${kerahQty} pcs`);
+        return out;
       }
 
       function renderPesananCard(o) {
         const items = parseItems(o.item_spec, o.qty, o.unit_price);
         const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
-        const ringkas = items.map((x) => `${x.desc} (${x.qty})`).join(' · ');
         const estimasiList = hitungEstimasiKainOrder(items);
         const badgeHtml = estimasiList
           .map((txt) => `<span style="display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:0.74rem;font-weight:700;background:color-mix(in srgb,var(--accent) 14%,var(--surface-hi));border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));color:var(--ink);">${esc(txt)}</span>`)
           .join('');
 
-        return `<div class="row" style="align-items:flex-start;">
+        return `<div class="row" style="flex-direction:column;align-items:stretch;">
           <div class="row-left">
             <button type="button" title="Edit rincian & desain" onclick="window.bukaEditOrder('${o.id}')" style="border:0;padding:0;background:transparent;cursor:pointer;border-radius:14px;overflow:hidden;flex:0 0 auto;">
               ${o.design_url
@@ -1660,15 +1823,14 @@
               }
             </button>
             <div>
-              <strong>${esc(o.customer_name)}</strong> · <span class="muted">${esc(o.spk_number)} · ${totalQty} pcs</span><br>
-              <span class="muted">${esc(ringkas)}</span>
+              <strong>${esc(o.customer_name)}</strong> · <span style="color:var(--danger);font-weight:500;">${esc(o.spk_number)}</span><br>
+              <span class="muted">Total Keseluruhan: <strong>${totalQty} pcs</strong> · ${items.length} jenis item</span>
               <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                <span class="muted" style="font-size:0.74rem;font-weight:700;">Estimasi Kain (+8%):</span>
                 ${badgeHtml}
               </div>
             </div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
             <button class="clay-btn sm primary" type="button" onclick="window.bukaRincianPotong('${o.id}')">Rincian</button>
             <button class="clay-btn sm info" type="button" onclick="window.bukaEditOrder('${o.id}')">Edit</button>
             <button class="clay-btn sm danger" type="button" onclick="window.hapusOrder('${o.id}')">Hapus</button>
@@ -1678,20 +1840,22 @@
 
       function renderOrderRow(o, compact = false) {
         const items = parseItems(o.item_spec, o.qty, o.unit_price);
+        const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
         const total = items.reduce((s, x) => s + Number(x.subtotal || 0), 0) || Number(o.qty || 0) * Number(o.unit_price || 0);
-        const sisa = Math.max(total - Number(o.paid_amount || 0), 0);
-        const ringkas = items.map((x) => `${x.desc} (${x.qty})`).join(' · ');
+        const paid = Number(o.paid_amount || 0);
+        const sisa = Math.max(total - paid, 0);
         const prevPaid = Number(localStorage.getItem(`shine_prev_paid_${o.id}`));
-        const hasPrevPaid = Number.isFinite(prevPaid) && prevPaid < Number(o.paid_amount || 0);
+        const hasPrevPaid = Number.isFinite(prevPaid) && prevPaid < paid;
 
-        return `<div class="row">
+        return `<div class="row" style="flex-direction:column;align-items:stretch;">
           <div class="row-left">
             <div>
-              <strong>${esc(o.spk_number)}</strong> · ${esc(o.customer_name)}<br>
-              <span class="muted">${esc(ringkas)} · Total ${fmt(total)} · <strong>${sisa === 0 ? 'LUNAS' : `Sisa ${fmt(sisa)}`}</strong></span>
+              <strong>${esc(o.customer_name)}</strong> · <span style="color:var(--danger);font-weight:500;">${esc(o.spk_number)}</span><br>
+              <span class="muted">${totalQty} pcs · Total ${fmt(total)} · <span style="color:#1a7354;font-weight:700;">DP ${fmt(paid)}</span> · <strong>${sisa === 0 ? 'LUNAS' : `Sisa ${fmt(sisa)}`}</strong></span>
             </div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+            <button class="clay-btn sm primary" type="button" onclick="window.bukaRincianNota('${o.id}')">Rincian</button>
             ${sisa > 0
               ? `<button class="clay-btn sm success" type="button" onclick="window.lunasi('${o.id}', ${sisa}, ${total})">Lunasi</button>`
               : `<button class="clay-btn sm amber" type="button" onclick="window.batalLunasi('${o.id}', ${hasPrevPaid ? prevPaid : 0})">Batal Lunas</button>`
@@ -1844,29 +2008,181 @@
         }
       };
 
-      // Modal Edit Rincian & Desain
+      // Modal Edit Rincian & Desain (Form Baris Item Interaktif)
       let editExistingUrl = null;
+      let editRemoveDesign = false;
+      let editDraftItems = [];
       const editOrderModal = document.getElementById('editOrderModal');
       const editDesignPreview = document.getElementById('editDesignPreview');
+      const removeEditDesignBtn = document.getElementById('removeEditDesignBtn');
+      const editItemsList = document.getElementById('editItemsList');
+      const editTotalQty = document.getElementById('editTotalQty');
+      const editTotalAmt = document.getElementById('editTotalAmt');
+      const addEditItemRowBtn = document.getElementById('addEditItemRowBtn');
+
+      function updateEditTotals() {
+        const tQty = editDraftItems.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+        const tAmt = editDraftItems.reduce((s, x) => s + (Number(x.subtotal) || 0), 0);
+        if (editTotalQty) editTotalQty.textContent = fmtNum(tQty);
+        if (editTotalAmt) editTotalAmt.textContent = fmt(tAmt);
+      }
+
+      const EDIT_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', '4XL', '5XL'];
+
+      function buildSizeMapFromItem(it) {
+        const map = {};
+        EDIT_SIZES.forEach((s) => { map[s] = 0; });
+        const pairs = extractSizePairs(it);
+        for (const p of pairs) {
+          const key = String(p.size || '').trim().toUpperCase();
+          if (EDIT_SIZES.includes(key)) {
+            map[key] = (map[key] || 0) + (Number(p.qty) || 0);
+          }
+        }
+        return map;
+      }
+
+      function syncEditItemSizeDerived(it) {
+        const active = EDIT_SIZES
+          .map((s) => ({ size: s, qty: Math.max(parseInt(it.sizeMap?.[s], 10) || 0, 0) }))
+          .filter((x) => x.qty > 0);
+        it.sizes = active;
+        it.sizesText = active.map((x) => `${x.size}:${x.qty}`).join(', ');
+        it.qty = active.reduce((sum, x) => sum + x.qty, 0);
+        it.subtotal = it.qty * (Number(it.unit) || 0);
+      }
+
+      function renderEditItemRows() {
+        if (!editItemsList) return;
+        if (!editDraftItems.length) {
+          editItemsList.innerHTML = '<div class="muted" style="padding:10px;border-radius:12px;background:var(--surface);border:1px dashed var(--line);text-align:center;">Belum ada item. Klik "+ Tambah Item".</div>';
+          updateEditTotals();
+          return;
+        }
+
+        editItemsList.innerHTML = editDraftItems.map((it, idx) => {
+          const sizeInputsHtml = EDIT_SIZES.map((sz) => {
+            const val = Number(it.sizeMap?.[sz]) || 0;
+            return `
+              <label style="gap:3px;font-size:0.7rem;">${sz}
+                <input
+                  type="number"
+                  min="0"
+                  value="${val}"
+                  style="padding:7px 4px;text-align:center;font-weight:700;min-height:38px;"
+                  onfocus="if(Number(this.value)===0)this.value='';"
+                  onblur="if(this.value===''||Number(this.value)<0)this.value='0';"
+                  oninput="window.updateEditItemSize(${idx}, '${sz}', this.value)"
+                />
+              </label>
+            `;
+          }).join('');
+
+          return `
+            <div style="display:grid;gap:8px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong style="font-size:0.8rem;color:var(--muted);">Item #${idx + 1} · Total: <span id="editQty_${idx}">${Number(it.qty) || 0}</span> pcs</strong>
+                <button type="button" class="clay-btn sm danger" onclick="window.removeEditItemRow(${idx})">Hapus</button>
+              </div>
+              <label>Nama Item / Bahan
+                <input type="text" value="${esc(it.itemName || it.desc || '')}" oninput="window.updateEditItemField(${idx}, 'name', this.value)" placeholder="Contoh: Kaos Dewasa Lengan Pendek" />
+              </label>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px;">
+                ${sizeInputsHtml}
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;">
+                <label>Harga / pcs
+                  <input type="text" inputmode="numeric" value="${fmtNum(it.unit || 0)}" oninput="window.updateEditItemField(${idx}, 'unit', this.value, this)" />
+                </label>
+                <label>Subtotal (Otomatis)
+                  <input type="text" readonly id="editSub_${idx}" value="${fmtNum(it.subtotal || 0)}" style="font-weight:700;opacity:0.9;" />
+                </label>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        updateEditTotals();
+      }
+
+      window.updateEditItemSize = (idx, sizeKey, val) => {
+        const it = editDraftItems[idx];
+        if (!it) return;
+        it.sizeMap = it.sizeMap || {};
+        it.sizeMap[sizeKey] = Math.max(parseInt(val, 10) || 0, 0);
+        syncEditItemSizeDerived(it);
+
+        const qtyEl = document.getElementById(`editQty_${idx}`);
+        const subEl = document.getElementById(`editSub_${idx}`);
+        if (qtyEl) qtyEl.textContent = fmtNum(it.qty);
+        if (subEl) subEl.value = fmtNum(it.subtotal);
+        updateEditTotals();
+      };
+
+      window.updateEditItemField = (idx, field, val, el = null) => {
+        const it = editDraftItems[idx];
+        if (!it) return;
+        if (field === 'name') {
+          it.itemName = val;
+        } else if (field === 'unit') {
+          const num = Math.max(parseRupiahInput(val), 0);
+          it.unit = num;
+          if (el) el.value = num ? fmtNum(num) : '';
+        }
+        syncEditItemSizeDerived(it);
+        const subEl = document.getElementById(`editSub_${idx}`);
+        if (subEl) subEl.value = fmtNum(it.subtotal);
+        updateEditTotals();
+      };
+
+      window.removeEditItemRow = (idx) => {
+        editDraftItems.splice(idx, 1);
+        renderEditItemRows();
+      };
+
+      addEditItemRowBtn?.addEventListener('click', () => {
+        const sizeMap = {};
+        EDIT_SIZES.forEach((s) => { sizeMap[s] = 0; });
+        editDraftItems.push({ itemName: '', desc: '', material: '', sizeMap, sizes: [], sizesText: '', qty: 0, unit: 0, subtotal: 0 });
+        renderEditItemRows();
+      });
 
       window.bukaEditOrder = (id) => {
         const o = orders.find((x) => x.id === id);
         if (!o) return;
         const items = parseItems(o.item_spec, o.qty, o.unit_price);
+        editDraftItems = items.map((it) => {
+          const part = splitItemForNota(it);
+          const u = Math.max(Number(it.unit) || 0, 0);
+          const sizeMap = buildSizeMapFromItem(it);
+          const itemObj = {
+            ...it,
+            itemName: part.name || String(it.itemName || it.desc || ''),
+            material: part.material || String(it.material || ''),
+            sizeMap,
+            unit: u,
+          };
+          syncEditItemSizeDerived(itemObj);
+          return itemObj;
+        });
         editOrderId.value = o.id;
         editSpk.value = o.spk_number || '';
         editNama.value = o.customer_name || '';
         editWa.value = o.customer_phone || '';
         editPaid.value = fmtNum(o.paid_amount || 0);
-        editItemsText.value = items.map((it) => `${it.desc} | ${it.qty} | ${it.unit} | ${it.subtotal}`).join('\n');
+        renderEditItemRows();
+
         editExistingUrl = o.design_url || null;
+        editRemoveDesign = false;
         editDesignFile.value = '';
         editOrderMsg.textContent = '';
         if (editExistingUrl) {
           editDesignPreview.src = editExistingUrl;
           editDesignPreview.style.display = 'block';
+          removeEditDesignBtn.style.display = 'inline-flex';
         } else {
           editDesignPreview.style.display = 'none';
+          removeEditDesignBtn.style.display = 'none';
         }
         editOrderModal.style.display = 'flex';
       };
@@ -1875,28 +2191,46 @@
       editDesignFile.addEventListener('change', (e) => {
         const f = e.target.files?.[0];
         if (!f) return;
+        editRemoveDesign = false;
         editDesignPreview.src = URL.createObjectURL(f);
         editDesignPreview.style.display = 'block';
+        removeEditDesignBtn.style.display = 'inline-flex';
+      });
+      removeEditDesignBtn.addEventListener('click', () => {
+        editRemoveDesign = true;
+        editDesignFile.value = '';
+        editDesignPreview.removeAttribute('src');
+        editDesignPreview.style.display = 'none';
+        removeEditDesignBtn.style.display = 'none';
       });
 
       editOrderForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = editOrderId.value;
-        const parsedLines = editItemsText.value
-          .split('\n')
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .map((line) => {
-            const [desc = '', qty = '1', unit = '0', sub] = line.split('|').map((s) => s.trim());
-            const qNum = Math.max(Number(qty.replace(/\D/g, '')) || 1, 1);
-            const uNum = Math.max(parseRupiahInput(unit), 0);
-            const sNum = sub !== undefined && sub !== '' ? Math.max(parseRupiahInput(sub), 0) : qNum * uNum;
-            return { desc, qty: qNum, unit: uNum, subtotal: sNum };
-          });
-        if (!parsedLines.length) { editOrderMsg.textContent = 'Minimal harus ada 1 baris item.'; return; }
+        const parsedLines = editDraftItems
+          .map((it) => {
+            syncEditItemSizeDerived(it);
+            const nameClean = String(it.itemName || '').trim();
+            const matClean = String(it.material || '').trim();
+            const matPart = matClean ? ` (${matClean})` : '';
+            const sizePart = it.sizesText ? ` [${it.sizesText}]` : '';
+            return {
+              desc: `${nameClean}${matPart}${sizePart}`.trim(),
+              itemName: nameClean,
+              material: matClean,
+              sizesText: it.sizesText,
+              sizes: it.sizes,
+              qty: it.qty,
+              unit: Math.max(Number(it.unit) || 0, 0),
+              subtotal: it.subtotal,
+            };
+          })
+          .filter((it) => it.itemName && it.qty > 0);
+
+        if (!parsedLines.length) { editOrderMsg.textContent = 'Isi nama item dan minimal 1 jumlah size.'; return; }
 
         editOrderMsg.textContent = 'Menyimpan perubahan...';
-        let designUrl = editExistingUrl;
+        let designUrl = editRemoveDesign ? null : editExistingUrl;
         const newFile = editDesignFile.files?.[0] || null;
         if (newFile) {
           const compressed = await compressDesignImage(newFile);
@@ -1905,7 +2239,10 @@
           if (up.error) { editOrderMsg.textContent = `Upload gagal: ${up.error.message}`; return; }
           designUrl = supabase.storage.from('designs').getPublicUrl(path).data.publicUrl;
           const oldPath = extractDesignStoragePath(editExistingUrl);
-          if (oldPath) supabase.storage.from('designs').remove([oldPath]);
+          if (oldPath) await supabase.storage.from('designs').remove([oldPath]);
+        } else if (editRemoveDesign) {
+          const oldPath = extractDesignStoragePath(editExistingUrl);
+          if (oldPath) await supabase.storage.from('designs').remove([oldPath]);
         }
 
         const totalQty = parsedLines.reduce((s, x) => s + x.qty, 0);
@@ -1938,6 +2275,7 @@
       const cutDetailBody = document.getElementById('cutDetailBody');
       const printCutBtn = document.getElementById('printCutBtn');
       let activeCutOrderId = null;
+      let activeCutMode = 'pesanan'; // 'pesanan' (pakai ceklis) | 'nota' (tanpa ceklis)
 
       document.getElementById('closeCutModal')?.addEventListener('click', () => {
         cutDetailModal.style.display = 'none';
@@ -1958,7 +2296,7 @@
         const state = getCutChecks(orderId);
         state[key] = Boolean(checked);
         localStorage.setItem(`shine_cut_checks_${orderId}`, JSON.stringify(state));
-        window.bukaRincianPotong(orderId);
+        window.bukaRincianPotong(orderId, 'pesanan');
       };
 
       function extractSizePairs(it) {
@@ -1978,54 +2316,113 @@
         if (pairs.length) return pairs;
         return [{ size: txt || 'ALL', qty: Number(it.qty) || 0 }];
       }
+	  
+	  // Modal Rincian Nota (Simpel, 1 Kolom Berbaris ke Bawah)
+      const notaDetailModal = document.getElementById('notaDetailModal');
+      const notaDetailTitle = document.getElementById('notaDetailTitle');
+      const notaDetailSub = document.getElementById('notaDetailSub');
+      const notaDetailBody = document.getElementById('notaDetailBody');
+      const notaDetailFooter = document.getElementById('notaDetailFooter');
 
-      window.bukaRincianPotong = (id) => {
+      document.getElementById('closeNotaDetailModal')?.addEventListener('click', () => {
+        notaDetailModal.style.display = 'none';
+      });
+      notaDetailModal?.addEventListener('click', (e) => {
+        if (e.target === notaDetailModal) notaDetailModal.style.display = 'none';
+      });
+
+      window.bukaRincianNota = (id) => {
+        const o = orders.find((x) => x.id === id);
+        if (!o) return;
+
+        const items = parseItems(o.item_spec, o.qty, o.unit_price);
+        const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
+        const total = items.reduce((s, x) => s + Number(x.subtotal || 0), 0) || Number(o.qty || 0) * Number(o.unit_price || 0);
+        const paid = Number(o.paid_amount || 0);
+        const sisa = Math.max(total - paid, 0);
+
+        notaDetailTitle.textContent = o.customer_name || 'Rincian Nota';
+        notaDetailSub.innerHTML = `<span style="color:var(--danger);font-weight:500;">${esc(o.spk_number)}</span> · ${(o.created_at || '').slice(0, 10)}`;
+
+        notaDetailBody.innerHTML = items.map((it, idx) => {
+          const part = splitItemForNota(it);
+          const pairs = extractSizePairs(it);
+          const matLine = part.material ? `<div>${esc(part.material)}</div>` : '';
+          const sizeLines = pairs.map((p) => `<div>${esc(p.size)} : ${p.qty}</div>`).join('');
+          const sep = idx < items.length - 1
+            ? '<hr style="border:0;border-top:1px dashed var(--line);margin:10px 0;">'
+            : '';
+          return `
+            <div>
+              <strong>${esc(part.name)}</strong>
+              ${matLine}
+              ${sizeLines}
+            </div>
+            ${sep}
+          `;
+        }).join('') || '<div class="muted">Belum ada rincian item.</div>';
+
+        notaDetailFooter.innerHTML = `
+          <div>Total: ${totalQty} pcs</div>
+          <div>Total Harga: ${fmt(total)}</div>
+          <div style="color:#1a7354;font-weight:700;">DP: ${fmt(paid)}</div>
+          <div><strong>${sisa === 0 ? 'LUNAS' : `Sisa: ${fmt(sisa)}`}</strong></div>
+        `;
+        notaDetailModal.style.display = 'flex';
+      };
+
+      window.bukaRincianPotong = (id, mode = 'pesanan') => {
         const o = orders.find((x) => x.id === id);
         if (!o) return;
         activeCutOrderId = id;
+        activeCutMode = mode === 'nota' ? 'nota' : 'pesanan';
+        const showChecklist = activeCutMode === 'pesanan';
 
         const items = parseItems(o.item_spec, o.qty, o.unit_price);
         const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
         const estBadges = hitungEstimasiKainOrder(items);
-        const checks = getCutChecks(id);
+        const checks = showChecklist ? getCutChecks(id) : {};
 
         let totalChecks = 0;
         let doneChecks = 0;
 
-        cutDetailTitle.textContent = `Daftar Potong — ${o.customer_name}`;
+        cutDetailTitle.textContent = showChecklist
+          ? `Daftar Potong — ${o.customer_name}`
+          : `Rincian Nota — ${o.customer_name}`;
         cutDetailSub.textContent = `${o.spk_number} · Tgl: ${(o.created_at || '').slice(0, 10)}`;
 
         cutDetailBody.innerHTML = items.map((it, itemIdx) => {
           const part = splitItemForNota(it);
           const pairs = extractSizePairs(it);
           const sizeRows = pairs.map((p) => {
+            if (!showChecklist) {
+              return `<div style="display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px dashed var(--line);"><span>${esc(p.size)}</span><strong>${p.qty} pcs</strong></div>`;
+            }
             const ckKey = `${itemIdx}_${p.size}`;
             const isDone = Boolean(checks[ckKey]);
             totalChecks += 1;
             if (isDone) doneChecks += 1;
             return `
-              <label class="chk" style="justify-content:space-between;padding:9px 12px;${isDone ? 'opacity:0.6;text-decoration:line-through;' : ''}">
-                <span style="display:flex;align-items:center;gap:10px;">
+              <label class="chk" style="justify-content:space-between;padding:7px 10px;${isDone ? 'opacity:0.6;text-decoration:line-through;' : ''}">
+                <span style="display:flex;align-items:center;gap:8px;">
                   <input type="checkbox" ${isDone ? 'checked' : ''} onchange="window.toggleCutCheck('${o.id}','${ckKey}',this.checked)" />
-                  <strong style="font-size:1rem;">${esc(p.size)}</strong>
+                  <strong>${esc(p.size)}</strong>
                 </span>
-                <strong style="font-size:1.05rem;color:var(--accent);">${p.qty} pcs</strong>
+                <strong>${p.qty} pcs</strong>
               </label>
             `;
           }).join('');
 
           return `
-            <div class="order-items-box" style="margin-top:0;">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div class="order-items-box" style="margin-top:0;padding:10px 12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
                 <div>
-                  <strong style="font-size:0.96rem;">${itemIdx + 1}. ${esc(part.name)}</strong>
-                  ${part.material ? `<div class="muted" style="font-weight:700;">Bahan: ${esc(part.material)}</div>` : ''}
+                  <strong>${itemIdx + 1}. ${esc(part.name)}</strong>
+                  ${part.material ? `<div class="muted" style="font-size:0.78rem;">${esc(part.material)}</div>` : ''}
                 </div>
-                <span style="padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:800;background:var(--surface-hi);border:1px solid var(--line);">
-                  Total: ${it.qty} pcs
-                </span>
+                <strong>${it.qty} pcs</strong>
               </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;font-size:0.88rem;">
                 ${sizeRows}
               </div>
             </div>
@@ -2033,10 +2430,9 @@
         }).join('') || '<div class="muted">Belum ada rincian item.</div>';
 
         cutDetailSummary.innerHTML = `
-          <span>Total: <strong>${totalQty} pcs</strong></span>
-          <span>·</span>
-          <span>Progres Potong: <strong>${doneChecks}/${totalChecks}</strong></span>
-          ${estBadges.map((b) => `<span style="padding:2px 8px;border-radius:999px;font-size:0.74rem;background:color-mix(in srgb,var(--accent) 14%,var(--surface-hi));border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));">${esc(b)}</span>`).join('')}
+          <span>Total 1 Nota: <strong>${totalQty} pcs</strong></span>
+          ${showChecklist ? `<span>· Ceklis: <strong>${doneChecks}/${totalChecks}</strong></span>` : ''}
+          ${showChecklist ? estBadges.map((b) => `<span style="padding:2px 8px;border-radius:999px;font-size:0.74rem;background:color-mix(in srgb,var(--accent) 14%,var(--surface-hi));border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));">${esc(b)}</span>`).join('') : ''}
         `;
 
         cutDetailModal.style.display = 'flex';
@@ -2080,6 +2476,7 @@
 
       async function buildNotaHtml(o) {
         const items = parseItems(o.item_spec, o.qty, o.unit_price);
+        const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
         const total = items.reduce((s, x) => s + Number(x.subtotal || 0), 0) || Number(o.qty || 0) * Number(o.unit_price || 0);
         const paid = Number(o.paid_amount || 0);
         const sisa = Math.max(total - paid, 0);
@@ -2097,10 +2494,12 @@
           const unitPrice = Number(it.unit) > 0 ? Number(it.unit) : (it.qty > 0 ? Math.round(Number(it.subtotal || 0) / it.qty) : 0);
           const part = splitItemForNota(it);
           const showMaterialInline = materialLabel === 'Campuran' && part.material ? ` <span style="color:#555;">(${esc(part.material)})</span>` : '';
+          const sizeLinesNota = extractSizePairs(it).map((p) => `${esc(p.size)} : ${p.qty}`).join('<br>');
+          const matLineNota = part.material ? `<div style="font-size:10.5px;color:#444;">${esc(part.material)}</div>` : '';
           return `<tr>
             <td class="qty">${fmtNum(it.qty)}</td>
-            <td style="word-break:break-word;">${esc(part.name)}${showMaterialInline}</td>
-            <td class="size-col" style="word-break:break-word;">${esc(part.sizesText)}</td>
+            <td style="word-break:break-word;">${esc(part.name)}${showMaterialInline}${matLineNota}</td>
+            <td class="size-col" style="word-break:break-word;line-height:1.35;">${sizeLinesNota}</td>
             <td class="price num">${fmtNum(unitPrice)}</td>
             <td class="sub num">${fmtNum(it.subtotal)}</td>
           </tr>`;
@@ -2131,7 +2530,11 @@
                 ${rowsHtml}
                 <tr class="nota-summary-row"><td colspan="4" style="text-align:right;">DP / Sudah Bayar</td><td class="sub num">Rp ${fmtNum(paid)}</td></tr>
                 <tr class="nota-summary-row"><td colspan="4" style="text-align:right;">Sisa Tagihan</td><td class="sub num">${sisa === 0 ? 'LUNAS' : `Rp ${fmtNum(sisa)}`}</td></tr>
-                <tr class="nota-total-box"><td colspan="4" style="text-align:right;font-size:12.5px;">Total</td><td class="sub num">Rp ${fmtNum(total)}</td></tr>
+                <tr class="nota-total-box">
+                  <td class="qty" style="font-weight:800;font-size:12.5px;border:1.6px solid #111;background:#f5f7f9 !important;">${fmtNum(totalQty)} pcs</td>
+                  <td colspan="3" style="text-align:right;font-size:12.5px;">Total Keseluruhan</td>
+                  <td class="sub num">Rp ${fmtNum(total)}</td>
+                </tr>
               </tbody>
             </table>
           </div>
