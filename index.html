@@ -971,7 +971,8 @@
                     <option value="30s">Cotton Combed 30s</option>
                     <option value="24s">Cotton Combed 24s</option>
                     <option value="20s">Cotton Combed 20s</option>
-                    <option value="PE">PE</option>
+                    <option value="PE 24s">PE 24s</option>
+                    <option value="PE 20s">PE 20s</option>
                     <option value="Polo PE">Polo PE</option>
                     <option value="Polo CVC">Polo CVC</option>
                     <option value="Carded 30s">Cotton Carded 30s</option>
@@ -1381,7 +1382,8 @@
         "Lengan Panjang Syar'i": { '30s': 50000, '24s': 55000, '20s': 60000 },
       };
       const EXTRA_FABRIC_DEWASA = {
-        PE: 30000,
+        'PE 24s': 30000,
+        'PE 20s': 35000,
         'Polo PE': 55000,
         'Polo CVC': 75000,
         'Carded 30s': 50000,
@@ -1389,7 +1391,8 @@
         'Carded 20s': 60000,
       };
       const EXTRA_FABRIC_ANAK = {
-        PE: 20000,
+        'PE 24s': 20000,
+        'PE 20s': 25000,
         'Polo PE': 35000,
         'Polo CVC': 55000,
         'Carded 30s': 35000,
@@ -2297,9 +2300,45 @@
                 <strong style="font-size:0.8rem;color:var(--muted);">Item #${idx + 1} · Total: <span id="editQty_${idx}">${Number(it.qty) || 0}</span> pcs</strong>
                 <button type="button" class="clay-btn sm danger" onclick="window.removeEditItemRow(${idx})">Hapus</button>
               </div>
-              <label>Nama Item / Bahan
-                <input type="text" value="${esc(it.itemName || it.desc || '')}" oninput="window.updateEditItemField(${idx}, 'name', this.value)" placeholder="Contoh: Kaos Dewasa Lengan Pendek" />
-              </label>
+              <div class="grid" style="grid-template-columns:1.25fr 1fr;gap:8px;">
+                <label>Nama Item
+                  <input type="text" value="${esc(it.itemName || it.desc || '')}" oninput="window.updateEditItemField(${idx}, 'name', this.value)" placeholder="Contoh: Kaos Dewasa Lengan Pendek" />
+                </label>
+                <label>Bahan Kain
+                  <select onchange="window.updateEditItemField(${idx}, 'material', this.value)">
+                    ${[
+                      'Cotton Combed 30s',
+                      'Cotton Combed 24s',
+                      'Cotton Combed 20s',
+                      'PE 24s',
+                      'PE 20s',
+                      'Polo PE',
+                      'Polo CVC',
+                      'Carded 30s',
+                      'Carded 24s',
+                      'Carded 20s',
+                      'Dryfit Full Print',
+                      'Seragam Sekolah',
+                      'Kain Request',
+                    ].map((opt) => `<option value="${esc(opt)}" ${(it.material || '') === opt ? 'selected' : ''}>${esc(opt)}</option>`).join('')}
+                    ${it.material && ![
+                      'Cotton Combed 30s',
+                      'Cotton Combed 24s',
+                      'Cotton Combed 20s',
+                      'PE 24s',
+                      'PE 20s',
+                      'Polo PE',
+                      'Polo CVC',
+                      'Carded 30s',
+                      'Carded 24s',
+                      'Carded 20s',
+                      'Dryfit Full Print',
+                      'Seragam Sekolah',
+                      'Kain Request',
+                    ].includes(it.material) ? `<option value="${esc(it.material)}" selected>${esc(it.material)}</option>` : ''}
+                  </select>
+                </label>
+              </div>
               <div class="size-grid-mobile" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px;">
                 ${sizeInputsHtml}
               </div>
@@ -2337,6 +2376,8 @@
         if (!it) return;
         if (field === 'name') {
           it.itemName = val;
+        } else if (field === 'material') {
+          it.material = val;
         } else if (field === 'unit') {
           const num = Math.max(parseRupiahInput(val), 0);
           it.unit = num;
