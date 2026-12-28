@@ -2865,15 +2865,15 @@
         const cutGroups = groupItemsForCut(items);
         cutDetailBody.innerHTML = cutGroups.map((g, gIdx) => {
           const sizeRows = g.sizesSorted.map((s) => {
-            const sleeveBreak = [...s.sleeves.entries()]
-              .map(([lbl, q]) => `${lbl}: ${q}`)
-              .join(', ');
+            const sleeveBreakHtml = [...s.sleeves.entries()]
+              .map(([lbl, q]) => `<div>${esc(lbl)}: <strong>${q}</strong></div>`)
+              .join('');
             const showBreak = true;
             if (!showChecklist) {
               return `
                 <div style="padding:5px 2px;border-bottom:1px dashed var(--line);">
                   <div style="display:flex;justify-content:space-between;"><span>${esc(s.size)}</span><strong>${s.qty} pcs</strong></div>
-                  ${showBreak ? `<div class="muted" style="font-size:0.72rem;">${esc(sleeveBreak)}</div>` : ''}
+                  ${showBreak ? `<div class="muted" style="font-size:0.72rem;line-height:1.4;margin-top:2px;">${sleeveBreakHtml}</div>` : ''}
                 </div>`;
             }
             const ckKey = `${g.key}_${s.size}`;
@@ -2889,7 +2889,7 @@
                   </span>
                   <strong>${s.qty} pcs</strong>
                 </div>
-                ${showBreak ? `<div class="muted" style="font-size:0.72rem;padding-left:24px;">${esc(sleeveBreak)}</div>` : ''}
+                ${showBreak ? `<div class="muted" style="font-size:0.72rem;line-height:1.4;padding-left:24px;margin-top:2px;">${sleeveBreakHtml}</div>` : ''}
                 ${(s.addedQty > 0 || s.removedQty > 0 || s.lastDiff !== 0 || s.editHistory.length > 0) ? `
                   <div style="font-size:0.69rem;font-weight:800;padding-left:24px;display:flex;gap:5px;flex-wrap:wrap;">
                     <span style="color:var(--muted);">Awal ${s.initialQty || Math.max(0, s.qty - s.addedQty + s.removedQty)}</span>
