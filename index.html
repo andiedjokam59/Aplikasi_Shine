@@ -1428,6 +1428,12 @@
       const fmtNum = (n) => new Intl.NumberFormat('id-ID').format(Number(n) || 0);
       const parseRupiahInput = (v) => Number(String(v || '').replace(/\D/g, '')) || 0;
       const today = () => new Date().toISOString().slice(0, 10);
+      function formatDmyDate(val) {
+        const raw = String(val || '').trim();
+        const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+        return raw || '-';
+      }
       const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
       function saveCache() {
@@ -2108,13 +2114,34 @@
 
         recentOrders.innerHTML = orders.slice(0, 4).map((o) => renderOrderRow(o, true)).join('') || '<div class="muted">Belum ada pesanan.</div>';
         const qOrder = (document.getElementById('searchOrderInput')?.value || '').toLowerCase();
-        const filteredPesanan = orders.filter((o) => `${o.spk_number} ${o.customer_name} ${o.item_spec}`.toLowerCase().includes(qOrder));
+        const cutRank = { pending: 0, progress: 1, done: 2 };
+        const filteredPesanan = orders
+          .filter((o) => `${o.spk_number} ${o.customer_name} ${o.item_spec}`.toLowerCase().includes(qOrder))
+          .sort((a, b) => {
+            const stA = getOrderCutStatus(a.id, parseItems(a.item_spec, a.qty, a.unit_price)).state;
+            const stB = getOrderCutStatus(b.id, parseItems(b.item_spec, b.qty, b.unit_price)).state;
+            const diffRank = (cutRank[stA] ?? 0) - (cutRank[stB] ?? 0);
+            if (diffRank !== 0) return diffRank;
+            return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+          });
         const pesananListEl = document.getElementById('pesananList');
         if (pesananListEl) {
           pesananListEl.innerHTML = filteredPesanan.map((o) => renderPesananCard(o)).join('') || '<div class="muted">Belum ada pesanan.</div>';
         }
 
-        const filtered = orders.filter((o) => `${o.spk_number} ${o.customer_name} ${o.item_spec}`.toLowerCase().includes(q));
+        const filtered = orders
+          .filter((o) => `${o.spk_number} ${o.customer_name} ${o.item_spec}`.toLowerCase().includes(q))
+          .sort((a, b) => {
+            const getSisa = (o) => {
+              const items = parseItems(o.item_spec, o.qty, o.unit_price);
+              const total = items.reduce((s, x) => s + Number(x.subtotal || 0), 0) || Number(o.qty || 0) * Number(o.unit_price || 0);
+              return Math.max(total - Number(o.paid_amount || 0), 0);
+            };
+            const unPaidA = getSisa(a) > 0 ? 0 : 1;
+            const unPaidB = getSisa(b) > 0 ? 0 : 1;
+            if (unPaidA !== unPaidB) return unPaidA - unPaidB;
+            return String(b.created_at || '').localeCompare(String(a.created_at || ''));
+          });
         orderList.innerHTML = filtered.map((o) => renderOrderRow(o, false)).join('') || '<div class="muted">Belum ada nota.</div>';
 
         expList.innerHTML = expenses.map((e) => `
@@ -3076,7 +3103,7 @@
             <div class="nota-meta-left"><div><strong>No. Nota :</strong> ${esc(o.spk_number)}</div><div><strong>Status :</strong> ${statusLabel}</div></div>
             <div class="nota-meta-right">
               <div class="nota-line"><span>Kepada :</span><strong>${esc(o.customer_name)}</strong></div>
-              <div class="nota-line"><span>Tgl :</span><span>${esc((o.created_at || '').slice(0, 10))}</span></div>
+              <div class="nota-line"><span>Tgl :</span><span>${esc(formatDmyDate(o.created_at))}</span></div>
               <div class="nota-line"><span>WA :</span><span>${esc(o.customer_phone || '-')}</span></div>
             </div>
           </div>
