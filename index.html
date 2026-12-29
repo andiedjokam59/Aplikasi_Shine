@@ -2260,17 +2260,51 @@
         let done = 0;
         for (const g of cutGroups) {
           for (const s of g.sizesSorted) {
-            total += 1;
-            if (checks[`${g.key}_${s.size}`]) done += 1;
+            if (g.isNonKaos) {
+              total += 1;
+              if (checks[`${g.key}_${s.size}_body`] || checks[`${g.key}_${s.size}`]) done += 1;
+            } else {
+              total += 2;
+              if (checks[`${g.key}_${s.size}_body`]) done += 1;
+              if (checks[`${g.key}_${s.size}_lengan`]) done += 1;
+            }
           }
         }
-        if (total > 0 && done === total) {
-          return { state: 'done', label: 'Sudah Potong', done, total, border: '#1a7354', bg: 'rgba(26,115,84,0.14)', color: '#1a7354' };
+
+        if (total === 0) {
+          return {
+            state: 'pending',
+            label: 'Belum Dipotong',
+            bg: 'rgba(184,66,66,0.14)',
+            border: 'rgba(184,66,66,0.38)',
+            color: 'var(--danger)',
+          };
+        }
+        if (done === total) {
+          return {
+            state: 'done',
+            label: `Selesai Potong (${done}/${total})`,
+            bg: 'rgba(27,107,83,0.15)',
+            border: 'rgba(27,107,83,0.42)',
+            color: 'var(--success)',
+          };
         }
         if (done > 0) {
-          return { state: 'progress', label: `Proses ${done}/${total}`, done, total, border: '#c9862c', bg: 'rgba(201,134,44,0.16)', color: '#9e6215' };
+          return {
+            state: 'progress',
+            label: `Proses Potong (${done}/${total})`,
+            bg: 'rgba(168,109,31,0.16)',
+            border: 'rgba(168,109,31,0.45)',
+            color: 'var(--amber)',
+          };
         }
-        return { state: 'pending', label: 'Belum Potong', done, total, border: 'var(--danger)', bg: 'rgba(198,69,69,0.12)', color: 'var(--danger)' };
+        return {
+          state: 'pending',
+          label: `Belum Dipotong (0/${total})`,
+          bg: 'rgba(184,66,66,0.14)',
+          border: 'rgba(184,66,66,0.38)',
+          color: 'var(--danger)',
+        };
       }
 
       // --- Modal Zoom Detail Desain ---
@@ -3292,6 +3326,11 @@
         window.bukaRincianPotong(orderId, 'pesanan', { useDraft: true });
       };
 
+      window.updateCutNote = (orderId, key, val) => {
+        if (activeCutOrderId !== orderId) return;
+        draftCutChecks[key] = String(val || '');
+      };
+
       saveCutBtn?.addEventListener('click', async () => {
         if (!activeCutOrderId || activeCutMode !== 'pesanan') return;
         const savedOrderId = activeCutOrderId;
@@ -3571,22 +3610,55 @@
                   ${showBreak ? `<div class="muted" style="font-size:0.72rem;line-height:1.4;margin-top:2px;">${sleeveBreakHtml}</div>` : ''}
                 </div>`;
             }
-            const ckKey = `${g.key}_${s.size}`;
-            const isDone = Boolean(checks[ckKey]);
-            totalChecks += 1;
-            if (isDone) doneChecks += 1;
+            const bodyKey = `${g.key}_${s.size}_body`;
+            const sleeveKey = `${g.key}_${s.size}_lengan`;
+            const legacyDone = Boolean(checks[`${g.key}_${s.size}`]);
+            const isBodyDone = Boolean(checks[bodyKey]) || (g.isNonKaos && legacyDone);
+            const isSleeveDone = g.isNonKaos ? true : Boolean(checks[sleeveKey]);
+            const isAllDone = isBodyDone && isSleeveDone;
+
+            if (g.isNonKaos) {
+              totalChecks += 1;
+              if (isBodyDone) doneChecks += 1;
+            } else {
+              totalChecks += 2;
+              if (isBodyDone) doneChecks += 1;
+              if (isSleeveDone) doneChecks += 1;
+            }
+
+            const noteKey = `${g.key}_${s.size}_note`;
+            const noteVal = typeof checks[noteKey] === 'string' ? checks[noteKey] : '';
+            const encBodyKey = encodeURIComponent(bodyKey);
+            const encSleeveKey = encodeURIComponent(sleeveKey);
+            const encNoteKey = encodeURIComponent(noteKey);
+
+            const pillStyle = (done) =>
+              `display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;margin:0;cursor:pointer;font-size:0.74rem;font-weight:700;border:1px solid ${done ? 'color-mix(in srgb,var(--success) 45%,transparent)' : 'var(--line)'};background:${done ? 'color-mix(in srgb,var(--success) 13%,var(--surface-hi))' : 'var(--surface-hi)'};color:${done ? 'var(--success)' : 'var(--ink)'};`;
+
             return `
-              <label class="chk" style="flex-direction:column;align-items:stretch;gap:2px;padding:7px 10px;${isDone ? 'opacity:0.6;text-decoration:line-through;' : ''}">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                  <span style="display:flex;align-items:center;gap:8px;">
-                    <input type="checkbox" ${isDone ? 'checked' : ''} onchange="window.toggleCutCheck('${o.id}','${ckKey.replace(/'/g, "\\'")}',this.checked)" />
-                    <strong>${esc(s.size)}</strong>
-                  </span>
-                  <strong>${s.qty} pcs</strong>
+              <div style="display:flex;flex-direction:column;gap:7px;padding:10px 11px;border-radius:12px;background:var(--surface-hi);border:1px solid ${isAllDone ? 'color-mix(in srgb,var(--success) 45%,var(--line))' : 'var(--line)'};box-shadow:0 2px 6px rgba(0,0,0,0.04);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:6px;border-bottom:1px dashed var(--line);">
+                  <strong style="font-size:0.9rem;${isAllDone ? 'color:var(--success);' : ''}">${esc(s.size)}</strong>
+                  <span style="font-size:0.76rem;font-weight:800;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--ink);">${s.qty} pcs</span>
                 </div>
-                ${showBreak ? `<div class="muted" style="font-size:0.72rem;line-height:1.4;padding-left:24px;margin-top:2px;">${sleeveBreakHtml}</div>` : ''}
+
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <label style="${pillStyle(isBodyDone)}">
+                    <input type="checkbox" style="width:14px;height:14px;min-height:14px;margin:0;" ${isBodyDone ? 'checked' : ''} data-order="${esc(o.id)}" data-key="${encBodyKey}" onchange="window.toggleCutCheck(this.dataset.order,decodeURIComponent(this.dataset.key),this.checked)" />
+                    Body
+                  </label>
+                  ${!g.isNonKaos ? `
+                    <label style="${pillStyle(isSleeveDone)}">
+                      <input type="checkbox" style="width:14px;height:14px;min-height:14px;margin:0;" ${isSleeveDone ? 'checked' : ''} data-order="${esc(o.id)}" data-key="${encSleeveKey}" onchange="window.toggleCutCheck(this.dataset.order,decodeURIComponent(this.dataset.key),this.checked)" />
+                      Lengan
+                    </label>
+                  ` : ''}
+                </div>
+
+                ${showBreak ? `<div class="muted" style="font-size:0.72rem;line-height:1.45;padding:4px 7px;border-radius:8px;background:var(--surface);">${sleeveBreakHtml}</div>` : ''}
+
                 ${(s.addedQty > 0 || s.removedQty > 0 || s.lastDiff !== 0 || s.editHistory.length > 0) ? `
-                  <div style="font-size:0.69rem;font-weight:800;padding-left:24px;display:flex;gap:5px;flex-wrap:wrap;">
+                  <div style="font-size:0.69rem;font-weight:800;display:flex;gap:5px;flex-wrap:wrap;">
                     <span style="color:var(--muted);">Awal ${s.initialQty || Math.max(0, s.qty - s.addedQty + s.removedQty)}</span>
                     ${s.removedQty > 0 ? `<span style="color:var(--danger);">-${s.removedQty} kurang</span>` : ''}
                     ${s.editHistory.length > 0
@@ -3595,7 +3667,17 @@
                     ${s.lastDiff !== 0 ? `<span style="color:${s.lastDiff > 0 ? '#1a7354' : 'var(--danger)'};">(Terakhir: ${s.lastDiff > 0 ? '+' : ''}${s.lastDiff})</span>` : ''}
                   </div>
                 ` : ''}
-              </label>
+
+                <input
+                  type="text"
+                  value="${esc(noteVal)}"
+                  placeholder="Catatan potong..."
+                  data-order="${esc(o.id)}"
+                  data-key="${encNoteKey}"
+                  oninput="window.updateCutNote(this.dataset.order,decodeURIComponent(this.dataset.key),this.value)"
+                  style="width:100%;min-height:32px;padding:5px 8px;border-radius:8px;font-size:0.74rem;background:var(--surface);box-shadow:none;border:1px solid var(--line);"
+                />
+              </div>
             `;
           }).join('');
 
@@ -3656,7 +3738,13 @@
             const addPrint = partsPrint.length
               ? ` <span style="color:#9e6215;font-weight:800;">(${partsPrint.join(' · ')})</span>`
               : '';
-            return `<tr><td style="padding:6px 8px;border:1px solid #222;">☐ ${esc(s.size)}${breakHtml}${addPrint}</td><td style="padding:6px 8px;border:1px solid #222;text-align:center;font-weight:800;">${s.qty} pcs</td></tr>`;
+            const noteVal = typeof getCutChecks(o.id)[`${g.key}_${s.size}_note`] === 'string'
+              ? getCutChecks(o.id)[`${g.key}_${s.size}_note`]
+              : '';
+            const cutBoxHtml = g.isNonKaos
+              ? '☐'
+              : `☐ Body &nbsp; ☐ Lengan`;
+            return `<tr><td style="padding:6px 8px;border:1px solid #222;">${cutBoxHtml} · <strong>${esc(s.size)}</strong>${breakHtml}${addPrint}</td><td style="padding:6px 8px;border:1px solid #222;text-align:center;font-weight:800;">${s.qty} pcs</td><td style="padding:6px 8px;border:1px solid #222;font-size:11px;color:#333;">${esc(noteVal)}</td></tr>`;
           }).join('');
           const printAddedTag = g.addedQty > 0
             ? ` <span style="display:inline-block;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800;border:1px solid #9e6215;color:#9e6215;background:#fff4e2;">+${g.addedQty} tambahan</span>`
@@ -3666,7 +3754,7 @@
               <div style="font-weight:800;font-size:13px;margin-bottom:3px;">${idx + 1}. ${esc(g.polaLabel)} — ${esc(g.color)} (${g.totalQty} pcs)${printAddedTag}</div>
               <div style="font-size:11.5px;margin-bottom:5px;">Bahan: <strong>${esc(g.material)}</strong> · ${esc(g.sleeveSummary)}</div>
               <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
-                <thead><tr><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;text-align:left;">Cek / Size</th><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;width:110px;">Jumlah</th></tr></thead>
+                <thead><tr><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;text-align:left;">Cek / Size</th><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;width:95px;">Jumlah</th><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;width:165px;text-align:left;">Catatan</th></tr></thead>
                 <tbody>${sizeLines}</tbody>
               </table>
             </div>
