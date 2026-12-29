@@ -899,31 +899,49 @@
       .cut-note-mobile { display: none; }
 
       @media (max-width: 639px) {
-        #cutDetailModal .panel { padding: 13px 11px; max-height: 92vh; }
+        #cutDetailModal { padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)); }
+        #cutDetailModal .panel {
+          padding: 0;
+          max-height: calc(100dvh - 22px);
+          overflow: hidden;
+          display: grid;
+          grid-template-rows: auto auto 1fr auto;
+          gap: 0;
+          border-radius: 20px;
+        }
+        #cutDetailModal .panel-head {
+          position: sticky; top: 0; z-index: 3;
+          padding: 12px 14px; margin: 0 !important;
+          background: var(--surface-hi); border-bottom: 1px solid var(--line);
+        }
+        #cutDetailModal .panel-head > div:last-child { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+        #cutDetailModal .panel-head .clay-btn { justify-content: center; min-height: 36px; border-radius: 12px; }
+        #cutDetailSummary { margin: 10px 12px 0; border-radius: 14px; }
+        #cutDetailBody { padding: 10px 12px 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; gap: 10px; }
         .cut-table-wrap { overflow-x: visible; }
         table.cut-tbl thead { display: none; }
         table.cut-tbl tbody, table.cut-tbl tr { display: block; width: 100%; }
-        table.cut-tbl tr { padding: 9px 10px; border-bottom: 1px solid var(--line); }
+        table.cut-tbl tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
         table.cut-tbl tr:last-child { border-bottom: 0; }
         table.cut-tbl td.cut-col-check,
         table.cut-tbl td.cut-col-note { display: none; }
         table.cut-tbl td.cut-col-size,
         table.cut-tbl td.cut-col-qty { display: inline-block; padding: 0; border: 0; vertical-align: middle; }
-        table.cut-tbl td.cut-col-qty { float: right; font-size: 0.82rem; }
-        .cut-mobile-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; clear: both; }
+        table.cut-tbl td.cut-col-qty { float: right; font-size: 0.84rem; }
+        .cut-mobile-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 9px; clear: both; }
         .cut-pill-btn {
-          display: inline-flex; align-items: center; gap: 5px;
-          padding: 5px 10px; border-radius: 9px; font-size: 0.75rem; font-weight: 800;
+          display: flex; align-items: center; justify-content: center; gap: 6px;
+          min-height: 40px; padding: 6px 10px; border-radius: 11px; font-size: 0.78rem; font-weight: 800;
           border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
         }
         .cut-pill-btn.is-done {
-          border-color: color-mix(in srgb, var(--success) 45%, transparent);
-          background: color-mix(in srgb, var(--success) 14%, var(--surface-hi));
+          border-color: color-mix(in srgb, var(--success) 55%, transparent);
+          background: color-mix(in srgb, var(--success) 16%, var(--surface-hi));
           color: var(--success);
         }
-        .cut-pill-btn input { width: 15px !important; height: 15px !important; min-height: 15px !important; margin: 0; accent-color: var(--success); }
-        .cut-note-mobile { display: block; margin-top: 7px; }
-        .cut-note-mobile input { width: 100%; min-height: 36px !important; padding: 6px 9px !important; font-size: 0.82rem !important; }
+        .cut-pill-btn input { width: 16px !important; height: 16px !important; min-height: 16px !important; margin: 0; accent-color: var(--success); }
+        .cut-note-mobile { display: block; margin-top: 8px; }
+        .cut-note-mobile input { width: 100%; min-height: 38px !important; padding: 7px 10px !important; border-radius: 10px !important; font-size: 0.84rem !important; }
       }
     </style>
   </head>
@@ -1399,6 +1417,8 @@
         <div id="cutDetailSummary" style="display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:0.86rem;font-weight:700;"></div>
 
         <div id="cutDetailBody" class="list"></div>
+
+        <div id="cutDetailFooter" style="display:none;padding:10px 14px;border-top:1px solid var(--line);background:var(--surface-hi);align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"></div>
       </div>
     </div>
 
@@ -3795,6 +3815,19 @@
             ` : ''}
           </div>
         `;
+
+        const cutDetailFooter = document.getElementById('cutDetailFooter');
+        if (cutDetailFooter) {
+          const addedTotal = items.reduce((s, x) => s + (Number(x.addedQty) || 0), 0);
+          cutDetailFooter.style.display = showChecklist ? 'flex' : 'none';
+          cutDetailFooter.innerHTML = `
+            <span class="muted" style="font-size:0.78rem;">Total: <strong>${totalQty} pcs</strong> · ${items.length} jenis item</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="pay-pill ${isCutDone ? 'lunas' : 'belum'}">${isCutDone ? `Selesai Potong (${doneChecks}/${totalChecks})` : `Proses (${doneChecks}/${totalChecks})`}</span>
+              ${addedTotal > 0 ? `<span style="display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:0.71rem;font-weight:800;background:rgba(201,134,44,0.18);color:#9e6215;">+${addedTotal} Tambahan Edit</span>` : ''}
+            </div>
+          `;
+        }
 
         openModalAnim(cutDetailModal, 'flex');
       };
