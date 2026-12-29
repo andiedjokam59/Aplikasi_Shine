@@ -72,13 +72,40 @@
       }
 
       * { box-sizing: border-box; }
+      html {
+        font-size: 15px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
       html, body {
         margin: 0; min-height: 100%;
         font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        font-size: 0.94rem;
+        line-height: 1.5;
         color: var(--ink);
         background: linear-gradient(145deg, var(--bg-2), var(--bg));
+        font-variant-numeric: tabular-nums;
         transition: background-color 0.06s ease, color 0.06s ease;
       }
+      /* Hierarki Tipografi Elegan & Presisi */
+      .page-h1 { font-size: clamp(1.22rem, 2vw, 1.48rem) !important; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
+      .banner h2 { font-size: clamp(1.08rem, 1.8vw, 1.28rem) !important; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+      .banner p { font-size: 0.88rem !important; line-height: 1.55; font-weight: 500 !important; }
+      .banner-eyebrow { font-size: 0.7rem !important; letter-spacing: 0.09em !important; }
+      .panel-head h3 { font-size: 1rem !important; font-weight: 800; letter-spacing: -0.015em; line-height: 1.3; }
+      .nav-btn { font-size: 0.84rem !important; font-weight: 600 !important; letter-spacing: -0.005em; }
+      .nav-btn.active { font-weight: 700 !important; }
+      .rail-foot strong { font-size: 0.84rem; letter-spacing: -0.01em; }
+      .rail-foot small { font-size: 0.71rem !important; line-height: 1.5; }
+      .kpi small { font-size: 0.72rem !important; font-weight: 600 !important; letter-spacing: 0.01em; line-height: 1.35; }
+      .kpi strong { font-size: clamp(1.02rem, 1.5vw, 1.18rem) !important; font-weight: 800 !important; letter-spacing: -0.02em !important; font-variant-numeric: tabular-nums; }
+      label { font-size: 0.74rem !important; font-weight: 700 !important; letter-spacing: 0.01em; }
+      input, select, textarea { font-size: 0.88rem !important; line-height: 1.4; }
+      .clay-btn { font-size: 0.8rem !important; font-weight: 700 !important; letter-spacing: 0.005em; }
+      .clay-btn.sm { font-size: 0.74rem !important; }
+      .row strong { font-size: 0.9rem; letter-spacing: -0.01em; }
+      .muted { font-size: 0.8rem !important; line-height: 1.45; }
+      .pay-pill { font-size: 0.69rem !important; letter-spacing: 0.025em !important; }
       .app, .rail, .panel, .kpi, .banner, .row, .clay-btn, .nav-btn, input, select, textarea, .addon-box, .order-items-box, .order-summary-bar {
         transition:
           background-color 0.06s ease,
@@ -803,6 +830,64 @@
       }
       #editOrderModal, #rekapDetailModal, #cutDetailModal, #notaDetailModal, #confirmModal, #designZoomModal {
         -webkit-overflow-scrolling: touch;
+        backdrop-filter: none !important;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.18s ease, visibility 0.18s ease;
+      }
+      #editOrderModal.is-open,
+      #rekapDetailModal.is-open,
+      #cutDetailModal.is-open,
+      #notaDetailModal.is-open,
+      #confirmModal.is-open,
+      #designZoomModal.is-open {
+        opacity: 1;
+        visibility: visible;
+      }
+      #editOrderModal .panel,
+      #rekapDetailModal .panel,
+      #cutDetailModal .panel,
+      #notaDetailModal .panel,
+      #confirmModal .panel,
+      #designZoomModal > img {
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28) !important;
+        transform: translateY(14px) scale(0.98);
+        opacity: 0;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+        will-change: transform, opacity;
+      }
+      #editOrderModal.is-open .panel,
+      #rekapDetailModal.is-open .panel,
+      #cutDetailModal.is-open .panel,
+      #notaDetailModal.is-open .panel,
+      #confirmModal.is-open .panel,
+      #designZoomModal.is-open > img {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      #editOrderModal.is-closing,
+      #rekapDetailModal.is-closing,
+      #cutDetailModal.is-closing,
+      #notaDetailModal.is-closing,
+      #confirmModal.is-closing,
+      #designZoomModal.is-closing {
+        opacity: 0;
+      }
+      #editOrderModal.is-closing .panel,
+      #rekapDetailModal.is-closing .panel,
+      #cutDetailModal.is-closing .panel,
+      #notaDetailModal.is-closing .panel,
+      #confirmModal.is-closing .panel,
+      #designZoomModal.is-closing > img {
+        transform: translateY(10px) scale(0.98);
+        opacity: 0;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #editOrderModal, #rekapDetailModal, #cutDetailModal, #notaDetailModal, #confirmModal, #designZoomModal,
+        #editOrderModal .panel, #rekapDetailModal .panel, #cutDetailModal .panel, #notaDetailModal .panel, #confirmModal .panel, #designZoomModal > img {
+          transition: none !important;
+          transform: none !important;
+        }
       }
     </style>
   </head>
@@ -984,6 +1069,7 @@
                     <option value="custom">Custom / Request Harga</option>
                     <option value="lain_lain">Lain-lain</option>
                   </select>
+                </label>
 
                 <label id="wrapLengan">Model Lengan
                   <select id="modelLengan">
@@ -1243,7 +1329,7 @@
     <div class="busy-bar" id="busyBar" aria-hidden="true"></div>
 
     <!-- Modal Konfirmasi Hapus Custom -->
-    <div id="confirmModal" style="display:none;position:fixed;inset:0;z-index:1005;background:rgba(10,18,24,.62);padding:16px;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
+    <div id="confirmModal" style="display:none;position:fixed;inset:0;z-index:1005;background:rgba(10,18,24,.62);padding:16px;align-items:center;justify-content:center;">
       <div class="panel" style="width:100%;max-width:420px;margin:auto;display:grid;gap:14px;text-align:center;">
         <div style="width:52px;height:52px;border-radius:18px;margin:0 auto;display:grid;place-items:center;background:rgba(208,88,88,.14);color:var(--danger);">
           <svg class="ico" style="width:26px;height:26px;" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 11v6M14 11v6"/></svg>
@@ -1260,7 +1346,7 @@
     </div>
 
     <!-- Modal Rincian Daftar Potong (Anti Keliru) -->
-    <div id="cutDetailModal" style="display:none;position:fixed;inset:0;z-index:1002;background:rgba(10,18,24,.62);padding:16px;overflow:auto;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
+    <div id="cutDetailModal" style="display:none;position:fixed;inset:0;z-index:1002;background:rgba(10,18,24,.62);padding:16px;overflow:auto;align-items:center;justify-content:center;">
       <div class="panel" style="width:100%;max-width:620px;max-height:88vh;overflow:auto;margin:auto;display:grid;gap:12px;">
         <div class="panel-head" style="margin-bottom:0;">
           <div>
@@ -1281,7 +1367,7 @@
     </div>
 
     <!-- Modal Rincian Nota (Simpel, Terpisah dari Daftar Potong) -->
-    <div id="notaDetailModal" style="display:none;position:fixed;inset:0;z-index:1003;background:rgba(10,18,24,.62);padding:16px;overflow:auto;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
+    <div id="notaDetailModal" style="display:none;position:fixed;inset:0;z-index:1003;background:rgba(10,18,24,.62);padding:16px;overflow:auto;align-items:center;justify-content:center;">
       <div class="panel" style="width:100%;max-width:460px;max-height:86vh;overflow:auto;margin:auto;display:grid;gap:12px;">
         <div class="panel-head" style="margin-bottom:0;">
           <div>
@@ -1296,7 +1382,7 @@
     </div>
 	
 	<!-- Modal Zoom Detail Desain -->
-    <div id="designZoomModal" style="display:none;position:fixed;inset:0;z-index:1010;background:rgba(6,10,16,0.88);padding:16px;align-items:center;justify-content:center;flex-direction:column;gap:12px;backdrop-filter:blur(5px);">
+    <div id="designZoomModal" style="display:none;position:fixed;inset:0;z-index:1010;background:rgba(6,10,16,0.88);padding:16px;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
       <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:760px;gap:10px;">
         <div id="designZoomTitle" style="color:#fff;font-weight:700;font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Detail Desain</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1406,19 +1492,55 @@
       const confirmCancelBtn = document.getElementById('confirmCancelBtn');
       const confirmOkBtn = document.getElementById('confirmOkBtn');
 
+      const modalCloseTimers = new WeakMap();
+
+      function openModalAnim(modalEl, displayMode = 'flex') {
+        if (!modalEl) return;
+        const prevTimer = modalCloseTimers.get(modalEl);
+        if (prevTimer) {
+          clearTimeout(prevTimer);
+          modalCloseTimers.delete(modalEl);
+        }
+        modalEl.classList.remove('is-closing');
+        modalEl.style.display = displayMode;
+        void modalEl.offsetWidth;
+        requestAnimationFrame(() => {
+          modalEl.classList.add('is-open');
+        });
+      }
+
+      function closeModalAnim(modalEl, duration = 190, onDone = null) {
+        if (!modalEl) return;
+        if (modalEl.style.display === 'none' && !modalEl.classList.contains('is-open')) {
+          if (typeof onDone === 'function') onDone();
+          return;
+        }
+        modalEl.classList.remove('is-open');
+        modalEl.classList.add('is-closing');
+        const prevTimer = modalCloseTimers.get(modalEl);
+        if (prevTimer) clearTimeout(prevTimer);
+
+        const timer = setTimeout(() => {
+          modalEl.classList.remove('is-closing');
+          modalEl.style.display = 'none';
+          modalCloseTimers.delete(modalEl);
+          if (typeof onDone === 'function') onDone();
+        }, duration);
+        modalCloseTimers.set(modalEl, timer);
+      }
+
       function showConfirm(title, message, okLabel = 'Ya, Hapus') {
         return new Promise((resolve) => {
           confirmTitle.textContent = title;
           confirmMessage.textContent = message;
           confirmOkBtn.textContent = okLabel;
-          confirmModal.style.display = 'flex';
+          openModalAnim(confirmModal, 'flex');
 
           const cleanup = (result) => {
-            confirmModal.style.display = 'none';
             confirmCancelBtn.removeEventListener('click', onCancel);
             confirmOkBtn.removeEventListener('click', onOk);
             confirmModal.removeEventListener('click', onBackdrop);
-            resolve(result);
+            closeModalAnim(confirmModal, 180, () => resolve(result));
           };
           const onCancel = () => cleanup(false);
           const onOk = () => cleanup(true);
@@ -2167,13 +2289,14 @@
         designZoomImg.src = url;
         designZoomTitle.textContent = title;
         applyZoom();
-        designZoomModal.style.display = 'flex';
+        openModalAnim(designZoomModal, 'flex');
       };
+      const closeDesignZoom = () => { closeModalAnim(designZoomModal); };
       document.getElementById('zoomInBtn')?.addEventListener('click', () => { zoomScale = Math.min(3.5, zoomScale + 0.25); applyZoom(); });
       document.getElementById('zoomOutBtn')?.addEventListener('click', () => { zoomScale = Math.max(0.5, zoomScale - 0.25); applyZoom(); });
       document.getElementById('zoomResetBtn')?.addEventListener('click', () => { zoomScale = 1; applyZoom(); });
-      document.getElementById('closeDesignZoomBtn')?.addEventListener('click', () => { designZoomModal.style.display = 'none'; });
-      designZoomModal?.addEventListener('click', (e) => { if (e.target === designZoomModal) designZoomModal.style.display = 'none'; });
+      document.getElementById('closeDesignZoomBtn')?.addEventListener('click', closeDesignZoom);
+      designZoomModal?.addEventListener('click', (e) => { if (e.target === designZoomModal) closeDesignZoom(); });
 
       function renderPesananCard(o) {
         const items = parseItems(o.item_spec, o.qty, o.unit_price);
@@ -2575,7 +2698,7 @@
           const addLbl = validAddons.join(', ');
           const kainOpt = EDIT_KAIN_LIST.find((k) => k.value === it.kain);
           it.material = kainOpt ? kainOpt.full : 'Cotton Combed 30s';
-          it.itemName = `${prefix} ${it.lengan || 'Lengan Pendek'}${addLbl ? ` + \${addLbl}` : ''}${noteSuffix}`;
+          it.itemName = `${prefix} ${it.lengan || 'Lengan Pendek'}${addLbl ? ` + ${addLbl}` : ''}${noteSuffix}`;
         } else if (kat === 'seragam_anak') {
           it.material = 'Seragam Sekolah';
           it.itemName = `Seragam Sekolah Anak (1 Setel)${noteSuffix}`;
@@ -2926,10 +3049,11 @@
           editDesignPreview.style.display = 'none';
           removeEditDesignBtn.style.display = 'none';
         }
-        editOrderModal.style.display = 'flex';
+        openModalAnim(editOrderModal, 'flex');
       };
+      const closeEditOrder = () => { closeModalAnim(editOrderModal); };
 
-      closeEditModal.addEventListener('click', () => { editOrderModal.style.display = 'none'; });
+      closeEditModal.addEventListener('click', closeEditOrder);
       editDesignFile.addEventListener('change', (e) => {
         const f = e.target.files?.[0];
         if (!f) return;
@@ -3112,7 +3236,7 @@
         orders = orders.map((o) => (o.id === id ? { ...o, ...patch } : o));
         saveCache();
         render();
-        editOrderModal.style.display = 'none';
+        closeEditOrder();
       });
 
       // Modal Rincian Daftar Potong (Anti Keliru)
@@ -3126,15 +3250,16 @@
       let activeCutMode = 'pesanan'; // 'pesanan' (pakai ceklis) | 'nota' (tanpa ceklis)
       let draftCutChecks = {};
       const saveCutBtn = document.getElementById('saveCutBtn');
+      const closeCutDetail = () => { closeModalAnim(cutDetailModal); };
 
       document.getElementById('closeCutModal')?.addEventListener('click', () => {
         draftCutChecks = {};
-        cutDetailModal.style.display = 'none';
+        closeCutDetail();
       });
       cutDetailModal?.addEventListener('click', (e) => {
         if (e.target === cutDetailModal) {
           draftCutChecks = {};
-          cutDetailModal.style.display = 'none';
+          closeCutDetail();
         }
       });
 
@@ -3173,7 +3298,7 @@
           await setCutChecks(savedOrderId, draftCutChecks);
           render();
           draftCutChecks = {};
-          cutDetailModal.style.display = 'none';
+          closeCutDetail();
         } finally {
           setBusy(false);
         }
@@ -3211,11 +3336,10 @@
       const notaDetailBody = document.getElementById('notaDetailBody');
       const notaDetailFooter = document.getElementById('notaDetailFooter');
 
-      document.getElementById('closeNotaDetailModal')?.addEventListener('click', () => {
-        notaDetailModal.style.display = 'none';
-      });
+      const closeNotaDetail = () => { closeModalAnim(notaDetailModal); };
+      document.getElementById('closeNotaDetailModal')?.addEventListener('click', closeNotaDetail);
       notaDetailModal?.addEventListener('click', (e) => {
-        if (e.target === notaDetailModal) notaDetailModal.style.display = 'none';
+        if (e.target === notaDetailModal) closeNotaDetail();
       });
 
       window.bukaRincianNota = (id) => {
@@ -3256,9 +3380,9 @@
           <div style="color:#1a7354;font-weight:700;">DP: ${fmt(paid)}</div>
           <div><strong>${sisa === 0 ? 'LUNAS' : `Sisa: ${fmt(sisa)}`}</strong></div>
         `;
-        notaDetailModal.style.display = 'flex';
+        openModalAnim(notaDetailModal, 'flex');
       };
-
+      
       function groupItemsForCut(items) {
         const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL', '4XL', '5XL'];
         const groups = new Map();
@@ -3503,9 +3627,9 @@
           ${showChecklist ? estBadges.map((b) => `<span style="padding:2px 8px;border-radius:999px;font-size:0.74rem;background:color-mix(in srgb,var(--accent) 14%,var(--surface-hi));border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));">${esc(b)}</span>`).join('') : ''}
         `;
 
-        cutDetailModal.style.display = 'flex';
+        openModalAnim(cutDetailModal, 'flex');
       };
-
+      
       printCutBtn?.addEventListener('click', () => {
         const o = orders.find((x) => x.id === activeCutOrderId);
         if (!o) return;
@@ -4016,8 +4140,9 @@
       loadData(true);
 
       const rekapDetailModal = document.getElementById('rekapDetailModal');
-      document.getElementById('closeRekapModal')?.addEventListener('click', () => { rekapDetailModal.style.display = 'none'; });
-      rekapDetailModal?.addEventListener('click', (e) => { if (e.target === rekapDetailModal) rekapDetailModal.style.display = 'none'; });
+      const closeRekapDetail = () => { closeModalAnim(rekapDetailModal); };
+      document.getElementById('closeRekapModal')?.addEventListener('click', closeRekapDetail);
+      rekapDetailModal?.addEventListener('click', (e) => { if (e.target === rekapDetailModal) closeRekapDetail(); });
 
       const infaqRangeBar = document.getElementById('infaqRangeBar');
       const infaqStartDate = document.getElementById('infaqStartDate');
@@ -4126,9 +4251,9 @@
           rekapDetailBody.innerHTML = `<div class="muted" style="font-weight:700;">Pemasukan:</div>${renderInHtml()}<div class="muted" style="font-weight:700;margin-top:8px;">Pengeluaran:</div>${renderOutHtml()}`;
         }
 
-        rekapDetailModal.style.display = 'flex';
+        openModalAnim(rekapDetailModal, 'flex');
       };
-
+      
       window.bukaDetailStatistikTahun = (jenis) => {
         const yr = String(rTahun.value || new Date().getFullYear());
         const listYr = orders.filter((x) => (x.created_at || '').startsWith(yr));
@@ -4167,8 +4292,58 @@
               <strong>${fmt(c.total)}</strong>
             </div>
           `).join('') || '<div class="muted">Belum ada data pelanggan pada tahun ini.</div>';
-        } else if (jenis === 'kaos' || jenis === 'nonkaos') {
-          const wantKaos = jenis === 'kaos';
+        } else if (jenis === 'kaos') {
+          const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+          const matMap = new Map();
+          let totalQty = 0;
+
+          const perBulan = NAMA_BULAN.map((namaBln, idx) => {
+            const ymKey = `${yr}-${String(idx + 1).padStart(2, '0')}`;
+            const blnOrders = listYr.filter((x) => (x.created_at || '').startsWith(ymKey));
+            let blnQty = 0;
+            let blnNota = 0;
+            const blnMat = new Map();
+
+            for (const o of blnOrders) {
+              const items = parseItems(o.item_spec, o.qty, o.unit_price);
+              let adaKaos = false;
+              for (const it of items) {
+                const q = Number(it.qty || 0);
+                if (q <= 0 || !isKaosItem(it)) continue;
+                adaKaos = true;
+                blnQty += q;
+                totalQty += q;
+                const matLbl = splitItemForNota(it).material || 'Kaos Lainnya';
+                matMap.set(matLbl, (matMap.get(matLbl) || 0) + q);
+                blnMat.set(matLbl, (blnMat.get(matLbl) || 0) + q);
+              }
+              if (adaKaos) blnNota += 1;
+            }
+            const matText = [...blnMat.entries()]
+              .sort((a, b) => b[1] - a[1])
+              .map(([lbl, q]) => `${lbl}: ${fmtNum(q)}`)
+              .join(' · ');
+            return { namaBln, blnQty, blnNota, matText };
+          }).filter((b) => b.blnQty > 0);
+
+          const matBadges = [...matMap.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .map(([lbl, q]) => `<span style="display:inline-flex;padding:2px 8px;border-radius:999px;font-size:0.74rem;background:color-mix(in srgb,var(--accent) 14%,var(--surface-hi));border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));">${esc(lbl)}: <strong>${fmtNum(q)} pcs</strong></span>`)
+            .join(' ');
+
+          rekapDetailTitle.textContent = `Rincian Pemesanan Kaos per Bulan — Tahun ${yr}`;
+          rekapDetailSub.textContent = `${perBulan.length} bulan aktif`;
+          rekapDetailSummary.innerHTML = `<div style="margin-bottom:6px;">Total Kaos Tahun ${esc(yr)}: <strong>${fmtNum(totalQty)} pcs</strong></div>${matBadges ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${matBadges}</div>` : ''}`;
+          rekapDetailBody.innerHTML = perBulan.map((b) => `
+            <div class="row">
+              <div>
+                <strong>${b.namaBln} ${esc(yr)}</strong><br>
+                <span class="muted">${b.blnNota} nota${b.matText ? ` · ${esc(b.matText)}` : ''}</span>
+              </div>
+              <strong style="color:var(--success);">${fmtNum(b.blnQty)} pcs</strong>
+            </div>
+          `).join('') || '<div class="muted">Belum ada pemesanan kaos pada tahun ini.</div>';
+        } else if (jenis === 'nonkaos') {
           const matMap = new Map();
           const detailRows = [];
           let totalQty = 0;
@@ -4177,11 +4352,10 @@
             const items = parseItems(o.item_spec, o.qty, o.unit_price);
             for (const it of items) {
               const q = Number(it.qty || 0);
-              if (q <= 0) continue;
-              if (isKaosItem(it) !== wantKaos) continue;
+              if (q <= 0 || isKaosItem(it)) continue;
               totalQty += q;
               const part = splitItemForNota(it);
-              const groupLabel = wantKaos ? (part.material || 'Kaos Lainnya') : (part.name || 'Non-Kaos');
+              const groupLabel = part.name || 'Non-Kaos';
               matMap.set(groupLabel, (matMap.get(groupLabel) || 0) + q);
               detailRows.push({
                 spk: o.spk_number,
@@ -4199,9 +4373,9 @@
             .map(([lbl, q]) => `<span style="display:inline-flex;padding:2px 8px;border-radius:999px;font-size:0.74rem;background:color-mix(in srgb,var(--accent) 14%,var(--surface-hi));border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));">${esc(lbl)}: <strong>${fmtNum(q)} pcs</strong></span>`)
             .join(' ');
 
-          rekapDetailTitle.textContent = `Rincian Pemesanan ${wantKaos ? 'Kaos' : 'Non-Kaos'} — Tahun ${yr}`;
+          rekapDetailTitle.textContent = `Rincian Pemesanan Non-Kaos — Tahun ${yr}`;
           rekapDetailSub.textContent = `${detailRows.length} baris item`;
-          rekapDetailSummary.innerHTML = `<div style="margin-bottom:6px;">Total ${wantKaos ? 'Kaos' : 'Non-Kaos'} Tahun ${esc(yr)}: <strong>${fmtNum(totalQty)} pcs</strong></div>${matBadges ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${matBadges}</div>` : ''}`;
+          rekapDetailSummary.innerHTML = `<div style="margin-bottom:6px;">Total Non-Kaos Tahun ${esc(yr)}: <strong>${fmtNum(totalQty)} pcs</strong></div>${matBadges ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${matBadges}</div>` : ''}`;
           rekapDetailBody.innerHTML = detailRows.map((d) => `
             <div class="row">
               <div>
@@ -4210,10 +4384,10 @@
               </div>
               <strong>${fmtNum(d.qty)} pcs</strong>
             </div>
-          `).join('') || `<div class="muted">Belum ada pemesanan ${wantKaos ? 'kaos' : 'non-kaos'} pada tahun ini.</div>`;
+          `).join('') || '<div class="muted">Belum ada pemesanan non-kaos pada tahun ini.</div>';
         }
 
-        rekapDetailModal.style.display = 'flex';
+        openModalAnim(rekapDetailModal, 'flex');
       };
     </script>
   </body>
