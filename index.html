@@ -71,14 +71,19 @@
         --amber: #d99a45;
       }
 
-      * { box-sizing: border-box; }
+      *, *::before, *::after { box-sizing: border-box; }
       html {
         font-size: 15px;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+        overflow-x: clip;
+        max-width: 100%;
       }
       html, body {
         margin: 0; min-height: 100%;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: clip;
         font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
         font-size: 0.94rem;
         line-height: 1.5;
@@ -128,13 +133,13 @@
       }
 
       .app {
-        max-width: 1180px;
+        width: min(1180px, 100% - 28px);
         margin: 14px auto;
-        min-height: calc(100vh - 28px);
+        min-height: calc(100dvh - 28px);
         border-radius: 34px;
-        overflow: hidden;
+        overflow: clip;
         display: grid;
-        grid-template-columns: 256px 1fr;
+        grid-template-columns: 256px minmax(0, 1fr);
         background: linear-gradient(155deg, var(--surface-hi), var(--surface));
         box-shadow: var(--clay-out);
         border: 1px solid var(--line);
@@ -229,7 +234,8 @@
       }
 
       /* Main Area */
-      .main { padding: 20px 22px 36px; display: grid; gap: 16px; align-content: start; }
+      .main { min-width: 0; max-width: 100%; padding: 20px 22px 36px; display: grid; gap: 16px; align-content: start; }
+      .page, .panel, .banner, .addon-box, .order-items-box, .order-summary-bar { min-width: 0; max-width: 100%; }
 
       .topbar {
         display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
@@ -463,9 +469,10 @@
       .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
       .panel-head h3 { margin: 0; font-size: 1.08rem; font-weight: 800; }
 
-      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
-      label { display: flex; flex-direction: column; gap: 5px; font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr)); gap: 12px; }
+      label { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: 0.76rem; font-weight: 700; color: var(--muted); }
       input, select, textarea {
+        width: 100%; max-width: 100%; min-width: 0;
         padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line);
         background: var(--surface); color: var(--ink); font-size: 0.9rem; outline: none;
         box-shadow: var(--clay-in); font-family: inherit;
@@ -594,13 +601,66 @@
         border: 1px solid color-mix(in srgb, var(--danger) 32%, transparent);
       }
       .row-left { display: flex; align-items: center; gap: 12px; }
+      .pager-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .pager-info { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+      .pager-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+      .list-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .filter-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .chip-btn {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: var(--clay-in);
+      }
+      .chip-btn.active {
+        color: #fff;
+        background: linear-gradient(145deg, #255a8a, #1a3f63);
+        border-color: rgba(255, 255, 255, 0.16);
+        box-shadow: var(--btn-out);
+      }
+
+      /* Khusus PC (> 900px) — mobile <= 900px tidak tersentuh */
+      @media (min-width: 901px) {
+        #pesananList .row,
+        #orderList .row {
+          flex-direction: row !important;
+          align-items: center !important;
+          justify-content: space-between;
+          gap: 16px;
+        }
+        #pesananList .row-left,
+        #orderList .row-left {
+          flex: 1 1 auto;
+          min-width: 0;
+        }
+        #pesananList .row > div:last-child,
+        #orderList .row > div:last-child {
+          margin-top: 0 !important;
+          flex: 0 0 auto;
+          justify-content: flex-end;
+          flex-wrap: nowrap;
+        }
+      }
       .thumb { width: 54px; height: 54px; border-radius: 14px; object-fit: cover; border: 1px solid var(--line); display: block; }
       .muted { color: var(--ink); opacity: 0.78; font-size: 0.86rem; font-weight: 500; }
       .preview { max-height: 140px; border-radius: 16px; margin-top: 10px; display: none; border: 1px solid var(--line); }
       .msg { margin-top: 8px; font-size: 0.84rem; font-weight: 700; color: var(--accent); }
 
       @media (max-width: 900px) {
-        .app { grid-template-columns: minmax(0, 1fr); width: 100%; margin: 0; min-height: 100vh; border: 0; border-radius: 0; overflow: clip; }
+        .app { grid-template-columns: minmax(0, 1fr); width: 100%; margin: 0; min-height: 100dvh; border: 0; border-radius: 0; overflow: clip; }
         .menu-btn { display: inline-flex; }
         .rail-close { display: inline-flex; align-items: center; justify-content: center; }
         .rail {
@@ -636,7 +696,7 @@
       }
 
       @media (max-width: 600px) {
-        html, body { width: 100%; max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+        html, body { width: 100%; max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; }
         .app, .main, .page, .panel, .row, .row-left, .row-left > div, .grid > *, .addon-grid > * {
           min-width: 0;
           max-width: 100%;
@@ -649,8 +709,10 @@
         }
         .pay-pill {
           align-self: flex-start;
-          white-space: normal;
-          word-break: break-word;
+          white-space: nowrap;
+          max-width: 100%;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
         #editOrderModal .grid {
           grid-template-columns: minmax(0, 1fr) !important;
@@ -664,10 +726,10 @@
           overflow-wrap: anywhere;
         }
         .main { padding: 12px 10px 28px; }
-        .topbar { align-items: stretch; gap: 10px; }
-        .page-h1 { font-size: 1.18rem; }
+        .topbar { align-items: center; gap: 10px; }
+        .page-h1 { font-size: 1.18rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .top-actions { width: 100%; gap: 7px; }
-        .top-actions .clay-btn { flex: 1 1 auto; justify-content: center; }
+        .top-actions .clay-btn { flex: 1 1 0; min-width: 0; justify-content: center; }
         .banner { padding: 16px; border-radius: 18px; }
         .banner h2 { font-size: 1.08rem; }
         .banner p { font-size: .82rem; }
@@ -902,10 +964,11 @@
         #cutDetailModal { padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)); }
         #cutDetailModal .panel {
           padding: 0;
+          height: calc(100dvh - 22px);
           max-height: calc(100dvh - 22px);
           overflow: hidden;
           display: grid;
-          grid-template-rows: auto auto 1fr auto;
+          grid-template-rows: auto auto minmax(0, 1fr) auto;
           gap: 0;
           border-radius: 20px;
         }
@@ -1232,9 +1295,17 @@
           <div class="panel">
             <div class="panel-head">
               <h3>Daftar Pesanan &amp; Estimasi Kain</h3>
-              <input id="searchOrderInput" placeholder="Cari nama / SPK / kain..." style="max-width:250px;" />
+              <div class="list-tools">
+                <div class="filter-chips" id="pesananFilterBar">
+                  <button type="button" class="chip-btn active" data-filter="all">Semua</button>
+                  <button type="button" class="chip-btn" data-filter="pending">Belum Potong</button>
+                  <button type="button" class="chip-btn" data-filter="done">Selesai</button>
+                </div>
+                <input id="searchOrderInput" placeholder="Cari nama / SPK / kain..." style="max-width:250px;" />
+              </div>
             </div>
             <div id="pesananList" class="list"></div>
+            <div id="pesananPager" class="pager-bar"></div>
           </div>
         </section>
 
@@ -1243,9 +1314,17 @@
           <div class="panel">
             <div class="panel-head">
               <h3>Daftar Nota &amp; Pembayaran</h3>
-              <input id="searchInput" placeholder="Cari nama / no. nota..." style="max-width:250px;" />
+              <div class="list-tools">
+                <div class="filter-chips" id="invoiceFilterBar">
+                  <button type="button" class="chip-btn active" data-filter="all">Semua</button>
+                  <button type="button" class="chip-btn" data-filter="belum">Belum Lunas</button>
+                  <button type="button" class="chip-btn" data-filter="lunas">Lunas</button>
+                </div>
+                <input id="searchInput" placeholder="Cari nama / no. nota..." style="max-width:250px;" />
+              </div>
             </div>
             <div id="orderList" class="list"></div>
+            <div id="invoicePager" class="pager-bar"></div>
           </div>
         </section>
 
@@ -1264,6 +1343,7 @@
           <div class="panel">
             <div class="panel-head"><h3>Riwayat Modal &amp; Pengeluaran</h3></div>
             <div id="expList" class="list"></div>
+            <div id="expPager" class="pager-bar"></div>
           </div>
         </section>
 
@@ -1314,8 +1394,8 @@
     </div>
 
     <!-- Modal Edit Rincian & Desain -->
-    <div id="editOrderModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(10,18,24,.6);padding:16px;overflow:auto;align-items:center;justify-content:center;">
-      <form id="editOrderForm" class="panel" style="width:100%;max-width:640px;margin:auto;display:grid;gap:12px;">
+    <div id="editOrderModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(10,18,24,.6);padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow:auto;align-items:center;justify-content:center;">
+      <form id="editOrderForm" class="panel" style="width:100%;max-width:640px;max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;display:grid;gap:12px;">
         <div class="panel-head" style="margin-bottom:0;">
           <h3>Edit Rincian &amp; Desain Nota</h3>
           <button type="button" class="clay-btn sm" id="closeEditModal">Tutup</button>
@@ -1661,6 +1741,46 @@
       let expenses = [];
       let draftItems = [];
       let cachedBrandLogoDataUrl = null;
+
+      const PAGE_SIZE = 10;
+      const pagerState = { pesanan: 1, invoice: 1, exp: 1 };
+      let pesananFilter = 'all';
+      let invoiceFilter = 'all';
+
+      function paginateList(list, pageKey) {
+        const total = list.length;
+        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        const page = Math.min(Math.max(1, pagerState[pageKey] || 1), totalPages);
+        pagerState[pageKey] = page;
+        const start = (page - 1) * PAGE_SIZE;
+        return {
+          items: list.slice(start, start + PAGE_SIZE),
+          page,
+          totalPages,
+          total,
+          start,
+        };
+      }
+
+      function renderPagerHtml(pageKey, meta) {
+        if (meta.total <= PAGE_SIZE) return '';
+        const end = Math.min(meta.start + PAGE_SIZE, meta.total);
+        return `
+          <span class="pager-info">Menampilkan ${meta.start + 1}–${end} dari ${meta.total}</span>
+          <div class="pager-btns">
+            <button class="clay-btn sm" type="button" ${meta.page <= 1 ? 'disabled style="opacity:.45;pointer-events:none;"' : ''} onclick="window.setListPage('${pageKey}', ${meta.page - 1})">‹ Prev</button>
+            <span class="pager-info">Hal ${meta.page} / ${meta.totalPages}</span>
+            <button class="clay-btn sm" type="button" ${meta.page >= meta.totalPages ? 'disabled style="opacity:.45;pointer-events:none;"' : ''} onclick="window.setListPage('${pageKey}', ${meta.page + 1})">Next ›</button>
+          </div>
+        `;
+      }
+
+      window.setListPage = (pageKey, nextPage) => {
+        pagerState[pageKey] = Math.max(1, Number(nextPage) || 1);
+        render();
+        const targetId = pageKey === 'pesanan' ? 'page-daftar-pesanan' : (pageKey === 'invoice' ? 'page-daftar-invoice' : 'expList');
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
 
       const fmt = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(n) || 0);
       const fmtNum = (n) => new Intl.NumberFormat('id-ID').format(Number(n) || 0);
@@ -2540,6 +2660,11 @@
         const cutRank = { pending: 0, progress: 1, done: 2 };
         const filteredPesanan = orders
           .filter((o) => `${o.spk_number} ${o.customer_name} ${o.item_spec}`.toLowerCase().includes(qOrder))
+          .filter((o) => {
+            if (pesananFilter === 'all') return true;
+            const st = getOrderCutStatus(o.id, parseItems(o.item_spec, o.qty, o.unit_price)).state;
+            return pesananFilter === 'done' ? st === 'done' : st !== 'done';
+          })
           .sort((a, b) => {
             const stA = getOrderCutStatus(a.id, parseItems(a.item_spec, a.qty, a.unit_price)).state;
             const stB = getOrderCutStatus(b.id, parseItems(b.item_spec, b.qty, b.unit_price)).state;
@@ -2547,13 +2672,23 @@
             if (diffRank !== 0) return diffRank;
             return String(b.created_at || '').localeCompare(String(a.created_at || ''));
           });
+        const pesananMeta = paginateList(filteredPesanan, 'pesanan');
         const pesananListEl = document.getElementById('pesananList');
+        const pesananPagerEl = document.getElementById('pesananPager');
         if (pesananListEl) {
-          pesananListEl.innerHTML = filteredPesanan.map((o) => renderPesananCard(o)).join('') || '<div class="muted">Belum ada pesanan.</div>';
+          pesananListEl.innerHTML = pesananMeta.items.map((o) => renderPesananCard(o)).join('') || '<div class="muted">Belum ada pesanan.</div>';
         }
+        if (pesananPagerEl) pesananPagerEl.innerHTML = renderPagerHtml('pesanan', pesananMeta);
 
         const filtered = orders
           .filter((o) => `${o.spk_number} ${o.customer_name} ${o.item_spec}`.toLowerCase().includes(q))
+          .filter((o) => {
+            if (invoiceFilter === 'all') return true;
+            const items = parseItems(o.item_spec, o.qty, o.unit_price);
+            const total = items.reduce((s, x) => s + Number(x.subtotal || 0), 0) || Number(o.qty || 0) * Number(o.unit_price || 0);
+            const sisa = Math.max(total - Number(o.paid_amount || 0), 0);
+            return invoiceFilter === 'lunas' ? sisa === 0 : sisa > 0;
+          })
           .sort((a, b) => {
             const getSisa = (o) => {
               const items = parseItems(o.item_spec, o.qty, o.unit_price);
@@ -2565,9 +2700,13 @@
             if (unPaidA !== unPaidB) return unPaidA - unPaidB;
             return String(b.created_at || '').localeCompare(String(a.created_at || ''));
           });
-        orderList.innerHTML = filtered.map((o) => renderOrderRow(o, false)).join('') || '<div class="muted">Belum ada nota.</div>';
+        const invoiceMeta = paginateList(filtered, 'invoice');
+        orderList.innerHTML = invoiceMeta.items.map((o) => renderOrderRow(o, false)).join('') || '<div class="muted">Belum ada nota.</div>';
+        const invoicePagerEl = document.getElementById('invoicePager');
+        if (invoicePagerEl) invoicePagerEl.innerHTML = renderPagerHtml('invoice', invoiceMeta);
 
-        expList.innerHTML = expenses.map((e) => `
+        const expMeta = paginateList(expenses, 'exp');
+        expList.innerHTML = expMeta.items.map((e) => `
           <div class="row">
             <div><strong>${esc(e.notes || e.category)}</strong><br><span class="muted">${esc(e.expense_date)}</span></div>
             <div style="display:flex;align-items:center;gap:10px;">
@@ -2576,6 +2715,8 @@
             </div>
           </div>
         `).join('') || '<div class="muted">Belum ada pengeluaran tercatat.</div>';
+        const expPagerEl = document.getElementById('expPager');
+        if (expPagerEl) expPagerEl.innerHTML = renderPagerHtml('exp', expMeta);
       }
 
       window.lunasi = async (id, sisa, total) => {
@@ -4166,8 +4307,8 @@
         render();
       });
 
-      searchInput.addEventListener('input', render);
-      document.getElementById('searchOrderInput')?.addEventListener('input', render);
+      searchInput.addEventListener('input', () => { pagerState.invoice = 1; render(); });
+      document.getElementById('searchOrderInput')?.addEventListener('input', () => { pagerState.pesanan = 1; render(); });
       rBulan.addEventListener('change', render);
       rTahun.addEventListener('input', render);
       syncBtn.addEventListener('click', () => loadData(false));
