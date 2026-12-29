@@ -1052,8 +1052,7 @@
             <div class="panel-head order-summary-bar">
               <div id="calcText" style="font-weight:800;color:var(--ink);">Total: Rp 0 · Sisa: Rp 0</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="clay-btn" type="submit" data-print="0">Simpan</button>
-                <button class="clay-btn primary" type="submit" data-print="1">Simpan &amp; Cetak Nota</button>
+                <button class="clay-btn primary" type="submit">Simpan</button>
               </div>
             </div>
             <div id="msg" class="msg"></div>
@@ -3709,7 +3708,6 @@
       orderForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!draftItems.length) { msg.textContent = 'Tambahkan minimal 1 baris item ke daftar nota dulu.'; return; }
-        const shouldPrint = e.submitter?.dataset.print === '1';
         msg.textContent = 'Menyimpan pesanan...';
         setBusy(true, 'Menyimpan...');
 
@@ -3778,7 +3776,6 @@
           designFile.value = ''; designPreview.style.display = 'none';
           spk.value = generateNextSpk(orders);
           render();
-          if (shouldPrint && data) window.cetakInvoice(data.id);
         } finally {
           setBusy(false);
         }
