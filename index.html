@@ -889,6 +889,42 @@
           transform: none !important;
         }
       }
+	  
+	  .cut-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      table.cut-tbl { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+      table.cut-tbl thead { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 55%, transparent); }
+      table.cut-tbl th { padding: 7px 8px; font-weight: 800; }
+      table.cut-tbl td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+      .cut-mobile-pills { display: none; }
+      .cut-note-mobile { display: none; }
+
+      @media (max-width: 639px) {
+        #cutDetailModal .panel { padding: 13px 11px; max-height: 92vh; }
+        .cut-table-wrap { overflow-x: visible; }
+        table.cut-tbl thead { display: none; }
+        table.cut-tbl tbody, table.cut-tbl tr { display: block; width: 100%; }
+        table.cut-tbl tr { padding: 9px 10px; border-bottom: 1px solid var(--line); }
+        table.cut-tbl tr:last-child { border-bottom: 0; }
+        table.cut-tbl td.cut-col-check,
+        table.cut-tbl td.cut-col-note { display: none; }
+        table.cut-tbl td.cut-col-size,
+        table.cut-tbl td.cut-col-qty { display: inline-block; padding: 0; border: 0; vertical-align: middle; }
+        table.cut-tbl td.cut-col-qty { float: right; font-size: 0.82rem; }
+        .cut-mobile-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; clear: both; }
+        .cut-pill-btn {
+          display: inline-flex; align-items: center; gap: 5px;
+          padding: 5px 10px; border-radius: 9px; font-size: 0.75rem; font-weight: 800;
+          border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+        }
+        .cut-pill-btn.is-done {
+          border-color: color-mix(in srgb, var(--success) 45%, transparent);
+          background: color-mix(in srgb, var(--success) 14%, var(--surface-hi));
+          color: var(--success);
+        }
+        .cut-pill-btn input { width: 15px !important; height: 15px !important; min-height: 15px !important; margin: 0; accent-color: var(--success); }
+        .cut-note-mobile { display: block; margin-top: 7px; }
+        .cut-note-mobile input { width: 100%; min-height: 36px !important; padding: 6px 9px !important; font-size: 0.82rem !important; }
+      }
     </style>
   </head>
   <body>
@@ -2271,10 +2307,12 @@
           }
         }
 
+        const isAllNonKaos = cutGroups.length > 0 && cutGroups.every((g) => g.isNonKaos);
+
         if (total === 0) {
           return {
             state: 'pending',
-            label: 'Belum Dipotong',
+            label: isAllNonKaos ? 'Belum Selesai' : 'Belum Dipotong',
             bg: 'rgba(184,66,66,0.14)',
             border: 'rgba(184,66,66,0.38)',
             color: 'var(--danger)',
@@ -2283,7 +2321,7 @@
         if (done === total) {
           return {
             state: 'done',
-            label: `Selesai Potong (${done}/${total})`,
+            label: isAllNonKaos ? `Selesai (${done}/${total})` : `Selesai Potong (${done}/${total})`,
             bg: 'rgba(27,107,83,0.15)',
             border: 'rgba(27,107,83,0.42)',
             color: 'var(--success)',
@@ -2292,7 +2330,7 @@
         if (done > 0) {
           return {
             state: 'progress',
-            label: `Proses Potong (${done}/${total})`,
+            label: isAllNonKaos ? `Proses (${done}/${total})` : `Proses Potong (${done}/${total})`,
             bg: 'rgba(168,109,31,0.16)',
             border: 'rgba(168,109,31,0.45)',
             color: 'var(--amber)',
@@ -2300,7 +2338,7 @@
         }
         return {
           state: 'pending',
-          label: `Belum Dipotong (0/${total})`,
+          label: isAllNonKaos ? `Belum Selesai (0/${total})` : `Belum Dipotong (0/${total})`,
           bg: 'rgba(184,66,66,0.14)',
           border: 'rgba(184,66,66,0.38)',
           color: 'var(--danger)',
@@ -3320,15 +3358,38 @@
         }
       }
 
+      let autoSaveCutTimer = null;
+
       window.toggleCutCheck = (orderId, key, checked) => {
         if (activeCutOrderId !== orderId) return;
         draftCutChecks[key] = Boolean(checked);
         window.bukaRincianPotong(orderId, 'pesanan', { useDraft: true });
+
+        // Update tampilan card depan secara instan (optimistic)
+        const snapshot = { ...draftCutChecks };
+        orders = orders.map((o) => (o.id === orderId ? { ...o, cut_checks: snapshot } : o));
+        saveCache();
+        render();
+
+        // Simpan otomatis ke Supabase (debounce 250ms agar tidak spam request)
+        clearTimeout(autoSaveCutTimer);
+        autoSaveCutTimer = setTimeout(() => {
+          setCutChecks(orderId, snapshot);
+        }, 250);
       };
 
       window.updateCutNote = (orderId, key, val) => {
         if (activeCutOrderId !== orderId) return;
         draftCutChecks[key] = String(val || '');
+
+        const snapshot = { ...draftCutChecks };
+        orders = orders.map((o) => (o.id === orderId ? { ...o, cut_checks: snapshot } : o));
+        saveCache();
+
+        clearTimeout(autoSaveCutTimer);
+        autoSaveCutTimer = setTimeout(() => {
+          setCutChecks(orderId, snapshot);
+        }, 600);
       };
 
       saveCutBtn?.addEventListener('click', async () => {
@@ -3598,24 +3659,39 @@
 
         const cutGroups = groupItemsForCut(items);
         cutDetailBody.innerHTML = cutGroups.map((g, gIdx) => {
-          const sizeRows = g.sizesSorted.map((s) => {
-            const sleeveBreakHtml = [...s.sleeves.entries()]
-              .map(([lbl, q]) => `<div>${esc(lbl)}: <strong>${q}</strong></div>`)
-              .join('');
-            const showBreak = !g.isNonKaos && s.sleeves.size > 0;
+          const rowsHtml = g.sizesSorted.map((s) => {
+            const sleeveBreak = !g.isNonKaos && s.sleeves.size > 0
+              ? [...s.sleeves.entries()].map(([lbl, q]) => `${esc(lbl)} ${q}`).join(' · ')
+              : '';
+            const diffHtml = (s.addedQty > 0 || s.removedQty > 0 || s.lastDiff !== 0 || s.editHistory.length > 0)
+              ? `<div style="font-size:0.68rem;font-weight:700;margin-top:2px;display:flex;gap:5px;flex-wrap:wrap;">
+                  <span style="color:var(--muted);">Awal ${s.initialQty || Math.max(0, s.qty - s.addedQty + s.removedQty)}</span>
+                  ${s.removedQty > 0 ? `<span style="color:var(--danger);">-${s.removedQty}</span>` : ''}
+                  ${s.editHistory.length > 0
+                    ? s.editHistory.map((d) => `<span style="color:var(--amber);">+${d}</span>`).join('')
+                    : (s.addedQty > 0 ? `<span style="color:var(--amber);">+${s.addedQty}</span>` : '')}
+                </div>`
+              : '';
+
             if (!showChecklist) {
               return `
-                <div style="padding:5px 2px;border-bottom:1px dashed var(--line);">
-                  <div style="display:flex;justify-content:space-between;"><span>${esc(s.size)}</span><strong>${s.qty} pcs</strong></div>
-                  ${showBreak ? `<div class="muted" style="font-size:0.72rem;line-height:1.4;margin-top:2px;">${sleeveBreakHtml}</div>` : ''}
-                </div>`;
+                <tr style="border-bottom:1px solid var(--line);">
+                  <td style="padding:9px 10px;">
+                    <strong>${esc(s.size)}</strong>
+                    ${sleeveBreak ? `<div class="muted" style="font-size:0.71rem;">${sleeveBreak}</div>` : ''}
+                  </td>
+                  <td style="padding:9px 10px;text-align:right;font-weight:800;white-space:nowrap;">${s.qty} pcs</td>
+                </tr>`;
             }
+
             const bodyKey = `${g.key}_${s.size}_body`;
             const sleeveKey = `${g.key}_${s.size}_lengan`;
+            const noteKey = `${g.key}_${s.size}_note`;
             const legacyDone = Boolean(checks[`${g.key}_${s.size}`]);
             const isBodyDone = Boolean(checks[bodyKey]) || (g.isNonKaos && legacyDone);
             const isSleeveDone = g.isNonKaos ? true : Boolean(checks[sleeveKey]);
             const isAllDone = isBodyDone && isSleeveDone;
+            const noteVal = typeof checks[noteKey] === 'string' ? checks[noteKey] : '';
 
             if (g.isNonKaos) {
               totalChecks += 1;
@@ -3626,89 +3702,98 @@
               if (isSleeveDone) doneChecks += 1;
             }
 
-            const noteKey = `${g.key}_${s.size}_note`;
-            const noteVal = typeof checks[noteKey] === 'string' ? checks[noteKey] : '';
-            const encBodyKey = encodeURIComponent(bodyKey);
-            const encSleeveKey = encodeURIComponent(sleeveKey);
-            const encNoteKey = encodeURIComponent(noteKey);
-
-            const pillStyle = (done) =>
-              `display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;margin:0;cursor:pointer;font-size:0.74rem;font-weight:700;border:1px solid ${done ? 'color-mix(in srgb,var(--success) 45%,transparent)' : 'var(--line)'};background:${done ? 'color-mix(in srgb,var(--success) 13%,var(--surface-hi))' : 'var(--surface-hi)'};color:${done ? 'var(--success)' : 'var(--ink)'};`;
+            const rowBg = isAllDone ? 'color-mix(in srgb,var(--success) 7%,var(--surface-hi))' : 'transparent';
 
             return `
-              <div style="display:flex;flex-direction:column;gap:7px;padding:10px 11px;border-radius:12px;background:var(--surface-hi);border:1px solid ${isAllDone ? 'color-mix(in srgb,var(--success) 45%,var(--line))' : 'var(--line)'};box-shadow:0 2px 6px rgba(0,0,0,0.04);">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:6px;border-bottom:1px dashed var(--line);">
-                  <strong style="font-size:0.9rem;${isAllDone ? 'color:var(--success);' : ''}">${esc(s.size)}</strong>
-                  <span style="font-size:0.76rem;font-weight:800;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--ink);">${s.qty} pcs</span>
-                </div>
-
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <label style="${pillStyle(isBodyDone)}">
-                    <input type="checkbox" style="width:14px;height:14px;min-height:14px;margin:0;" ${isBodyDone ? 'checked' : ''} data-order="${esc(o.id)}" data-key="${encBodyKey}" onchange="window.toggleCutCheck(this.dataset.order,decodeURIComponent(this.dataset.key),this.checked)" />
-                    Body
-                  </label>
-                  ${!g.isNonKaos ? `
-                    <label style="${pillStyle(isSleeveDone)}">
-                      <input type="checkbox" style="width:14px;height:14px;min-height:14px;margin:0;" ${isSleeveDone ? 'checked' : ''} data-order="${esc(o.id)}" data-key="${encSleeveKey}" onchange="window.toggleCutCheck(this.dataset.order,decodeURIComponent(this.dataset.key),this.checked)" />
-                      Lengan
-                    </label>
-                  ` : ''}
-                </div>
-
-                ${showBreak ? `<div class="muted" style="font-size:0.72rem;line-height:1.45;padding:4px 7px;border-radius:8px;background:var(--surface);">${sleeveBreakHtml}</div>` : ''}
-
-                ${(s.addedQty > 0 || s.removedQty > 0 || s.lastDiff !== 0 || s.editHistory.length > 0) ? `
-                  <div style="font-size:0.69rem;font-weight:800;display:flex;gap:5px;flex-wrap:wrap;">
-                    <span style="color:var(--muted);">Awal ${s.initialQty || Math.max(0, s.qty - s.addedQty + s.removedQty)}</span>
-                    ${s.removedQty > 0 ? `<span style="color:var(--danger);">-${s.removedQty} kurang</span>` : ''}
-                    ${s.editHistory.length > 0
-                      ? s.editHistory.map((d) => `<span style="color:#9e6215;">+${d}</span>`).join('')
-                      : (s.addedQty > 0 ? `<span style="color:#9e6215;">+${s.addedQty} tambah</span>` : '')}
-                    ${s.lastDiff !== 0 ? `<span style="color:${s.lastDiff > 0 ? '#1a7354' : 'var(--danger)'};">(Terakhir: ${s.lastDiff > 0 ? '+' : ''}${s.lastDiff})</span>` : ''}
+              <tr style="border-bottom:1px solid var(--line);background:${rowBg};">
+                <td class="cut-col-size" style="padding:9px 10px;vertical-align:middle;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <strong style="font-size:0.86rem;${isAllDone ? 'color:var(--success);' : ''}">${esc(s.size)}</strong>
+                    ${isAllDone ? `<span style="font-size:0.65rem;font-weight:800;color:var(--success);">✓</span>` : ''}
                   </div>
+                  ${sleeveBreak ? `<div class="muted" style="font-size:0.7rem;line-height:1.3;">${sleeveBreak}</div>` : ''}
+                  ${diffHtml}
+                  <div class="cut-mobile-pills">
+                    <label class="cut-pill-btn ${isBodyDone ? 'is-done' : ''}">
+                      <input type="checkbox" ${isBodyDone ? 'checked' : ''} data-order="${esc(o.id)}" data-key="${encodeURIComponent(bodyKey)}" onchange="window.toggleCutCheck(this.dataset.order,decodeURIComponent(this.dataset.key),this.checked)" />
+                      ${g.isNonKaos ? (isBodyDone ? 'Selesai' : 'Belum Selesai') : 'Body'}
+                    </label>
+                    ${!g.isNonKaos ? `
+                      <label class="cut-pill-btn ${isSleeveDone ? 'is-done' : ''}">
+                        <input type="checkbox" ${isSleeveDone ? 'checked' : ''} data-order="${esc(o.id)}" data-key="${encodeURIComponent(sleeveKey)}" onchange="window.toggleCutCheck(this.dataset.order,decodeURIComponent(this.dataset.key),this.checked)" />
+                        Lengan
+                      </label>
+                    ` : ''}
+                  </div>
+                  <div class="cut-note-mobile">
+                    <input type="text" value="${esc(noteVal)}" placeholder="Catatan potong..." data-order="${esc(o.id)}" data-key="${encodeURIComponent(noteKey)}" oninput="window.updateCutNote(this.dataset.order,decodeURIComponent(this.dataset.key),this.value)" />
+                  </div>
+                </td>
+                <td class="cut-col-qty" style="padding:9px 6px;text-align:center;vertical-align:middle;font-weight:800;font-size:0.84rem;white-space:nowrap;">${s.qty} pcs</td>
+                <td class="cut-col-check" style="padding:9px 6px;text-align:center;vertical-align:middle;">
+                  <input type="checkbox" ${isBodyDone ? 'checked' : ''} aria-label="${g.isNonKaos ? 'Selesai' : 'Body'} ${esc(s.size)}" data-order="${esc(o.id)}" data-key="${encodeURIComponent(bodyKey)}" onchange="window.toggleCutCheck(this.dataset.order,decodeURIComponent(this.dataset.key),this.checked)" style="width:18px;height:18px;min-height:18px;margin:0;cursor:pointer;accent-color:var(--success);" />
+                </td>
+                ${!g.isNonKaos ? `
+                  <td class="cut-col-check" style="padding:9px 6px;text-align:center;vertical-align:middle;">
+                    <input type="checkbox" ${isSleeveDone ? 'checked' : ''} aria-label="Lengan ${esc(s.size)}" data-order="${esc(o.id)}" data-key="${encodeURIComponent(sleeveKey)}" onchange="window.toggleCutCheck(this.dataset.order,decodeURIComponent(this.dataset.key),this.checked)" style="width:18px;height:18px;min-height:18px;margin:0;cursor:pointer;accent-color:var(--success);" />
+                  </td>
                 ` : ''}
-
-                <input
-                  type="text"
-                  value="${esc(noteVal)}"
-                  placeholder="Catatan potong..."
-                  data-order="${esc(o.id)}"
-                  data-key="${encNoteKey}"
-                  oninput="window.updateCutNote(this.dataset.order,decodeURIComponent(this.dataset.key),this.value)"
-                  style="width:100%;min-height:32px;padding:5px 8px;border-radius:8px;font-size:0.74rem;background:var(--surface);box-shadow:none;border:1px solid var(--line);"
-                />
-              </div>
+                <td class="cut-col-note" style="padding:7px 10px 7px 6px;vertical-align:middle;min-width:110px;">
+                  <input type="text" value="${esc(noteVal)}" placeholder="Catatan..." data-order="${esc(o.id)}" data-key="${encodeURIComponent(noteKey)}" oninput="window.updateCutNote(this.dataset.order,decodeURIComponent(this.dataset.key),this.value)" style="width:100%;min-height:30px;padding:4px 8px;border-radius:8px;font-size:0.74rem;background:var(--surface);border:1px solid var(--line);box-shadow:none;" />
+                </td>
+              </tr>
             `;
           }).join('');
 
+          const headHtml = !showChecklist
+            ? `<tr><th style="padding:7px 10px;text-align:left;">Ukuran</th><th style="padding:7px 10px;text-align:right;width:82px;">Qty</th></tr>`
+            : g.isNonKaos
+              ? `<tr><th style="padding:7px 10px;text-align:left;">Item</th><th style="padding:7px 6px;text-align:center;width:48px;">Qty</th><th style="padding:7px 6px;text-align:center;width:64px;">Selesai</th><th style="padding:7px 10px 7px 6px;text-align:left;">Catatan</th></tr>`
+              : `<tr><th style="padding:7px 10px;text-align:left;">Ukuran</th><th style="padding:7px 6px;text-align:center;width:48px;">Qty</th><th style="padding:7px 6px;text-align:center;width:54px;">Body</th><th style="padding:7px 6px;text-align:center;width:58px;">Lengan</th><th style="padding:7px 10px 7px 6px;text-align:left;">Catatan</th></tr>`;
+
           return `
-            <div class="order-items-box" style="margin-top:0;padding:10px 12px;">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                <div>
-                  <strong>${gIdx + 1}. ${esc(g.polaLabel)} — ${esc(g.color)}</strong>
-                  <div class="muted" style="font-size:0.78rem;">Bahan: <strong>${esc(g.material)}</strong> · ${esc(g.sleeveSummary)}</div>
+            <div style="border-radius:14px;background:var(--surface-hi);border:1px solid var(--line);overflow:hidden;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--surface);border-bottom:1px solid var(--line);">
+                <div style="min-width:0;">
+                  <div style="font-weight:800;font-size:0.86rem;line-height:1.25;">${gIdx + 1}. ${esc(g.polaLabel)} — ${esc(g.color)}</div>
+                  <div class="muted" style="font-size:0.72rem;margin-top:1px;">${esc(g.material)}${g.sleeveSummary ? ` · ${esc(g.sleeveSummary)}` : ''}</div>
                 </div>
-                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                  ${g.addedQty > 0
-                    ? `<span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:0.72rem;font-weight:800;background:rgba(201,134,44,0.2);border:1px solid rgba(201,134,44,0.55);color:#9e6215;">+${g.addedQty}</span>`
-                    : ''}
-                  <strong>${g.totalQty} pcs</strong>
+                <div style="display:flex;gap:6px;align-items:center;flex:0 0 auto;">
+                  ${g.addedQty > 0 ? `<span style="font-size:0.7rem;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(201,134,44,0.18);color:#9e6215;">+${g.addedQty}</span>` : ''}
+                  <span style="font-size:0.78rem;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--surface-hi);border:1px solid var(--line);">${g.totalQty} pcs</span>
                 </div>
               </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;font-size:0.88rem;">
-                ${sizeRows}
+              <div class="cut-table-wrap">
+                <table class="cut-tbl">
+                  <thead>${headHtml}</thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
               </div>
             </div>
           `;
         }).join('') || '<div class="muted">Belum ada rincian item.</div>';
 
+        const pct = totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) : 0;
         const isCutDone = totalChecks > 0 && doneChecks === totalChecks;
-        const cutCheckColor = isCutDone ? '#1a7354' : 'var(--danger)';
+        const barColor = isCutDone ? 'var(--success)' : (doneChecks > 0 ? 'var(--amber)' : 'var(--danger)');
 
         cutDetailSummary.innerHTML = `
-          <span>Total 1 Nota: <strong>${totalQty} pcs</strong></span>
-          ${showChecklist ? `<span style="color:${cutCheckColor};font-weight:700;">· Ceklis: <strong>${doneChecks}/${totalChecks}</strong></span>` : ''}
-          ${showChecklist ? estBadges.map((b) => `<span style="padding:2px 8px;border-radius:999px;font-size:0.74rem;background:color-mix(in srgb,var(--accent) 14%,var(--surface-hi));border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));">${esc(b)}</span>`).join('') : ''}
+          <div style="width:100%;display:grid;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:0.84rem;">Total 1 Nota: <strong>${totalQty} pcs</strong></span>
+              ${showChecklist ? `<span style="font-size:0.8rem;font-weight:800;color:${barColor};">${doneChecks}/${totalChecks} selesai (${pct}%)</span>` : ''}
+            </div>
+            ${showChecklist ? `
+              <div style="width:100%;height:7px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;">
+                <div style="height:100%;width:${pct}%;border-radius:999px;background:${barColor};transition:width 0.2s ease;"></div>
+              </div>
+            ` : ''}
+            ${showChecklist && estBadges.length ? `
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                ${estBadges.map((b) => `<span style="padding:2px 8px;border-radius:999px;font-size:0.71rem;font-weight:700;background:var(--surface-hi);border:1px solid var(--line);color:var(--ink);">${esc(b)}</span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
         `;
 
         openModalAnim(cutDetailModal, 'flex');
