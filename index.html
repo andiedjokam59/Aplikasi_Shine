@@ -602,11 +602,39 @@
         .row { min-width: 0; }
         .row > * { min-width: 0; }
       }
+      .kpis-stat-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+      @media (max-width: 900px) {
+        .kpis-stat-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
       @media (max-width: 600px) {
         html, body { width: 100%; max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
         .app, .main, .page, .panel, .row, .row-left, .row-left > div, .grid > *, .addon-grid > * {
           min-width: 0;
           max-width: 100%;
+        }
+        .kpis-stat-3 { grid-template-columns: minmax(0, 1fr); }
+        .nota-lunas .row-left,
+        .nota-belum .row-left {
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .pay-pill {
+          align-self: flex-start;
+          white-space: normal;
+          word-break: break-word;
+        }
+        #editOrderModal .grid {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+        #editOrderModal .panel {
+          padding: 14px 12px;
+        }
+        #calcText {
+          font-size: 0.88rem;
+          line-height: 1.5;
+          overflow-wrap: anywhere;
         }
         .main { padding: 12px 10px 28px; }
         .topbar { align-items: stretch; gap: 10px; }
@@ -1126,7 +1154,7 @@
               <h3>Statistik Tahunan (<span id="rStatYearLabel">2026</span>)</h3>
               <span class="muted">Rekap otomatis berdasarkan tahun yang dipilih di atas</span>
             </div>
-            <div class="kpis" style="grid-template-columns:repeat(3,minmax(150px,1fr));">
+            <div class="kpis kpis-stat-3">
               <div class="kpi t-ice clickable" onclick="window.bukaDetailStatistikTahun('pelanggan')" title="Klik untuk lihat rincian pelanggan">
                 <div class="kpi-top"><small>Jumlah Pelanggan / Tahun</small><span class="kpi-icon"><svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
                 <strong id="rYCustomers">0</strong>
@@ -2211,12 +2239,12 @@
         const hasPrevPaid = Number.isFinite(prevPaid) && prevPaid < paid;
 
         return `<div class="row ${isLunas ? 'nota-lunas' : 'nota-belum'}" style="flex-direction:column;align-items:stretch;">
-          <div class="row-left" style="justify-content:space-between;width:100%;">
-            <div>
+          <div class="row-left" style="justify-content:space-between;align-items:flex-start;width:100%;flex-wrap:wrap;gap:8px;">
+            <div style="min-width:0;flex:1 1 200px;">
               <strong>${esc(o.customer_name)}</strong> · <span style="color:var(--danger);font-weight:500;">${esc(o.spk_number)}</span><br>
               <span class="muted">${totalQty} pcs · Total ${fmt(total)} · <span style="color:var(--success);font-weight:700;">DP ${fmt(paid)}</span></span>
             </div>
-            <span class="pay-pill ${isLunas ? 'lunas' : 'belum'}">${isLunas ? 'LUNAS' : `Sisa ${fmt(sisa)}`}</span>
+            <span class="pay-pill ${isLunas ? 'lunas' : 'belum'}" style="flex:0 0 auto;">${isLunas ? 'LUNAS' : `Sisa ${fmt(sisa)}`}</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
             <button class="clay-btn sm primary" type="button" title="Rincian Nota" aria-label="Rincian Nota" onclick="window.bukaRincianNota('${o.id}')" style="width:34px;height:34px;padding:0;border-radius:12px;justify-content:center;">
@@ -3748,9 +3776,6 @@
             customer_name: toTitleCase(nama.value),
             customer_phone: wa.value.trim(),
             item_spec: JSON.stringify(normalizedDraftItems),
-            customer_name: toTitleCase(nama.value),
-            customer_phone: wa.value.trim(),
-            item_spec: JSON.stringify(draftItems),
             qty: totalQty,
             unit_price: totalQty ? Math.round(totalAmt / totalQty) : 0,
             paid_amount: parseRupiahInput(dp.value),
