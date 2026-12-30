@@ -984,8 +984,8 @@
       .cut-note-mobile { display: none; }
 
       @media (max-width: 639px) {
-        #cutDetailModal { padding: 10px; }
         #cutDetailModal {
+          padding: 10px;
           overflow: hidden;
           overscroll-behavior: contain;
         }
@@ -994,25 +994,41 @@
           height: calc(100dvh - 20px);
           max-height: calc(100dvh - 20px);
           overflow: hidden;
-          display: grid;
-          grid-template-rows: auto auto minmax(0, 1fr) auto;
+          display: flex !important;
+          flex-direction: column;
+          gap: 0 !important;
           border-radius: 14px;
         }
         #cutDetailModal .panel-head {
+          flex: 0 0 auto;
           padding: 12px 14px; margin: 0 !important;
           background: var(--surface-hi); border-bottom: 1px solid var(--line);
         }
-        #cutDetailModal .panel-head > div:last-child { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+        #cutDetailModal .panel-head > div:last-child { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
         #cutDetailModal .panel-head .clay-btn { justify-content: center; min-height: 36px; }
-        #cutDetailSummary { margin: 10px 12px 0; border-radius: 10px; flex-shrink: 0; }
+        #cutDetailSummary {
+          flex: 0 0 auto;
+          margin: 10px 12px 0;
+          border-radius: 10px;
+        }
         #cutDetailBody {
-          padding: 10px 12px 24px;
+          flex: 1 1 0;
           min-height: 0;
+          display: flex !important;
+          flex-direction: column;
+          gap: 10px;
+          padding: 10px 12px 28px;
           overflow-y: auto;
+          overflow-x: hidden;
           -webkit-overflow-scrolling: touch;
           overscroll-behavior: contain;
           touch-action: pan-y;
-          gap: 10px;
+        }
+        #cutDetailBody > div {
+          flex: 0 0 auto;
+        }
+        #cutDetailFooter {
+          flex: 0 0 auto;
         }
         .cut-table-wrap { overflow-x: visible; }
         table.cut-tbl thead { display: none; }
