@@ -3394,41 +3394,222 @@
         openModalAnim(rekapDetailModal, 'flex');
       };
 	  
-	  async function translateToId(text) {
-        const q = encodeURIComponent(text);
-        try {
-          const r1 = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=id&dt=t&q=${q}`);
-          if (r1.ok) {
-            const j1 = await r1.json();
-            const out = (j1?.[0] || []).map((seg) => seg?.[0] || '').join('').trim();
-            if (out) return out;
-          }
-        } catch (_) {}
-        try {
-          const r2 = await fetch(`https://api.mymemory.translated.net/get?q=${q}&langpair=en|id`);
-          if (r2.ok) {
-            const j2 = await r2.json();
-            const out = String(j2?.responseData?.translatedText || '').trim();
-            if (out) return out;
-          }
-        } catch (_) {}
-        return '';
-      }
+	  const SHINE_MOTIVATIONS = [
+        {
+          title: 'Jahitan rapi hari ini, orderan mengalir besok.',
+          desc: 'Fokus per baris potongan dan detail sablon—konsistensi kecil membangun reputasi SHINE.',
+        },
+        {
+          title: 'Satu nota beres, satu kepercayaan pelanggan terjaga.',
+          desc: 'Ukuran tepat, warna presisi, dan pengiriman tepat waktu selalu berbuah repeat order.',
+        },
+        {
+          title: 'Mesin boleh panas, semangat tetap dingin dan terukur.',
+          desc: 'Kerjakan tahap demi tahap agar hasil kaos, DTF, dan jersey tetap juara.',
+        },
+        {
+          title: 'Kualitas yang jujur tidak pernah butuh banyak promosi.',
+          desc: 'Cek ulang size, screen, dan nota sebelum naik produksi biar bebas revisi.',
+        },
+        {
+          title: 'Pelan-pelan tapi pasti, target produksi terlampaui.',
+          desc: 'Setiap helai yang selesai hari ini adalah modal besar untuk langkah berikutnya.',
+        },
+        {
+          title: 'Presisi di meja potong, berkah di rezeki bulanan.',
+          desc: 'Jaga ritme kerja tim dan pastikan kas rapi agar usaha makin kuat.',
+        },
+        {
+          title: 'Desain tajam, warna solid, pelanggan puas.',
+          desc: 'Detail kecil di awal menyelamatkan banyak waktu saat finishing.',
+        },
+        {
+          title: 'Kerja tuntas tanpa drama, nota siap kirim.',
+          desc: 'Catat DP dan sisa tagihan dengan jelas supaya arus kas tetap sehat.',
+        },
+        {
+          title: 'Setiap potongan kain adalah amanah yang harus dijaga.',
+          desc: 'Ukur dua kali, potong sekali—hemat bahan dan hasil tetap maksimal.',
+        },
+        {
+          title: 'Kerja keras yang teratur mengalahkan lembur yang tergesa.',
+          desc: 'Susun antrean produksi dari yang paling dekat tenggatnya.',
+        },
+        {
+          title: 'Rezeki tidak pernah salah alamat bagi yang tekun berkarya.',
+          desc: 'Terus jaga mutu jahitan dan keramahan saat melayani setiap pemesan.',
+        },
+        {
+          title: 'Orderan kecil yang dirawat dengan baik bisa jadi pintu proyek besar.',
+          desc: 'Perlakukan setiap nota dengan standar ketelitian yang sama.',
+        },
+        {
+          title: 'Hasil terbaik lahir dari meja kerja yang fokus dan rapi.',
+          desc: 'Berikan perhatian penuh pada setiap lipatan, kerah, dan ujung lengan.',
+        },
+        {
+          title: 'Tinta boleh menempel di tangan, tapi nama baik harus selalu bersih.',
+          desc: 'Ketepatan waktu dan kejujuran spesifikasi kain adalah kunci kepercayaan.',
+        },
+        {
+          title: 'Hari ini menanam kerapian, esok memanen pelanggan setia.',
+          desc: 'Jangan lelah memeriksa ulang ukuran sebelum paket diserahkan.',
+        },
+        {
+          title: 'Lelah itu wajar, menyerah di tengah proses bukan pilihan.',
+          desc: 'Istirahat sejenak, tarik napas, lalu tuntaskan satu baris lagi.',
+        },
+        {
+          title: 'Konsistensi kecil setiap hari menghasilkan omzet besar di akhir bulan.',
+          desc: 'Catat setiap pemasukan dan pengeluaran tanpa ada yang terlewat.',
+        },
+        {
+          title: 'Kaos yang nyaman dipakai selalu membawa cerita baik tentang SHINE.',
+          desc: 'Pilih bahan terbaik sesuai permintaan dan jahit dengan sepenuh hati.',
+        },
+        {
+          title: 'Cepat itu penting, tapi akurat jauh lebih menenangkan.',
+          desc: 'Pastikan data ukuran XS sampai 5XL sudah sesuai dengan catatan nota.',
+        },
+        {
+          title: 'Usaha yang besar selalu dimulai dari disiplin pada detail sepele.',
+          desc: 'Kerapian packing dan lipatan kaos jadi kesan pertama bagi pelanggan.',
+        },
+        {
+          title: 'Doa yang tulus dan ikhtiar yang rapi adalah kombinasi terbaik.',
+          desc: 'Awali pekerjaan hari ini dengan niat baik untuk keluarga dan pelanggan.',
+        },
+        {
+          title: 'Jangan bandingkan langkahmu dengan orang lain, fokus pada target hari ini.',
+          desc: 'Selesaikan satu SPK dengan tuntas sebelum berpindah ke berikutnya.',
+        },
+        {
+          title: 'Tangan terampil adalah aset terbesar yang terus bertumbuh.',
+          desc: 'Setiap kesulitan desain baru membuat kemampuan produksi makin terasah.',
+        },
+        {
+          title: 'Nota yang rapi membuat hati tenang dan pikiran ringan.',
+          desc: 'Pantau sisa tagihan secara berkala supaya perputaran modal tetap lancar.',
+        },
+        {
+          title: 'Satu pelanggan puas bisa membawa sepuluh pelanggan baru.',
+          desc: 'Berikan sedikit ekstra kerapian di setiap akhir pengerjaan.',
+        },
+        {
+          title: 'Waktu produksi yang terjaga adalah bentuk penghormatan pada pelanggan.',
+          desc: 'Perbarui status potongan agar tidak ada pesanan yang terlupakan.',
+        },
+        {
+          title: 'Kesabaran di meja press menentukan ketahanan warna sablon.',
+          desc: 'Pastikan suhu dan waktu tepat agar hasil DTF menempel sempurna.',
+        },
+        {
+          title: 'Stok benang dan kain yang terkontrol bikin kerja jauh lebih tenang.',
+          desc: 'Manfaatkan estimasi berat kain agar belanja bahan selalu pas.',
+        },
+        {
+          title: 'Kesuksesan tidak datang dari satu gebrakan, tapi dari ribuan jahitan rapi.',
+          desc: 'Teruskan ritme positif yang sudah dibangun bertahun-tahun.',
+        },
+        {
+          title: 'Setiap pagi adalah kesempatan baru untuk mencetak rekor kerja terbaik.',
+          desc: 'Susun prioritas hari ini sebelum menyalakan mesin.',
+        },
+        {
+          title: 'Kerja ikhlas membuat beban berat terasa jauh lebih ringan.',
+          desc: 'Nikmati prosesnya, syukuri setiap orderan yang masuk.',
+        },
+        {
+          title: 'Ketelitian di awal mencegah bongkar jahitan di akhir.',
+          desc: 'Cocokkan warna kain, model lengan, dan catatan khusus sebelum memotong.',
+        },
+        {
+          title: 'Uang kas yang sehat berawal dari pencatatan yang jujur.',
+          desc: 'Sisihkan infaq dari laba bersih agar usaha makin berkah dan lapang.',
+        },
+        {
+          title: 'Jangan tunggu ramai untuk bekerja profesional.',
+          desc: 'Bangun sistem kerja yang rapi sekarang agar siap saat orderan membludak.',
+        },
+        {
+          title: 'Setiap helai kaos yang keluar membawa tanda tangan kualitas kita.',
+          desc: 'Pastikan tidak ada benang sisa sebelum masuk ke plastik kemasan.',
+        },
+        {
+          title: 'Fokus pada solusi, bukan pada banyaknya antrean.',
+          desc: 'Pecah target besar menjadi potongan-potongan kerja harian yang ringan.',
+        },
+        {
+          title: 'Keahlian yang terus dilatih tidak akan pernah mengkhianati hasil.',
+          desc: 'Jaga semangat belajar teknik baru untuk variasi produk yang lebih luas.',
+        },
+        {
+          title: 'Pelanggan mungkin lupa harganya, tapi selalu ingat kualitas hasilnya.',
+          desc: 'Pertahankan standar sablon yang tajam dan jahitan yang kuat.',
+        },
+        {
+          title: 'Kerja cerdas menghemat tenaga, kerja tekun melipatgandakan hasil.',
+          desc: 'Gunakan fitur rekap dan daftar potong untuk mempercepat alur kerja.',
+        },
+        {
+          title: 'Tidak ada kata terlambat untuk membuat sistem usaha yang lebih baik.',
+          desc: 'Perbaikan kecil hari ini memudahkan pekerjaan berbulan-bulan ke depan.',
+        },
+        {
+          title: 'Syukuri orderan hari ini sambil mempersiapkan kapasitas untuk esok.',
+          desc: 'Kelola modal bahan dan waktu istirahat dengan seimbang.',
+        },
+        {
+          title: 'Hasil maksimal selalu berawal dari pikiran yang tenang.',
+          desc: 'Ambil jeda minum air putih sejenak saat pekerjaan terasa padat.',
+        },
+        {
+          title: 'Kerapian bengkel mencerminkan kejernihan alur produksi.',
+          desc: 'Meja potong yang bersih membantu pikiran tetap fokus dan cepat.',
+        },
+        {
+          title: 'Satu sen yang dicatat lebih berharga daripada seribu yang terlupakan.',
+          desc: 'Disiplin mencatat modal kecil menjaga keuntungan tetap utuh.',
+        },
+        {
+          title: 'Tantangan di lapangan adalah sekolah terbaik bagi pengusaha.',
+          desc: 'Setiap revisi dan catatan pelanggan adalah bahan bakar untuk makin maju.',
+        },
+        {
+          title: 'Berkarya dengan hati membuat pekerjaan terasa seperti ibadah.',
+          desc: 'Hadirkan yang terbaik untuk setiap pemesan yang mempercayakan desainnya.',
+        },
+        {
+          title: 'Target besar terasa dekat bila dicicil dengan disiplin setiap hari.',
+          desc: 'Pantau progres harian dan beri apresiasi untuk diri sendiri.',
+        },
+        {
+          title: 'Kualitas adalah janji yang kita tepati tanpa harus banyak bicara.',
+          desc: 'Biarkan hasil jadi kaos SHINE yang berbicara di hadapan pelanggan.',
+        },
+        {
+          title: 'Komunikasi yang jelas dengan pemesan menghindarkan salah paham.',
+          desc: 'Kirim nota rapi ke WhatsApp agar kedua belah pihak sama-sama nyaman.',
+        },
+        {
+          title: 'Rezeki yang berkah selalu membawa ketenangan di rumah dan usaha.',
+          desc: 'Tetap semangat, kerja jujur, dan terus bertumbuh bersama SHINE.',
+        },
+      ];
 
-      async function loadOnlineMotivation() {
+      function loadOnlineMotivation() {
         const titleEl = document.getElementById('bannerQuoteTitle');
         const descEl = document.getElementById('bannerQuoteDesc');
         if (!titleEl || !descEl) return;
-        try {
-          const res = await fetch(`https://dummyjson.com/quotes/random?_t=${Date.now()}`, { cache: 'no-store' });
-          if (!res.ok) return;
-          const data = await res.json();
-          if (!data?.quote) return;
-          const idQuote = await translateToId(data.quote);
-          if (!idQuote) return;
-          titleEl.textContent = `"${idQuote}"`;
-          descEl.textContent = `${data.author || 'SHINE Screen Printing'} · Fokus jahit, sablon presisi, dan tepat waktu.`;
-        } catch (_) {}
+        const lastIdx = Number(localStorage.getItem('shine_quote_idx') || -1);
+        let idx = Math.floor(Math.random() * SHINE_MOTIVATIONS.length);
+        if (SHINE_MOTIVATIONS.length > 1 && idx === lastIdx) {
+          idx = (idx + 1) % SHINE_MOTIVATIONS.length;
+        }
+        localStorage.setItem('shine_quote_idx', String(idx));
+        const pick = SHINE_MOTIVATIONS[idx];
+        titleEl.textContent = pick.title;
+        descEl.textContent = pick.desc;
       }
       loadOnlineMotivation();
 
