@@ -1747,11 +1747,18 @@
     <div id="printArea"></div>
 
     <script type="module">
-      import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+      let createClient = null;
+      try {
+        ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2'));
+      } catch (err) {
+        console.error('Gagal load Supabase SDK:', err);
+        const dbStateEl = document.getElementById('dbState');
+        if (dbStateEl) dbStateEl.textContent = 'Gagal load SDK';
+      }
 
-      const SUPABASE_URL = 'https://xijlyydfogbkcctlycsb.supabase.co';
+      const SUPABASE_URL = 'https://rtmmlarujmpcdpfnxthy.supabase.co';
       const SUPABASE_ANON_KEY =
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhpamx5eWRmb2dia2NjdGx5Y3NiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxMzAxODYsImV4cCI6MjA5NzcwNjE4Nn0.JwqYXWEt2yiLioI1o9qZ3KRrak2rtzO1Tp0eN7AuAm4';
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ0bW1sYXJ1am1wY2RwZm54dGh5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2NDIwMjMsImV4cCI6MjExNDIxODAyM30.O7hZFVeN0_xAMoPyCVcaC01vDTeh0NKKzUwamAc3-8U';
       const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
       const CACHE_ORDERS_KEY = 'shine_cache_orders_v1';
@@ -2557,8 +2564,10 @@
             supabase.from('expenses_mvp').select('id,expense_date,category,notes,amount').order('expense_date', { ascending: false }).limit(250),
           ]), 7000);
 
-          if (o.error || ex.error) {
-            if (dbStateEl) dbStateEl.textContent = 'Sinyal lemah (Cache)';
+          const err = o.error || ex.error;
+          if (err) {
+            console.error('Supabase loadData error:', { ordersErr: o.error, expensesErr: ex.error });
+            if (dbStateEl) dbStateEl.textContent = `Error DB (${err.code || err.status || 'RLS/Tabel'})`;
             return;
           }
           orders = o.data || [];
@@ -2567,8 +2576,9 @@
           if (dbStateEl) dbStateEl.textContent = 'Terhubung';
           if (!nama.value.trim() && !draftItems.length) spk.value = generateNextSpk(orders);
           render();
-        } catch (_) {
-          if (dbStateEl) dbStateEl.textContent = 'Timeout (Cache)';
+        } catch (err) {
+          console.error('Supabase fetch catch:', err);
+          if (dbStateEl) dbStateEl.textContent = err?.message === 'TIMEOUT' ? 'Timeout (Cache)' : 'Gagal koneksi';
         } finally {
           if (!silent) setBusy(false);
         }
@@ -3798,22 +3808,25 @@
               8000
             );
             if (error) {
+              console.error('Order insert DB error:', error);
               orders = [localRow, ...orders];
               saveCache();
               enqueueOfflineOp({ table: 'orders_mvp', action: 'insert', localId, payload });
               resetOrderFormState(payload.spk_number);
-              msg.textContent = `Disimpan ke antrean offline: ${payload.spk_number}`;
+              msg.textContent = `Antrean offline [DB ${error.code || ''}]: ${error.message || 'Gagal insert'}`;
               return;
             }
             orders = [data, ...orders];
             saveCache();
             resetOrderFormState(payload.spk_number);
-          } catch (_) {
+          } catch (err) {
+            console.error('Order insert catch:', err);
             orders = [localRow, ...orders];
             saveCache();
             enqueueOfflineOp({ table: 'orders_mvp', action: 'insert', localId, payload });
             resetOrderFormState(payload.spk_number);
-            msg.textContent = `Disimpan ke antrean offline: ${payload.spk_number}`;
+            const reason = err?.message || err?.code || 'Error tidak diketahui';
+            msg.textContent = `Antrean offline (${reason}): ${payload.spk_number}`;
           }
         } finally { setBusy(false); }
       });
