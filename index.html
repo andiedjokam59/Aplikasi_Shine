@@ -985,6 +985,10 @@
 
       @media (max-width: 639px) {
         #cutDetailModal { padding: 10px; }
+        #cutDetailModal {
+          overflow: hidden;
+          overscroll-behavior: contain;
+        }
         #cutDetailModal .panel {
           padding: 0;
           height: calc(100dvh - 20px);
@@ -998,10 +1002,18 @@
           padding: 12px 14px; margin: 0 !important;
           background: var(--surface-hi); border-bottom: 1px solid var(--line);
         }
-        #cutDetailModal .panel-head > div:last-child { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+        #cutDetailModal .panel-head > div:last-child { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
         #cutDetailModal .panel-head .clay-btn { justify-content: center; min-height: 36px; }
-        #cutDetailSummary { margin: 10px 12px 0; border-radius: 10px; }
-        #cutDetailBody { padding: 10px 12px 14px; overflow-y: auto; gap: 10px; }
+        #cutDetailSummary { margin: 10px 12px 0; border-radius: 10px; flex-shrink: 0; }
+        #cutDetailBody {
+          padding: 10px 12px 24px;
+          min-height: 0;
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+          overscroll-behavior: contain;
+          touch-action: pan-y;
+          gap: 10px;
+        }
         .cut-table-wrap { overflow-x: visible; }
         table.cut-tbl thead { display: none; }
         table.cut-tbl tbody, table.cut-tbl tr { display: block; width: 100%; }
@@ -1483,6 +1495,26 @@
     <div class="busy-bar" id="busyBar" aria-hidden="true"></div>
 
     <!-- Modal Konfirmasi Hapus Custom -->
+    <!-- Modal Edit Pengeluaran -->
+    <div id="editExpenseModal" style="display:none;position:fixed;inset:0;z-index:1004;background:rgba(15,23,42,.55);padding:14px;overflow:auto;align-items:center;justify-content:center;">
+      <form id="editExpenseForm" class="panel" style="width:100%;max-width:460px;margin:auto;display:grid;gap:12px;">
+        <div class="panel-head" style="margin-bottom:0;">
+          <h3>Edit Modal / Pengeluaran</h3>
+          <button type="button" class="clay-btn sm" id="closeEditExpenseModal">Tutup</button>
+        </div>
+        <input type="hidden" id="editExpId" />
+        <div class="grid">
+          <label>Tanggal <input id="editExpTgl" type="date" required /></label>
+          <label>Nominal (Rp) <input id="editExpNominal" class="rupiah-inp" type="text" inputmode="numeric" required /></label>
+        </div>
+        <label>Keperluan <input id="editExpKet" class="cap-words" required /></label>
+        <div id="editExpMsg" class="msg"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="submit" class="clay-btn primary">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+
     <div id="confirmModal" style="display:none;position:fixed;inset:0;z-index:1005;background:rgba(15,23,42,.55);padding:16px;align-items:center;justify-content:center;">
       <div class="panel" style="width:100%;max-width:420px;margin:auto;display:grid;gap:14px;text-align:center;">
         <div style="width:52px;height:52px;border-radius:14px;margin:0 auto;display:grid;place-items:center;background:var(--danger-soft);color:var(--danger);">
@@ -1531,6 +1563,9 @@
         </div>
         <div id="notaDetailBody" style="padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:0.9rem;line-height:1.55;"></div>
         <div id="notaDetailFooter" style="font-size:0.86rem;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--surface-hi);border:1px solid var(--line);"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="clay-btn sm info" id="editNotaOrderBtn">Edit Nota</button>
+        </div>
       </div>
     </div>
 
@@ -1579,25 +1614,84 @@
       const openDrawerBtn = document.getElementById('openDrawerBtn');
       const closeDrawerBtn = document.getElementById('closeDrawerBtn');
 
-      function setDrawerOpen(open) {
+      let suppressHistoryPush = false;
+      const mobileStack = [];
+
+      function pushMobileLayer(type, closeFn) {
+        if (suppressHistoryPush) return;
+        mobileStack.push({ type, closeFn });
+        try {
+          history.pushState({ shineLayer: type, idx: mobileStack.length }, '', location.href);
+        } catch (_) {}
+      }
+
+      function popMatchingLayer(type) {
+        const idx = mobileStack.map((x) => x.type).lastIndexOf(type);
+        if (idx !== -1) mobileStack.splice(idx, 1);
+      }
+
+      function handleBackClose(type) {
+        popMatchingLayer(type);
+        if (history.state?.shineLayer === type) {
+          history.back();
+        } else {
+          if (type === 'drawer') setDrawerOpen(false, true);
+          else if (type === 'cutDetail') { draftCutChecks = {}; closeCutDetail(); }
+          else if (type === 'notaDetail') closeNotaDetail();
+          else if (type === 'editOrder') closeEditOrder();
+          else if (type === 'rekapDetail') closeRekapDetail();
+          else if (type === 'designZoom') closeDesignZoom();
+        }
+      }
+
+      function setDrawerOpen(open, fromBack = false) {
         railDrawer?.classList.toggle('open', open);
         drawerBackdrop?.classList.toggle('open', open);
         openDrawerBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open && !fromBack && window.matchMedia('(max-width: 900px)').matches) {
+          pushMobileLayer('drawer', () => setDrawerOpen(false, true));
+        } else if (!open) {
+          popMatchingLayer('drawer');
+        }
       }
 
-      function bukaMenu(key) {
+      function bukaMenu(key, fromPopState = false) {
+        const prevPage = localStorage.getItem('konveksi_page') || 'ringkasan';
         navBtns.forEach((b) => b.classList.toggle('active', b.dataset.page === key));
         pages.forEach((p) => p.classList.toggle('active', p.id === `page-${key}`));
         pageTitle.textContent = PAGE_TITLES[key] || 'Dashboard SHINE';
         localStorage.setItem('konveksi_page', key);
-        setDrawerOpen(false);
+        setDrawerOpen(false, true);
+        if (!fromPopState && prevPage !== key && window.matchMedia('(max-width: 900px)').matches && !suppressHistoryPush) {
+          try { history.pushState({ shinePage: key }, '', location.href); } catch (_) {}
+        }
       }
       window.bukaMenu = bukaMenu;
       navBtns.forEach((b) => b.addEventListener('click', () => bukaMenu(b.dataset.page)));
       openDrawerBtn?.addEventListener('click', () => setDrawerOpen(true));
-      closeDrawerBtn?.addEventListener('click', () => setDrawerOpen(false));
-      drawerBackdrop?.addEventListener('click', () => setDrawerOpen(false));
-      bukaMenu(localStorage.getItem('konveksi_page') || 'ringkasan');
+      closeDrawerBtn?.addEventListener('click', () => handleBackClose('drawer'));
+      drawerBackdrop?.addEventListener('click', () => handleBackClose('drawer'));
+
+      window.addEventListener('popstate', (e) => {
+        suppressHistoryPush = true;
+        try {
+          const top = mobileStack.pop();
+          if (top && typeof top.closeFn === 'function') {
+            top.closeFn();
+            return;
+          }
+          if (e.state?.shinePage) {
+            bukaMenu(e.state.shinePage, true);
+          } else {
+            const current = localStorage.getItem('konveksi_page') || 'ringkasan';
+            if (current !== 'ringkasan') bukaMenu('ringkasan', true);
+          }
+        } finally {
+          suppressHistoryPush = false;
+        }
+      });
+
+      bukaMenu(localStorage.getItem('konveksi_page') || 'ringkasan', true);
 
       const root = document.documentElement;
       const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -1654,6 +1748,16 @@
         modalEl.style.display = displayMode;
         void modalEl.offsetWidth;
         requestAnimationFrame(() => modalEl.classList.add('is-open'));
+        if (window.matchMedia('(max-width: 900px)').matches && modalEl.id !== 'confirmModal') {
+          const mapType = {
+            cutDetailModal: ['cutDetail', () => { draftCutChecks = {}; closeCutDetail(); }],
+            notaDetailModal: ['notaDetail', closeNotaDetail],
+            editOrderModal: ['editOrder', closeEditOrder],
+            rekapDetailModal: ['rekapDetail', closeRekapDetail],
+            designZoomModal: ['designZoom', closeDesignZoom],
+          }[modalEl.id];
+          if (mapType) pushMobileLayer(mapType[0], mapType[1]);
+        }
       }
 
       function closeModalAnim(modalEl, duration = 180, onDone = null) {
@@ -2503,8 +2607,9 @@
         expList.innerHTML = expMeta.items.map((e) => `
           <div class="row">
             <div><strong>${esc(e.notes || e.category)}</strong><br><span class="muted">${esc(e.expense_date)}</span></div>
-            <div style="display:flex;align-items:center;gap:10px;">
+            <div style="display:flex;align-items:center;gap:8px;">
               <strong>${fmt(e.amount)}</strong>
+              <button class="clay-btn sm info" type="button" onclick="window.bukaEditExpense('${e.id}')">Edit</button>
               <button class="clay-btn sm danger" type="button" onclick="window.hapusExpense('${e.id}')">Hapus</button>
             </div>
           </div>
@@ -2555,6 +2660,52 @@
         if (error) { orders[idx] = prevOrder; saveCache(); render(); alert(`Gagal membatalkan pelunasan: ${error.message}`); return; }
         localStorage.removeItem(`shine_prev_paid_${id}`);
       };
+
+      const editExpenseModal = document.getElementById('editExpenseModal');
+      const editExpenseForm = document.getElementById('editExpenseForm');
+      const closeEditExpense = () => closeModalAnim(editExpenseModal);
+      document.getElementById('closeEditExpenseModal')?.addEventListener('click', closeEditExpense);
+      editExpenseModal?.addEventListener('click', (e) => { if (e.target === editExpenseModal) closeEditExpense(); });
+
+      window.bukaEditExpense = (id) => {
+        const ex = expenses.find((x) => x.id === id);
+        if (!ex) return;
+        editExpId.value = ex.id;
+        editExpTgl.value = (ex.expense_date || today()).slice(0, 10);
+        editExpNominal.value = fmtNum(ex.amount || 0);
+        editExpKet.value = ex.notes || ex.category || '';
+        editExpMsg.textContent = '';
+        openModalAnim(editExpenseModal, 'flex');
+      };
+
+      editExpenseForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = editExpId.value;
+        const prevExpenses = expenses;
+        const patch = {
+          expense_date: editExpTgl.value,
+          notes: toTitleCase(editExpKet.value),
+          amount: Math.max(parseRupiahInput(editExpNominal.value), 0),
+        };
+        editExpMsg.textContent = 'Menyimpan...';
+        setBusy(true, 'Menyimpan...');
+        try {
+          const { error } = await supabase.from('expenses_mvp').update(patch).eq('id', id);
+          if (error) {
+            expenses = prevExpenses;
+            saveCache();
+            render();
+            editExpMsg.textContent = `Gagal update: ${error.message}`;
+            return;
+          }
+          expenses = expenses.map((x) => (x.id === id ? { ...x, ...patch } : x));
+          saveCache();
+          render();
+          closeEditExpense();
+        } finally {
+          setBusy(false);
+        }
+      });
 
       window.hapusExpense = async (id) => {
         if (!(await showConfirm('Hapus Pengeluaran', 'Catatan pengeluaran ini akan dihapus permanen dari riwayat.'))) return;
@@ -2956,12 +3107,27 @@
       }
 
       const notaDetailModal = document.getElementById('notaDetailModal');
-      const closeNotaDetail = () => closeModalAnim(notaDetailModal);
-      document.getElementById('closeNotaDetailModal')?.addEventListener('click', closeNotaDetail);
-      notaDetailModal?.addEventListener('click', (e) => { if (e.target === notaDetailModal) closeNotaDetail(); });
+      let activeNotaOrderId = null;
+      const closeNotaDetail = () => { activeNotaOrderId = null; closeModalAnim(notaDetailModal); };
+      document.getElementById('closeNotaDetailModal')?.addEventListener('click', () => handleBackClose('notaDetail'));
+      notaDetailModal?.addEventListener('click', (e) => { if (e.target === notaDetailModal) handleBackClose('notaDetail'); });
+      document.getElementById('editNotaOrderBtn')?.addEventListener('click', () => {
+        const targetId = activeNotaOrderId;
+        if (!targetId) return;
+        closeNotaDetail();
+        setTimeout(() => window.bukaEditOrder(targetId), 140);
+      });
+      document.getElementById('editCutOrderBtn')?.addEventListener('click', () => {
+        const targetId = activeCutOrderId;
+        if (!targetId) return;
+        draftCutChecks = {};
+        closeCutDetail();
+        setTimeout(() => window.bukaEditOrder(targetId), 140);
+      });
 
       window.bukaRincianNota = (id) => {
         const o = orders.find((x) => x.id === id); if (!o) return;
+        activeNotaOrderId = id;
         const items = parseItems(o.item_spec, o.qty, o.unit_price);
         const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
         const total = items.reduce((s, x) => s + Number(x.subtotal || 0), 0) || Number(o.qty || 0) * Number(o.unit_price || 0);
@@ -3092,14 +3258,45 @@
         const items = parseItems(o.item_spec, o.qty, o.unit_price);
         const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
         const estText = hitungEstimasiKainOrder(items).join(' · ');
+        const cutChecks = getCutChecks(o.id);
+
         const bodyHtml = groupItemsForCut(items).map((g, idx) => {
+          const sleeveBreakdown = !g.isNonKaos && g.sleeveCounts?.size
+            ? [...g.sleeveCounts.entries()].map(([lbl, q]) => `${esc(lbl)}: ${q} pcs`).join(' · ')
+            : '';
+
           const sizeLines = g.sizesSorted.map((s) => {
-            const noteVal = typeof getCutChecks(o.id)[`${g.key}_${s.size}_note`] === 'string' ? getCutChecks(o.id)[`${g.key}_${s.size}_note`] : '';
-            return `<tr><td style="padding:6px 8px;border:1px solid #222;">${g.isNonKaos ? '☐' : '☐ Body &nbsp; ☐ Lengan'} · <strong>${esc(s.size)}</strong></td><td style="padding:6px 8px;border:1px solid #222;text-align:center;font-weight:800;">${s.qty} pcs</td><td style="padding:6px 8px;border:1px solid #222;font-size:11px;">${esc(noteVal)}</td></tr>`;
+            const noteVal = typeof cutChecks[`${g.key}_${s.size}_note`] === 'string' ? cutChecks[`${g.key}_${s.size}_note`].trim() : '';
+            const sleeveText = !g.isNonKaos && s.sleeves?.size
+              ? [...s.sleeves.entries()].map(([lbl, q]) => `${esc(lbl)} (${q})`).join(', ')
+              : '';
+            const catatanCombined = [sleeveText, esc(noteVal)].filter(Boolean).join(' · ');
+
+            return `<tr>
+              <td style="padding:6px 8px;border:1px solid #222;">${g.isNonKaos ? '☐' : '☐ Body &nbsp; ☐ Lengan'} · <strong>${esc(s.size)}</strong></td>
+              <td style="padding:6px 8px;border:1px solid #222;text-align:center;font-weight:800;">${s.qty} pcs</td>
+              <td style="padding:6px 8px;border:1px solid #222;font-size:11px;">${catatanCombined || '-'}</td>
+            </tr>`;
           }).join('');
-          return `<div style="margin-bottom:12px;"><div style="font-weight:800;font-size:13px;">${idx + 1}. ${esc(g.polaLabel)} — ${esc(g.color)} (${g.totalQty} pcs)</div><table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px;"><thead><tr><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;text-align:left;">Cek / Size</th><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;width:95px;">Jumlah</th><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;width:165px;text-align:left;">Catatan</th></tr></thead><tbody>${sizeLines}</tbody></table></div>`;
+
+          return `<div style="margin-bottom:12px;">
+            <div style="font-weight:800;font-size:13px;">${idx + 1}. ${esc(g.polaLabel)} — ${esc(g.color)} (${g.totalQty} pcs)</div>
+            <div style="font-size:11.5px;color:#333;margin-top:2px;">Bahan: <strong>${esc(g.material)}</strong>${sleeveBreakdown ? ` · Rincian Lengan: <strong>${sleeveBreakdown}</strong>` : ''}</div>
+            <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px;">
+              <thead><tr><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;text-align:left;">Cek / Size</th><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;width:95px;">Jumlah</th><th style="padding:6px 8px;border:1px solid #222;background:#f3f5f8;width:190px;text-align:left;">Catatan</th></tr></thead>
+              <tbody>${sizeLines}</tbody>
+            </table>
+          </div>`;
         }).join('');
-        printArea.innerHTML = `<div style="font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#111;padding:8px 10px;"><div style="border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:12px;"><h2 style="margin:0;font-size:17px;">LEMBAR DAFTAR POTONG — SHINE</h2><div style="font-size:12px;margin-top:4px;"><strong>${esc(o.customer_name)}</strong> · ${esc(o.spk_number)} · Total: <strong>${totalQty} pcs</strong></div><div style="font-size:11.5px;">Estimasi Kain: <strong>${esc(estText)}</strong></div></div>${bodyHtml}</div>`;
+
+        printArea.innerHTML = `<div style="font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#111;padding:8px 10px;">
+          <div style="border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:12px;">
+            <h2 style="margin:0;font-size:17px;">LEMBAR DAFTAR POTONG — SHINE</h2>
+            <div style="font-size:12px;margin-top:4px;"><strong>${esc(o.customer_name)}</strong> · ${esc(o.spk_number)} · Total: <strong>${totalQty} pcs</strong></div>
+            <div style="font-size:11.5px;">Estimasi Kain: <strong>${esc(estText)}</strong></div>
+          </div>
+          ${bodyHtml}
+        </div>`;
         window.print();
       });
 
