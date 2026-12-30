@@ -1532,7 +1532,19 @@
           </form>
 
           <div class="panel">
-            <div class="panel-head"><h3>Riwayat Modal &amp; Pengeluaran</h3></div>
+            <div class="panel-head">
+              <div>
+                <h3>Riwayat Modal &amp; Pengeluaran</h3>
+                <div class="muted" id="expFilterInfo">Mode: Semua data</div>
+              </div>
+              <div class="list-tools" style="flex-wrap:wrap;align-items:end;">
+                <label style="min-width:140px;">Dari Tanggal <input id="expStartDate" type="date" /></label>
+                <label style="min-width:140px;">Sampai Tanggal <input id="expEndDate" type="date" /></label>
+                <button class="clay-btn sm primary" type="button" id="applyExpRangeBtn">Terapkan</button>
+                <button class="clay-btn sm" type="button" id="resetExpAllBtn">Semua</button>
+              </div>
+            </div>
+            <div id="expSummaryBar" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:0.84rem;font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"></div>
             <div id="expList" class="list"></div>
             <div id="expPager" class="pager-bar"></div>
           </div>
@@ -1589,7 +1601,9 @@
       <form id="editOrderForm" class="panel" style="width:100%;max-width:640px;max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;display:grid;gap:12px;">
         <div class="panel-head" style="margin-bottom:0;">
           <h3>Edit Rincian &amp; Desain Nota</h3>
-          <button type="button" class="clay-btn sm" id="closeEditModal">Tutup</button>
+          <button type="button" class="clay-btn sm" id="closeEditModal" title="Tutup" aria-label="Tutup" style="width:32px;height:32px;padding:0;justify-content:center;flex:0 0 auto;">
+            <svg class="ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </div>
         <input type="hidden" id="editOrderId" />
         <div class="grid">
@@ -1638,7 +1652,9 @@
             <h3 id="rekapDetailTitle">Rincian Rekap</h3>
             <div class="muted" id="rekapDetailSub"></div>
           </div>
-          <button type="button" class="clay-btn sm danger" id="closeRekapModal">Tutup</button>
+          <button type="button" class="clay-btn sm danger" id="closeRekapModal" title="Tutup" aria-label="Tutup" style="width:32px;height:32px;padding:0;justify-content:center;flex:0 0 auto;">
+            <svg class="ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </div>
         <div id="infaqRangeBar" style="display:none;gap:10px;align-items:end;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);">
           <label style="flex:1 1 160px;">Dari Tanggal <input id="infaqStartDate" type="date" /></label>
@@ -1659,7 +1675,9 @@
       <form id="editExpenseForm" class="panel" style="width:100%;max-width:460px;margin:auto;display:grid;gap:12px;">
         <div class="panel-head" style="margin-bottom:0;">
           <h3>Edit Modal / Pengeluaran</h3>
-          <button type="button" class="clay-btn sm" id="closeEditExpenseModal">Tutup</button>
+          <button type="button" class="clay-btn sm" id="closeEditExpenseModal" title="Tutup" aria-label="Tutup" style="width:32px;height:32px;padding:0;justify-content:center;flex:0 0 auto;">
+            <svg class="ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </div>
         <input type="hidden" id="editExpId" />
         <div class="grid">
@@ -1701,7 +1719,9 @@
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="clay-btn sm success" id="saveCutBtn">Simpan</button>
             <button type="button" class="clay-btn sm info" id="printCutBtn">Cetak</button>
-            <button type="button" class="clay-btn sm danger" id="closeCutModal">Tutup</button>
+            <button type="button" class="clay-btn sm danger" id="closeCutModal" title="Tutup" aria-label="Tutup" style="width:32px;height:32px;padding:0;justify-content:center;flex:0 0 auto;">
+              <svg class="ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
           </div>
         </div>
         <div id="cutDetailSummary" style="display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:0.86rem;font-weight:700;"></div>
@@ -1718,7 +1738,9 @@
             <h3 id="notaDetailTitle" style="margin:0;">Rincian Nota</h3>
             <div class="muted" id="notaDetailSub"></div>
           </div>
-          <button type="button" class="clay-btn sm danger" id="closeNotaDetailModal">Tutup</button>
+          <button type="button" class="clay-btn sm danger" id="closeNotaDetailModal" title="Tutup" aria-label="Tutup" style="width:32px;height:32px;padding:0;justify-content:center;flex:0 0 auto;">
+            <svg class="ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </div>
         <div id="notaDetailBody" style="padding:12px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:0.9rem;line-height:1.55;"></div>
         <div id="notaDetailFooter" style="font-size:0.86rem;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--surface-hi);border:1px solid var(--line);"></div>
@@ -1736,7 +1758,9 @@
           <button type="button" class="clay-btn sm" id="zoomOutBtn" title="Perkecil">−</button>
           <button type="button" class="clay-btn sm" id="zoomResetBtn" title="Reset ukuran">100%</button>
           <button type="button" class="clay-btn sm" id="zoomInBtn" title="Perbesar">+</button>
-          <button type="button" class="clay-btn sm danger" id="closeDesignZoomBtn">Tutup</button>
+          <button type="button" class="clay-btn sm danger" id="closeDesignZoomBtn" title="Tutup" aria-label="Tutup" style="width:32px;height:32px;padding:0;justify-content:center;flex:0 0 auto;">
+            <svg class="ico" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </div>
       </div>
       <div style="width:100%;max-width:760px;max-height:76vh;overflow:auto;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);padding:10px;">
@@ -2099,6 +2123,8 @@
       const pagerState = { pesanan: 1, invoice: 1, exp: 1 };
       let pesananFilter = 'all';
       let invoiceFilter = 'all';
+      let expFilterMode = 'all'; // 'all' | 'range'
+      let expRange = { start: '', end: '' };
 
       function paginateList(list, pageKey) {
         const total = list.length;
@@ -2560,8 +2586,8 @@
         try {
           await flushOfflineQueue();
           const [o, ex] = await withTimeout(Promise.all([
-            supabase.from('orders_mvp').select('id,spk_number,customer_name,customer_phone,item_spec,qty,unit_price,paid_amount,design_url,created_at,cut_checks,deadline').order('created_at', { ascending: false }).limit(250),
-            supabase.from('expenses_mvp').select('id,expense_date,category,notes,amount').order('expense_date', { ascending: false }).limit(250),
+            supabase.from('orders_mvp').select('id,spk_number,customer_name,customer_phone,item_spec,qty,unit_price,paid_amount,design_url,created_at,cut_checks,deadline').order('created_at', { ascending: false }).limit(2000),
+            supabase.from('expenses_mvp').select('id,expense_date,category,notes,amount').order('expense_date', { ascending: false }).limit(2000),
           ]), 7000);
 
           const err = o.error || ex.error;
@@ -2886,7 +2912,29 @@
         const invoicePagerEl = document.getElementById('invoicePager');
         if (invoicePagerEl) invoicePagerEl.innerHTML = renderPagerHtml('invoice', invoiceMeta);
 
-        const expMeta = paginateList(expenses, 'exp');
+        const filteredExpenses = expenses.filter((e) => {
+          if (expFilterMode !== 'range') return true;
+          const d = String(e.expense_date || '').slice(0, 10);
+          if (!d) return false;
+          return (!expRange.start || d >= expRange.start) && (!expRange.end || d <= expRange.end);
+        });
+
+        const expSumAmt = filteredExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+        const expInfoEl = document.getElementById('expFilterInfo');
+        const expSummaryEl = document.getElementById('expSummaryBar');
+        if (expInfoEl) {
+          expInfoEl.textContent = expFilterMode === 'range'
+            ? `Rentang: ${expRange.start || '...'} s/d ${expRange.end || '...'}`
+            : 'Mode: Semua data';
+        }
+        if (expSummaryEl) {
+          expSummaryEl.innerHTML = `
+            <span>Jumlah Data: <strong>${fmtNum(filteredExpenses.length)} baris</strong></span>
+            <span>Total Pengeluaran: <strong style="color:var(--danger);">${fmt(expSumAmt)}</strong></span>
+          `;
+        }
+
+        const expMeta = paginateList(filteredExpenses, 'exp');
         expList.innerHTML = expMeta.items.map((e) => `
           <div class="row">
             <div><strong>${esc(e.notes || e.category)}</strong><br><span class="muted">${esc(e.expense_date)}</span></div>
@@ -2896,7 +2944,7 @@
               <button class="clay-btn sm danger" type="button" onclick="window.hapusExpense('${e.id}')">Hapus</button>
             </div>
           </div>
-        `).join('') || '<div class="muted">Belum ada pengeluaran tercatat.</div>';
+        `).join('') || `<div class="muted">${expFilterMode === 'range' ? 'Tidak ada pengeluaran pada rentang tanggal ini.' : `Belum ada pengeluaran di bulan ${esc(ym)}.`}</div>`;
         const expPagerEl = document.getElementById('expPager');
         if (expPagerEl) expPagerEl.innerHTML = renderPagerHtml('exp', expMeta);
       }
@@ -3854,9 +3902,35 @@
         }
       });
 
+      const expStartEl = document.getElementById('expStartDate');
+      const expEndEl = document.getElementById('expEndDate');
+
+      document.getElementById('applyExpRangeBtn')?.addEventListener('click', () => {
+        const start = expStartEl?.value || '';
+        const end = expEndEl?.value || '';
+        if (start && end && start > end) {
+          alert('Tanggal mulai tidak boleh lebih besar dari tanggal akhir.');
+          return;
+        }
+        expFilterMode = 'range';
+        expRange = { start, end };
+        pagerState.exp = 1;
+        render();
+      });
+
+      document.getElementById('resetExpAllBtn')?.addEventListener('click', () => {
+        expFilterMode = 'all';
+        expRange = { start: '', end: '' };
+        if (expStartEl) expStartEl.value = '';
+        if (expEndEl) expEndEl.value = '';
+        pagerState.exp = 1;
+        render();
+      });
+
       searchInput.addEventListener('input', () => { pagerState.invoice = 1; render(); });
       document.getElementById('searchOrderInput')?.addEventListener('input', () => { pagerState.pesanan = 1; render(); });
-      rBulan.addEventListener('change', render); rTahun.addEventListener('input', render);
+      rBulan.addEventListener('change', render);
+      rTahun.addEventListener('input', render);
       syncBtn.addEventListener('click', () => loadData(false));
 
       if ('serviceWorker' in navigator) {
