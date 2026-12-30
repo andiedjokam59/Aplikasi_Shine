@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SHINE Screen Printing — Dashboard</title>
-    <meta name="theme-color" content="#00a885" />
+    <meta name="theme-color" content="#0f4c81" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" type="image/jpeg" sizes="192x192" href="./icon.jpeg" />
@@ -38,27 +38,27 @@
         --line: #e2e8f0;
         --line-strong: #cbd5e1;
 
-        /* Majoo Brand Colors */
-        --accent: #00a885;
-        --accent-hover: #008f71;
-        --accent-soft: #e6f7f3;
-        --accent-border: #b3e8dc;
-        --danger: #ef4444;
+        /* SHINE Brand Colors */
+        --accent: #0f4c81;
+        --accent-hover: #0b3a63;
+        --accent-soft: #e8f1f8;
+        --accent-border: #bdd6ea;
+        --danger: #dc2626;
         --danger-soft: #fef2f2;
-        --success: #00a885;
-        --success-soft: #e6f7f3;
-        --amber: #f59e0b;
+        --success: #0f766e;
+        --success-soft: #e6f5f3;
+        --amber: #d97706;
         --amber-soft: #fffbeb;
-        --info: #3b82f6;
+        --info: #2563eb;
         --info-soft: #eff6ff;
 
-        /* Elevation Ala Majoo (Flat-Modern, bukan Clay/Neumorphic) */
+        /* Elevation Flat-Modern */
         --clay-out: 0 2px 10px rgba(15, 23, 42, 0.04);
         --clay-in: none;
-        --btn-out: 0 2px 6px rgba(0, 168, 133, 0.18);
+        --btn-out: 0 2px 8px rgba(15, 76, 129, 0.22);
         --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
 
-        --c-teal: #e6f7f3;
+        --c-teal: #e8f1f8;
         --c-ice: #eff6ff;
         --c-lav: #f3e8ff;
         --c-sage: #fef3c7;
@@ -78,14 +78,14 @@
         --line: #334155;
         --line-strong: #475569;
 
-        --accent: #00c49a;
-        --accent-hover: #00a885;
-        --accent-soft: rgba(0, 196, 154, 0.14);
-        --accent-border: rgba(0, 196, 154, 0.35);
+        --accent: #60a5fa;
+        --accent-hover: #3b82f6;
+        --accent-soft: rgba(96, 165, 250, 0.15);
+        --accent-border: rgba(96, 165, 250, 0.38);
         --danger: #f87171;
         --danger-soft: rgba(248, 113, 113, 0.14);
-        --success: #00c49a;
-        --success-soft: rgba(0, 196, 154, 0.14);
+        --success: #2dd4bf;
+        --success-soft: rgba(45, 212, 191, 0.14);
         --amber: #fbbf24;
         --amber-soft: rgba(251, 191, 36, 0.14);
         --info: #60a5fa;
@@ -396,9 +396,9 @@
         align-items: center;
         padding: 20px 24px;
         border-radius: 14px;
-        background: linear-gradient(125deg, #00a885 0%, #008267 100%);
+        background: linear-gradient(125deg, #0f4c81 0%, #0b2e4d 100%);
         color: #ffffff;
-        box-shadow: 0 4px 14px rgba(0, 168, 133, 0.22);
+        box-shadow: 0 4px 14px rgba(15, 76, 129, 0.25);
         border: 0;
       }
       .banner::before {
@@ -421,20 +421,20 @@
         border-radius: inherit;
         background: linear-gradient(
           90deg,
-          rgba(0, 130, 103, 0.90) 0%,
-          rgba(0, 130, 103, 0.72) 55%,
-          rgba(0, 130, 103, 0.40) 100%
+          rgba(11, 46, 77, 0.90) 0%,
+          rgba(11, 46, 77, 0.72) 55%,
+          rgba(11, 46, 77, 0.40) 100%
         );
       }
       .banner > * { position: relative; z-index: 1; }
       .banner .clay-btn.primary {
         background: #ffffff;
-        color: #008f71;
+        color: #0f4c81;
         border-color: #ffffff;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
       }
       .banner .clay-btn.primary:hover {
-        background: #f0fdf9;
+        background: #eff6ff;
       }
       .banner-bg-toolbar {
         display: inline-flex;
@@ -728,19 +728,52 @@
           flex-direction: row !important;
           align-items: center !important;
           justify-content: space-between;
+          flex-wrap: nowrap !important;
           gap: 16px;
+          padding: 14px 18px;
+          width: 100%;
         }
         #pesananList .row-left,
         #orderList .row-left {
+          flex: 1 1 auto !important;
+          min-width: 0;
+          flex-wrap: nowrap !important;
+          align-items: center !important;
+        }
+        #pesananList .row-left > div,
+        #orderList .row-left > div {
           flex: 1 1 auto;
           min-width: 0;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        #pesananList .row-left > div br,
+        #orderList .row-left > div br {
+          display: none;
+        }
+        #pesananList .row-left > div > div:last-child,
+        #orderList .row-left > div > div:last-child {
+          margin-top: 0 !important;
+          flex-wrap: nowrap !important;
+          flex: 0 0 auto;
+        }
+        #orderList .row-left {
+          flex-wrap: nowrap !important;
+          align-items: center !important;
         }
         #pesananList .row > div:last-child,
         #orderList .row > div:last-child {
           margin-top: 0 !important;
           flex: 0 0 auto;
+          display: flex;
+          align-items: center;
           justify-content: flex-end;
           flex-wrap: nowrap;
+          gap: 8px;
         }
       }
 
@@ -1230,10 +1263,6 @@
               </div>
 
               <div style="margin-top:10px;">
-                <div class="muted" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <span>Jumlah Per Size — <strong>Total Qty: <span id="iQtyTotal">0</span> pcs</strong></span>
-                  <span style="color:var(--ink);">Subtotal Item: <strong id="iSubtotalPreview">Rp 0</strong></span>
-                </div>
                 <div class="size-grid-mobile" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px;">
                   <label>XS <input class="sz-inp" data-size="XS" type="number" min="0" value="0" /></label>
                   <label>S <input class="sz-inp" data-size="S" type="number" min="0" value="0" /></label>
@@ -1244,6 +1273,12 @@
                   <label class="sz-adult-only">XXXL (+4k) <input class="sz-inp" data-size="XXXL" type="number" min="0" value="0" /></label>
                   <label class="sz-adult-only">4XL (+8k) <input class="sz-inp" data-size="4XL" type="number" min="0" value="0" /></label>
                   <label class="sz-adult-only">5XL (+8k) <input class="sz-inp" data-size="5XL" type="number" min="0" value="0" /></label>
+                </div>
+                <div class="muted" style="margin-top:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span>Jumlah Per Size — <strong>Total Qty: <span id="iQtyTotal">0</span> pcs</strong></span>
+                </div>
+                <div style="padding:8px 12px;border-radius:8px;background:var(--surface-hi);border:1px solid var(--line);font-size:0.86rem;font-weight:700;color:var(--ink);">
+                  Subtotal Item: <strong id="iSubtotalPreview">Rp 0</strong>
                 </div>
               </div>
               </div>
@@ -1572,7 +1607,7 @@
         themeBtn.innerHTML = isDark
           ? '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>Light'
           : '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Dark';
-        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0f172a' : '#00a885');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0f172a' : '#0f4c81');
       }
       applyTheme(localStorage.getItem('konveksi_theme') || 'light');
 
@@ -2320,11 +2355,11 @@
               : `<div class="thumb" style="display:grid;place-items:center;background:var(--bg);color:var(--muted);flex:0 0 auto;"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>`
             }
             <div>
-              <strong>${esc(o.customer_name)}</strong><br>
-              <span style="color:var(--accent);font-weight:600;font-size:0.82rem;">${esc(o.spk_number)}</span><br>
-              <span class="muted">Total: <strong>${totalQty} pcs</strong> · ${items.length} jenis item</span>
-              <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${statusBadge}${deadlineBadge}${addedBadge}</div>
+              <strong style="flex:0 0 auto;">${esc(o.customer_name)}</strong>
+              <span style="color:var(--accent);font-weight:600;font-size:0.82rem;flex:0 0 auto;">${esc(o.spk_number)}</span>
+              <span class="muted" style="overflow:hidden;text-overflow:ellipsis;">Total: <strong>${totalQty} pcs</strong> · ${items.length} jenis item</span>
             </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:flex-end;flex:0 0 auto;">${statusBadge}${deadlineBadge}${addedBadge}</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
             <button class="clay-btn sm primary" type="button" title="Rincian Daftar Potong" onclick="window.bukaRincianPotong('${o.id}')" style="width:34px;height:34px;padding:0;border-radius:8px;justify-content:center;">
@@ -2353,9 +2388,9 @@
         return `<div class="row ${isLunas ? 'nota-lunas' : 'nota-belum'}" style="flex-direction:column;align-items:stretch;">
           <div class="row-left" style="justify-content:space-between;align-items:flex-start;width:100%;flex-wrap:wrap;gap:8px;">
             <div style="min-width:0;flex:1 1 200px;">
-              <strong>${esc(o.customer_name)}</strong><br>
-              <span style="color:var(--accent);font-weight:600;font-size:0.82rem;">${esc(o.spk_number)}</span><br>
-              <span class="muted">${totalQty} pcs · Total ${fmt(total)} · <span style="color:var(--success);font-weight:700;">DP ${fmt(paid)}</span></span>
+              <strong style="flex:0 0 auto;">${esc(o.customer_name)}</strong>
+              <span style="color:var(--accent);font-weight:600;font-size:0.82rem;flex:0 0 auto;">${esc(o.spk_number)}</span>
+              <span class="muted" style="overflow:hidden;text-overflow:ellipsis;">${totalQty} pcs · Total ${fmt(total)} · <span style="color:var(--success);font-weight:700;">DP ${fmt(paid)}</span></span>
             </div>
             <span class="pay-pill ${isLunas ? 'lunas' : 'belum'}" style="flex:0 0 auto;">${isLunas ? 'LUNAS' : `Sisa ${fmt(sisa)}`}</span>
           </div>
@@ -3356,6 +3391,44 @@
         }
         openModalAnim(rekapDetailModal, 'flex');
       };
+	  
+	  async function translateToId(text) {
+        const q = encodeURIComponent(text);
+        try {
+          const r1 = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=id&dt=t&q=${q}`);
+          if (r1.ok) {
+            const j1 = await r1.json();
+            const out = (j1?.[0] || []).map((seg) => seg?.[0] || '').join('').trim();
+            if (out) return out;
+          }
+        } catch (_) {}
+        try {
+          const r2 = await fetch(`https://api.mymemory.translated.net/get?q=${q}&langpair=en|id`);
+          if (r2.ok) {
+            const j2 = await r2.json();
+            const out = String(j2?.responseData?.translatedText || '').trim();
+            if (out) return out;
+          }
+        } catch (_) {}
+        return '';
+      }
+
+      async function loadOnlineMotivation() {
+        const titleEl = document.getElementById('bannerQuoteTitle');
+        const descEl = document.getElementById('bannerQuoteDesc');
+        if (!titleEl || !descEl) return;
+        try {
+          const res = await fetch(`https://dummyjson.com/quotes/random?_t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data?.quote) return;
+          const idQuote = await translateToId(data.quote);
+          if (!idQuote) return;
+          titleEl.textContent = `"${idQuote}"`;
+          descEl.textContent = `${data.author || 'SHINE Screen Printing'} · Fokus jahit, sablon presisi, dan tepat waktu.`;
+        } catch (_) {}
+      }
+      loadOnlineMotivation();
 
       loadCache();
       render();
