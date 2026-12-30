@@ -1793,7 +1793,26 @@
             try {
               let res = null;
               if (op.table === 'orders_mvp' && op.action === 'insert') {
-                res = await withTimeout(supabase.from('orders_mvp').insert(op.payload), 8000);
+                const payloadToSend = { ...op.payload };
+                if (op.pendingDesign?.dataUrl && op.pendingDesign?.path) {
+                  const blob = dataUrlToBlob(op.pendingDesign.dataUrl, op.pendingDesign.contentType);
+                  if (blob) {
+                    const up = await withTimeout(
+                      supabase.storage.from('designs').upload(op.pendingDesign.path, blob, {
+                        upsert: true,
+                        contentType: op.pendingDesign.contentType || 'image/webp',
+                      }),
+                      8000
+                    );
+                    if (up.error) { remaining.push(op); continue; }
+                    payloadToSend.design_url = supabase.storage.from('designs').getPublicUrl(op.pendingDesign.path).data.publicUrl;
+                  }
+                }
+                res = await withTimeout(supabase.from('orders_mvp').insert(payloadToSend).select().single(), 8000);
+                if (!res?.error && res?.data && op.localId) {
+                  orders = orders.map((x) => (x.id === op.localId ? res.data : x));
+                  saveCache();
+                }
               } else if (op.table === 'orders_mvp' && op.action === 'update') {
                 res = await withTimeout(supabase.from('orders_mvp').update(op.patch).eq('id', op.id), 8000);
               } else if (op.table === 'orders_mvp' && op.action === 'delete') {
@@ -2981,12 +3000,26 @@
         saveCache(); render();
         setBusy(true, 'Menghapus...');
         try {
+          const isLocalOnly = String(id).startsWith('tmp-ord-');
           const storagePath = target?.design_url ? extractDesignStoragePath(target.design_url) : null;
+
+          if (isLocalOnly) {
+            const q = loadOfflineQueue().filter((op) => !(op.table === 'orders_mvp' && op.localId === id));
+            saveOfflineQueue(q);
+            return;
+          }
+
           const [dbRes] = await Promise.all([
             supabase.from('orders_mvp').delete().eq('id', id),
             storagePath ? supabase.storage.from('designs').remove([storagePath]) : Promise.resolve(),
           ]);
-          if (dbRes.error) { orders = prevOrders; saveCache(); render(); alert(`Gagal hapus pesanan: ${dbRes.error.message}`); }
+          if (dbRes.error) {
+            if (!navigator.onLine) {
+              enqueueOfflineOp({ table: 'orders_mvp', action: 'delete', id });
+              return;
+            }
+            orders = prevOrders; saveCache(); render(); alert(`Gagal hapus pesanan: ${dbRes.error.message}`);
+          }
         } finally { setBusy(false); }
       };
 
@@ -3299,6 +3332,25 @@
           item_spec: JSON.stringify(parsedLines), qty: totalQty, unit_price: totalQty ? Math.round(totalAmt / totalQty) : 0,
           paid_amount: parseRupiahInput(editPaid.value), design_url: designUrl,
         };
+        if (String(id).startsWith('tmp-ord-')) {
+          const q = loadOfflineQueue().map((op) =>
+            op.table === 'orders_mvp' && op.action === 'insert' && op.localId === id
+              ? { ...op, payload: { ...op.payload, ...patch } }
+              : op
+          );
+          saveOfflineQueue(q);
+          orders = orders.map((o) => (o.id === id ? { ...o, ...patch } : o));
+          saveCache(); render(); closeEditOrder();
+          return;
+        }
+
+        if (!navigator.onLine) {
+          enqueueOfflineOp({ table: 'orders_mvp', action: 'update', id, patch });
+          orders = orders.map((o) => (o.id === id ? { ...o, ...patch } : o));
+          saveCache(); render(); closeEditOrder();
+          return;
+        }
+
         const { error } = await supabase.from('orders_mvp').update(patch).eq('id', id);
         if (error) { editOrderMsg.textContent = `Gagal update: ${error.message}`; return; }
         orders = orders.map((o) => (o.id === id ? { ...o, ...patch } : o));
@@ -3635,20 +3687,42 @@
         window.print();
       });
 
+      function blobToDataUrl(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      function dataUrlToBlob(dataUrl, fallbackType = 'image/webp') {
+        const [head, base64] = String(dataUrl || '').split(',');
+        if (!base64) return null;
+        const mime = (head.match(/data:([^;]+)/)?.[1]) || fallbackType;
+        const bin = atob(base64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: mime });
+      }
+
+      function resetOrderFormState(savedSpk) {
+        msg.textContent = `Tersimpan: ${savedSpk}`;
+        nama.value = ''; wa.value = ''; dp.value = '0'; itemNote.value = '';
+        const dlInp = document.getElementById('orderDeadline'); if (dlInp) dlInp.value = '';
+        localStorage.removeItem('shine_sticky_item_note');
+        addonChecks.forEach((c) => { c.checked = false; });
+        poloAddonChecks.forEach((c) => { c.checked = false; });
+        draftItems = []; renderDraft(); syncItemBuilderUI();
+        designFile.value = ''; designPreview.style.display = 'none';
+        spk.value = generateNextSpk(orders); render();
+      }
+
       orderForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!draftItems.length) { msg.textContent = 'Tambahkan minimal 1 baris item ke daftar nota dulu.'; return; }
         msg.textContent = 'Menyimpan pesanan...'; setBusy(true, 'Menyimpan...');
         try {
-          let designUrl = null;
-          const file = designFile.files?.[0] || null;
-          if (file) {
-            const compressed = await compressDesignImage(file);
-            const path = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${compressed.ext}`;
-            const up = await supabase.storage.from('designs').upload(path, compressed.blob, { upsert: true, contentType: compressed.contentType });
-            if (up.error) { msg.textContent = `Upload desain gagal: ${up.error.message}`; return; }
-            designUrl = supabase.storage.from('designs').getPublicUrl(path).data.publicUrl;
-          }
           const normalizedDraftItems = draftItems.map((it) => {
             const initMap = {};
             for (const sp of extractSizePairs(it)) { const sz = String(sp.size || '').trim().toUpperCase(); initMap[sz] = (initMap[sz] || 0) + (Number(sp.qty) || 0); }
@@ -3656,21 +3730,91 @@
           });
           const totalQty = normalizedDraftItems.reduce((s, x) => s + Number(x.qty || 0), 0);
           const totalAmt = normalizedDraftItems.reduce((s, x) => s + Number(x.subtotal || 0), 0);
+          const localId = `tmp-ord-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+          const nowIso = new Date().toISOString();
+
+          let designUrl = null;
+          let pendingDesign = null;
+          const file = designFile.files?.[0] || null;
+          if (file) {
+            const compressed = await compressDesignImage(file);
+            const path = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${compressed.ext}`;
+            if (navigator.onLine) {
+              try {
+                const up = await withTimeout(
+                  supabase.storage.from('designs').upload(path, compressed.blob, { upsert: true, contentType: compressed.contentType }),
+                  8000
+                );
+                if (!up.error) {
+                  designUrl = supabase.storage.from('designs').getPublicUrl(path).data.publicUrl;
+                } else {
+                  pendingDesign = { path, contentType: compressed.contentType, dataUrl: await blobToDataUrl(compressed.blob) };
+                  designUrl = pendingDesign.dataUrl;
+                }
+              } catch (_) {
+                pendingDesign = { path, contentType: compressed.contentType, dataUrl: await blobToDataUrl(compressed.blob) };
+                designUrl = pendingDesign.dataUrl;
+              }
+            } else {
+              pendingDesign = { path, contentType: compressed.contentType, dataUrl: await blobToDataUrl(compressed.blob) };
+              designUrl = pendingDesign.dataUrl;
+            }
+          }
+
           const payload = {
-            spk_number: spk.value.trim() || generateNextSpk(orders), customer_name: toTitleCase(nama.value), customer_phone: wa.value.trim(),
-            item_spec: JSON.stringify(normalizedDraftItems), qty: totalQty, unit_price: totalQty ? Math.round(totalAmt / totalQty) : 0,
-            paid_amount: parseRupiahInput(dp.value), design_status: 'Disetujui', design_url: designUrl,
-            deadline: document.getElementById('orderDeadline')?.value || null, cut_checks: {},
+            spk_number: spk.value.trim() || generateNextSpk(orders),
+            customer_name: toTitleCase(nama.value),
+            customer_phone: wa.value.trim(),
+            item_spec: JSON.stringify(normalizedDraftItems),
+            qty: totalQty,
+            unit_price: totalQty ? Math.round(totalAmt / totalQty) : 0,
+            paid_amount: parseRupiahInput(dp.value),
+            design_status: 'Disetujui',
+            design_url: pendingDesign ? null : designUrl,
+            deadline: document.getElementById('orderDeadline')?.value || null,
+            cut_checks: {},
           };
-          const { data, error } = await supabase.from('orders_mvp').insert(payload).select().single();
-          if (error) { msg.textContent = `Gagal simpan: ${error.message}`; return; }
-          orders = [data, ...orders]; saveCache(); msg.textContent = `Tersimpan: ${payload.spk_number}`;
-          nama.value = ''; wa.value = ''; dp.value = '0'; itemNote.value = '';
-          const dlInp = document.getElementById('orderDeadline'); if (dlInp) dlInp.value = '';
-          localStorage.removeItem('shine_sticky_item_note');
-          addonChecks.forEach((c) => { c.checked = false; }); poloAddonChecks.forEach((c) => { c.checked = false; });
-          draftItems = []; renderDraft(); syncItemBuilderUI(); designFile.value = ''; designPreview.style.display = 'none';
-          spk.value = generateNextSpk(orders); render();
+
+          const localRow = { id: localId, created_at: nowIso, ...payload, design_url: designUrl };
+
+          if (!navigator.onLine || pendingDesign) {
+            orders = [localRow, ...orders];
+            saveCache();
+            enqueueOfflineOp({
+              table: 'orders_mvp',
+              action: 'insert',
+              localId,
+              payload,
+              pendingDesign,
+            });
+            resetOrderFormState(payload.spk_number);
+            msg.textContent = `Tersimpan offline (antrean sync): ${payload.spk_number}`;
+            return;
+          }
+
+          try {
+            const { data, error } = await withTimeout(
+              supabase.from('orders_mvp').insert(payload).select().single(),
+              8000
+            );
+            if (error) {
+              orders = [localRow, ...orders];
+              saveCache();
+              enqueueOfflineOp({ table: 'orders_mvp', action: 'insert', localId, payload });
+              resetOrderFormState(payload.spk_number);
+              msg.textContent = `Disimpan ke antrean offline: ${payload.spk_number}`;
+              return;
+            }
+            orders = [data, ...orders];
+            saveCache();
+            resetOrderFormState(payload.spk_number);
+          } catch (_) {
+            orders = [localRow, ...orders];
+            saveCache();
+            enqueueOfflineOp({ table: 'orders_mvp', action: 'insert', localId, payload });
+            resetOrderFormState(payload.spk_number);
+            msg.textContent = `Disimpan ke antrean offline: ${payload.spk_number}`;
+          }
         } finally { setBusy(false); }
       });
 
