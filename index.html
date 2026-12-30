@@ -1003,6 +1003,30 @@
       table.cut-tbl td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
       .cut-mobile-pills { display: none; }
       .cut-note-mobile { display: none; }
+      .cut-size-qty-mobile { display: none; }
+      .cut-size-head { display: block; }
+      .cut-group-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+      .cut-group-meta { min-width: 0; }
+      .cut-group-title { font-weight: 700; font-size: 0.86rem; }
+      .cut-group-sub { font-size: 0.72rem; }
+      .cut-group-badge {
+        flex: 0 0 auto;
+        font-size: 0.78rem;
+        font-weight: 800;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--surface-hi);
+        border: 1px solid var(--line);
+        white-space: nowrap;
+      }
 
       @media (max-width: 639px) {
         #cutDetailModal {
@@ -1081,23 +1105,69 @@
           border: 1px solid var(--line);
           white-space: nowrap;
         }
+        table.cut-tbl tr {
+          padding: 10px 12px;
+          border-bottom: 1px solid var(--line);
+        }
+        table.cut-tbl td.cut-col-size {
+          display: block;
+          width: 100%;
+          padding: 0;
+          border: 0;
+        }
+        table.cut-tbl td.cut-col-qty {
+          display: none;
+        }
+        .cut-size-head {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        .cut-size-qty-mobile {
+          display: inline-block;
+          font-weight: 800;
+          font-size: 0.84rem;
+          white-space: nowrap;
+        }
         .cut-mobile-pills {
-          display: grid;
+          display: grid !important;
           grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 7px;
+          gap: 8px;
           margin-top: 8px;
-          clear: both;
         }
         .cut-pill-btn {
-          min-height: 38px;
-          padding: 6px 8px;
+          display: flex !important;
+          flex-direction: row !important;
+          align-items: center !important;
+          justify-content: center !important;
+          gap: 7px;
+          width: 100%;
+          min-height: 36px;
+          padding: 6px 10px;
           border-radius: 8px;
-          font-size: 0.76rem;
+          font-size: 0.8rem;
+          line-height: 1;
+          white-space: nowrap;
+        }
+        .cut-pill-btn input[type="checkbox"] {
+          width: 15px !important;
+          height: 15px !important;
+          min-height: 15px !important;
+          margin: 0 !important;
+          flex: 0 0 auto;
+        }
+        .cut-note-mobile {
+          display: block;
+          margin-top: 7px;
         }
         .cut-note-mobile input {
-          min-height: 36px !important;
-          padding: 6px 10px !important;
+          width: 100%;
+          min-height: 34px !important;
+          height: 34px !important;
+          padding: 5px 10px !important;
           font-size: 0.82rem !important;
+          border-radius: 8px !important;
         }
         #cutDetailFooter {
           flex: 0 0 auto;
@@ -3317,11 +3387,16 @@
 
             return `<tr style="background:${isAllDone ? 'var(--success-soft)' : 'transparent'};">
               <td class="cut-col-size">
-                <strong>${esc(s.size)}</strong> ${isAllDone ? `<span style="color:var(--success);font-weight:800;">✓</span>` : ''}
-                ${sleeveBreak ? `<div class="muted" style="font-size:0.7rem;">${sleeveBreak}</div>` : ''}
-                <div class="cut-mobile-pills">
-                  <label class="cut-pill-btn ${isBodyDone ? 'is-done' : ''}"><input type="checkbox" ${isBodyDone ? 'checked' : ''} data-order="${esc(o.id)}" data-key="${encodeURIComponent(bodyKey)}" onchange="window.toggleCutCheck(this.dataset.order,decodeURIComponent(this.dataset.key),this.checked)" />${g.isNonKaos ? (isBodyDone ? 'Selesai' : 'Belum Selesai') : 'Body'}</label>
-                  ${!g.isNonKaos ? `<label class="cut-pill-btn ${isSleeveDone ? 'is-done' : ''}"><input type="checkbox" ${isSleeveDone ? 'checked' : ''} data-order="${esc(o.id)}" data-key="${encodeURIComponent(sleeveKey)}" onchange="window.toggleCutCheck(this.dataset.order,decodeURIComponent(this.dataset.key),this.checked)" />Lengan</label>` : ''}
+                <div class="cut-size-head">
+                  <div>
+                    <strong>${esc(s.size)}</strong> ${isAllDone ? `<span style="color:var(--success);font-weight:800;">✓</span>` : ''}
+                    ${sleeveBreak ? `<div class="muted" style="font-size:0.71rem;">${sleeveBreak}</div>` : ''}
+                  </div>
+                  <span class="cut-size-qty-mobile">${s.qty} pcs</span>
+                </div>
+                <div class="cut-mobile-pills" style="${g.isNonKaos ? 'grid-template-columns:minmax(0,1fr);' : ''}">
+                  <label class="cut-pill-btn ${isBodyDone ? 'is-done' : ''}"><input type="checkbox" ${isBodyDone ? 'checked' : ''} data-order="${esc(o.id)}" data-key="${encodeURIComponent(bodyKey)}" onchange="window.toggleCutCheck(this.dataset.order,decodeURIComponent(this.dataset.key),this.checked)" /><span>${g.isNonKaos ? (isBodyDone ? 'Selesai' : 'Belum Selesai') : 'Body'}</span></label>
+                  ${!g.isNonKaos ? `<label class="cut-pill-btn ${isSleeveDone ? 'is-done' : ''}"><input type="checkbox" ${isSleeveDone ? 'checked' : ''} data-order="${esc(o.id)}" data-key="${encodeURIComponent(sleeveKey)}" onchange="window.toggleCutCheck(this.dataset.order,decodeURIComponent(this.dataset.key),this.checked)" /><span>Lengan</span></label>` : ''}
                 </div>
                 <div class="cut-note-mobile"><input type="text" value="${esc(noteVal)}" placeholder="Catatan potong..." data-order="${esc(o.id)}" data-key="${encodeURIComponent(noteKey)}" oninput="window.updateCutNote(this.dataset.order,decodeURIComponent(this.dataset.key),this.value)" /></div>
               </td>
