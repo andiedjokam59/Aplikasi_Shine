@@ -1,5 +1,6 @@
 // Naikkan angka versi ini bila ingin memaksa pembersihan cache lama secara instan
-const CACHE_NAME = 'shine-pwa-v3';
+const CACHE_NAME = 'shine-pwa-v4';
+const NETWORK_TIMEOUT_MS = 3500;
 
 const APP_SHELL = [
   './',
@@ -14,7 +15,6 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      // Pakai allSettled supaya 1 file yang belum ada tidak menggagalkan seluruh SW
       Promise.allSettled(APP_SHELL.map((url) => cache.add(url)))
     )
   );
@@ -35,7 +35,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: selalu utamakan jaringan (Network-First) agar deploy baru langsung tampil di HP
+// Fetch: tangani origin sendiri (dengan timeout saat sinyal lemah) & fallback CDN saat offline
 self.addEventListener('fetch', (event) => {
   const req = event.request;
 
@@ -44,20 +44,57 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.hostname.includes('supabase.co')) return;
 
-  // Untuk file lokal / origin yang sama: Network-First, fallback ke cache saat offline
+  // Untuk file lokal / origin yang sama
   if (url.origin === self.location.origin) {
+    const isStaticAsset = /\.(png|jpe?g|webp|svg|ico|webmanifest|css|js)$/i.test(url.pathname);
+
     event.respondWith(
-      fetch(req, { cache: 'no-cache' })
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() =>
-          caches.match(req).then((cached) => cached || caches.match('./index.html'))
-        )
+      caches.match(req).then((cached) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), NETWORK_TIMEOUT_MS);
+
+        const networkFetch = fetch(req, { cache: 'no-cache', signal: controller.signal })
+          .then((res) => {
+            clearTimeout(timer);
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            }
+            return res;
+          })
+          .catch(() => {
+            clearTimeout(timer);
+            return cached || caches.match('./index.html');
+          });
+
+        // Aset gambar/manifest/ikon: pakai cache dulu bila ada, tetap refresh di latar
+        if (isStaticAsset && cached) {
+          networkFetch.catch(() => {});
+          return cached;
+        }
+
+        // Halaman / dokumen: Network-First dengan timeout, fallback ke cache saat offline/lemah
+        return networkFetch;
+      })
+    );
+    return;
+  }
+
+  // Aset CDN pihak ketiga (font / html2canvas): cache-first ringan saat offline
+  if (req.destination === 'style' || req.destination === 'script' || req.destination === 'font') {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req)
+          .then((res) => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            }
+            return res;
+          })
+          .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
+      })
     );
   }
 });

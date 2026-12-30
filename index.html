@@ -1177,9 +1177,10 @@
         table.cut-tbl tbody, table.cut-tbl tr { display: block; width: 100%; }
         table.cut-tbl tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
         table.cut-tbl tr:last-child { border-bottom: 0; }
-        table.cut-tbl td.cut-col-check, table.cut-tbl td.cut-col-note { display: none; }
-        table.cut-tbl td.cut-col-size, table.cut-tbl td.cut-col-qty { display: inline-block; padding: 0; border: 0; vertical-align: middle; }
-        table.cut-tbl td.cut-col-qty { float: right; font-size: 0.84rem; }
+        table.cut-tbl td.cut-col-check,
+        table.cut-tbl td.cut-col-note,
+        table.cut-tbl td.cut-col-qty { display: none !important; }
+        table.cut-tbl td.cut-col-size { display: block; width: 100%; padding: 0; border: 0; }
         .cut-mobile-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 9px; clear: both; }
         .cut-pill-btn {
           display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -1755,6 +1756,69 @@
 
       const CACHE_ORDERS_KEY = 'shine_cache_orders_v1';
       const CACHE_EXPENSES_KEY = 'shine_cache_expenses_v1';
+      const OFFLINE_QUEUE_KEY = 'shine_offline_queue_v1';
+      let isFlushingQueue = false;
+
+      function loadOfflineQueue() {
+        try {
+          const q = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+          return Array.isArray(q) ? q : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveOfflineQueue(queue) {
+        try {
+          localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
+        } catch (_) {}
+      }
+
+      function enqueueOfflineOp(op) {
+        const queue = loadOfflineQueue();
+        queue.push({ ...op, queuedAt: Date.now() });
+        saveOfflineQueue(queue);
+        const dbStateEl = document.getElementById('dbState');
+        if (dbStateEl) dbStateEl.textContent = `Offline (${queue.length} antrean)`;
+      }
+
+      async function flushOfflineQueue() {
+        if (isFlushingQueue || !navigator.onLine) return;
+        const queue = loadOfflineQueue();
+        if (!queue.length) return;
+        isFlushingQueue = true;
+        const remaining = [];
+        try {
+          for (const op of queue) {
+            try {
+              let res = null;
+              if (op.table === 'orders_mvp' && op.action === 'insert') {
+                res = await withTimeout(supabase.from('orders_mvp').insert(op.payload), 8000);
+              } else if (op.table === 'orders_mvp' && op.action === 'update') {
+                res = await withTimeout(supabase.from('orders_mvp').update(op.patch).eq('id', op.id), 8000);
+              } else if (op.table === 'orders_mvp' && op.action === 'delete') {
+                res = await withTimeout(supabase.from('orders_mvp').delete().eq('id', op.id), 8000);
+              } else if (op.table === 'expenses_mvp' && op.action === 'insert') {
+                res = await withTimeout(supabase.from('expenses_mvp').insert(op.payload), 8000);
+              } else if (op.table === 'expenses_mvp' && op.action === 'update') {
+                res = await withTimeout(supabase.from('expenses_mvp').update(op.patch).eq('id', op.id), 8000);
+              } else if (op.table === 'expenses_mvp' && op.action === 'delete') {
+                res = await withTimeout(supabase.from('expenses_mvp').delete().eq('id', op.id), 8000);
+              }
+              if (res?.error) remaining.push(op);
+            } catch (_) {
+              remaining.push(op);
+            }
+          }
+        } finally {
+          saveOfflineQueue(remaining);
+          isFlushingQueue = false;
+        }
+      }
+
+      window.addEventListener('online', () => {
+        loadData(false);
+      });
 
       const PAGE_TITLES = {
         ringkasan: 'Dashboard SHINE',
@@ -2450,21 +2514,42 @@
         return decodeURIComponent(publicUrl.slice(idx + marker.length).split('?')[0]);
       }
 
+      const withTimeout = (promise, ms = 7000) =>
+        Promise.race([
+          promise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), ms)),
+        ]);
+
       async function loadData(silent = false) {
         const dbStateEl = document.getElementById('dbState');
-        if (dbStateEl && !silent) dbStateEl.textContent = 'Mengambil data...';
+        if (orders.length || expenses.length) render();
+
+        if (!navigator.onLine) {
+          if (dbStateEl) dbStateEl.textContent = 'Offline (Cache)';
+          return;
+        }
+
+        if (dbStateEl && !silent) dbStateEl.textContent = 'Sinkron...';
         if (!silent) setBusy(true, 'Sync data...');
         try {
-          const [o, ex] = await Promise.all([
-            supabase.from('orders_mvp').select('id,spk_number,customer_name,customer_phone,item_spec,qty,unit_price,paid_amount,design_url,created_at,cut_checks,deadline').order('created_at', { ascending: false }).limit(500),
-            supabase.from('expenses_mvp').select('id,expense_date,category,notes,amount').order('expense_date', { ascending: false }).limit(500),
-          ]);
-          if (dbStateEl) dbStateEl.textContent = o.error ? 'Cek tabel' : 'Terhubung';
-          if (!o.error) orders = o.data || [];
-          if (!ex.error) expenses = ex.data || [];
+          await flushOfflineQueue();
+          const [o, ex] = await withTimeout(Promise.all([
+            supabase.from('orders_mvp').select('id,spk_number,customer_name,customer_phone,item_spec,qty,unit_price,paid_amount,design_url,created_at,cut_checks,deadline').order('created_at', { ascending: false }).limit(250),
+            supabase.from('expenses_mvp').select('id,expense_date,category,notes,amount').order('expense_date', { ascending: false }).limit(250),
+          ]), 7000);
+
+          if (o.error || ex.error) {
+            if (dbStateEl) dbStateEl.textContent = 'Sinyal lemah (Cache)';
+            return;
+          }
+          orders = o.data || [];
+          expenses = ex.data || [];
           saveCache();
+          if (dbStateEl) dbStateEl.textContent = 'Terhubung';
           if (!nama.value.trim() && !draftItems.length) spk.value = generateNextSpk(orders);
           render();
+        } catch (_) {
+          if (dbStateEl) dbStateEl.textContent = 'Timeout (Cache)';
         } finally {
           if (!silent) setBusy(false);
         }
@@ -3594,9 +3679,22 @@
         const payload = { expense_date: eTgl.value, category: 'Modal/Bahan', notes: toTitleCase(eKet.value), amount: parseRupiahInput(eNominal.value) };
         const tempId = `tmp-${Date.now()}`, prevExpenses = expenses;
         expenses = [{ id: tempId, ...payload }, ...expenses]; saveCache(); render(); eKet.value = ''; eNominal.value = '';
-        const { data, error } = await supabase.from('expenses_mvp').insert(payload).select().single();
-        if (error) { expenses = prevExpenses; saveCache(); render(); alert(`Gagal simpan pengeluaran: ${error.message}`); return; }
-        expenses = expenses.map((x) => (x.id === tempId ? data : x)); saveCache(); render();
+        if (!navigator.onLine) {
+          enqueueOfflineOp({ table: 'expenses_mvp', action: 'insert', payload });
+          return;
+        }
+        try {
+          const { data, error } = await withTimeout(supabase.from('expenses_mvp').insert(payload).select().single(), 7000);
+          if (error) {
+            enqueueOfflineOp({ table: 'expenses_mvp', action: 'insert', payload });
+            return;
+          }
+          expenses = expenses.map((x) => (x.id === tempId ? data : x));
+          saveCache();
+          render();
+        } catch (_) {
+          enqueueOfflineOp({ table: 'expenses_mvp', action: 'insert', payload });
+        }
       });
 
       searchInput.addEventListener('input', () => { pagerState.invoice = 1; render(); });
