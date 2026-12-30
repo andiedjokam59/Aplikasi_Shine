@@ -886,6 +886,27 @@
         0% { transform: translateX(-100%); }
         100% { transform: translateX(350%); }
       }
+      .ico-spin { animation: icoSpin 0.85s linear infinite; }
+      @keyframes icoSpin { to { transform: rotate(360deg); } }
+      .is-loading-surface {
+        position: relative;
+        opacity: 0.65;
+        pointer-events: none;
+      }
+      .is-loading-surface::after {
+        content: "Memuat data...";
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--accent);
+        background: color-mix(in srgb, var(--surface-hi) 78%, transparent);
+        backdrop-filter: blur(1.5px);
+        border-radius: 10px;
+      }
 
       /* Print Nota SHINE */
       #printArea { display: none; }
@@ -1006,9 +1027,20 @@
         }
         #cutDetailModal .panel-head > div:last-child { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
         #cutDetailModal .panel-head .clay-btn { justify-content: center; min-height: 36px; }
+        #cutDetailModal .panel-head > div:first-child {
+          min-width: 0;
+          flex: 1 1 auto;
+        }
+        #cutDetailModal .panel-head > div:last-child {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 6px;
+        }
         #cutDetailSummary {
           flex: 0 0 auto;
           margin: 10px 12px 0;
+          padding: 10px 12px !important;
           border-radius: 10px;
         }
         #cutDetailBody {
@@ -1026,6 +1058,46 @@
         }
         #cutDetailBody > div {
           flex: 0 0 auto;
+        }
+        .cut-group-head {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 8px;
+          padding: 10px 12px;
+          background: var(--surface);
+          border-bottom: 1px solid var(--line);
+        }
+        .cut-group-meta { min-width: 0; flex: 1 1 auto; }
+        .cut-group-title { font-weight: 700; font-size: 0.85rem; line-height: 1.3; word-break: break-word; }
+        .cut-group-sub { font-size: 0.72rem; margin-top: 2px; line-height: 1.35; }
+        .cut-group-badge {
+          flex: 0 0 auto;
+          font-size: 0.76rem;
+          font-weight: 800;
+          padding: 3px 9px;
+          border-radius: 999px;
+          background: var(--surface-hi);
+          border: 1px solid var(--line);
+          white-space: nowrap;
+        }
+        .cut-mobile-pills {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 7px;
+          margin-top: 8px;
+          clear: both;
+        }
+        .cut-pill-btn {
+          min-height: 38px;
+          padding: 6px 8px;
+          border-radius: 8px;
+          font-size: 0.76rem;
+        }
+        .cut-note-mobile input {
+          min-height: 36px !important;
+          padding: 6px 10px !important;
+          font-size: 0.82rem !important;
         }
         #cutDetailFooter {
           flex: 0 0 auto;
@@ -1747,6 +1819,16 @@
         busyBar?.classList.toggle('active', active);
         activityPill?.classList.toggle('busy', active);
         if (activityText && active) activityText.textContent = label;
+
+        const syncIcon = syncBtn?.querySelector('svg');
+        syncIcon?.classList.toggle('ico-spin', active);
+        if (syncBtn) {
+          syncBtn.disabled = active;
+          syncBtn.style.opacity = active ? '0.7' : '';
+        }
+        ['#pesananList', '#orderList', '#expList', '#recentOrders'].forEach((sel) => {
+          document.querySelector(sel)?.classList.toggle('is-loading-surface', active && label.toLowerCase().includes('sync'));
+        });
       }
 
       const confirmModal = document.getElementById('confirmModal');
@@ -2299,13 +2381,14 @@
       }
 
       async function loadData(silent = false) {
-        if (!silent) setBusy(true, 'Sinkronisasi...');
+        const dbStateEl = document.getElementById('dbState');
+        if (dbStateEl && !silent) dbStateEl.textContent = 'Mengambil data...';
+        if (!silent) setBusy(true, 'Sync data...');
         try {
           const [o, ex] = await Promise.all([
             supabase.from('orders_mvp').select('id,spk_number,customer_name,customer_phone,item_spec,qty,unit_price,paid_amount,design_url,created_at,cut_checks,deadline').order('created_at', { ascending: false }).limit(500),
             supabase.from('expenses_mvp').select('id,expense_date,category,notes,amount').order('expense_date', { ascending: false }).limit(500),
           ]);
-          const dbStateEl = document.getElementById('dbState');
           if (dbStateEl) dbStateEl.textContent = o.error ? 'Cek tabel' : 'Terhubung';
           if (!o.error) orders = o.data || [];
           if (!ex.error) expenses = ex.data || [];
@@ -3250,9 +3333,12 @@
           }).join('');
           const headHtml = !showChecklist ? `<tr><th style="text-align:left;">Ukuran</th><th style="text-align:right;width:82px;">Qty</th></tr>` : g.isNonKaos ? `<tr><th style="text-align:left;">Item</th><th style="width:48px;">Qty</th><th style="width:64px;">Selesai</th><th style="text-align:left;">Catatan</th></tr>` : `<tr><th style="text-align:left;">Ukuran</th><th style="width:48px;">Qty</th><th style="width:54px;">Body</th><th style="width:58px;">Lengan</th><th style="text-align:left;">Catatan</th></tr>`;
           return `<div style="border-radius:10px;background:var(--surface-hi);border:1px solid var(--line);overflow:hidden;">
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--surface);border-bottom:1px solid var(--line);">
-              <div><div style="font-weight:700;font-size:0.86rem;">${gIdx + 1}. ${esc(g.polaLabel)} — ${esc(g.color)}</div><div class="muted" style="font-size:0.72rem;">${esc(g.material)}${g.sleeveSummary ? ` · ${esc(g.sleeveSummary)}` : ''}</div></div>
-              <span style="font-size:0.78rem;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--surface-hi);border:1px solid var(--line);">${g.totalQty} pcs</span>
+            <div class="cut-group-head">
+              <div class="cut-group-meta">
+                <div class="cut-group-title">${gIdx + 1}. ${esc(g.polaLabel)} — ${esc(g.color)}</div>
+                <div class="muted cut-group-sub">${esc(g.material)}${g.sleeveSummary ? ` · ${esc(g.sleeveSummary)}` : ''}</div>
+              </div>
+              <span class="cut-group-badge">${g.totalQty} pcs</span>
             </div>
             <div class="cut-table-wrap"><table class="cut-tbl"><thead>${headHtml}</thead><tbody>${rowsHtml}</tbody></table></div>
           </div>`;
@@ -3261,10 +3347,13 @@
         const pct = totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) : 0;
         const isCutDone = totalChecks > 0 && doneChecks === totalChecks;
         const barColor = isCutDone ? 'var(--success)' : (doneChecks > 0 ? 'var(--amber)' : 'var(--danger)');
-        cutDetailSummary.innerHTML = `<div style="width:100%;display:grid;gap:8px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;"><span>Total 1 Nota: <strong>${totalQty} pcs</strong></span>${showChecklist ? `<span style="font-weight:800;color:${barColor};">${doneChecks}/${totalChecks} selesai (${pct}%)</span>` : ''}</div>
-          ${showChecklist ? `<div style="width:100%;height:7px;border-radius:999px;background:var(--line);overflow:hidden;"><div style="height:100%;width:${pct}%;background:${barColor};"></div></div>` : ''}
-          ${showChecklist && estBadges.length ? `<div style="display:flex;gap:5px;flex-wrap:wrap;">${estBadges.map((b) => `<span style="padding:2px 8px;border-radius:6px;font-size:0.71rem;font-weight:700;background:var(--surface-hi);border:1px solid var(--line);">${esc(b)}</span>`).join('')}</div>` : ''}
+        cutDetailSummary.innerHTML = `<div style="width:100%;display:grid;gap:7px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.82rem;">
+            <span>Total 1 Nota: <strong>${totalQty} pcs</strong></span>
+            ${showChecklist ? `<span style="font-weight:800;color:${barColor};">${doneChecks}/${totalChecks} selesai (${pct}%)</span>` : ''}
+          </div>
+          ${showChecklist ? `<div style="width:100%;height:6px;border-radius:999px;background:var(--line);overflow:hidden;"><div style="height:100%;width:${pct}%;background:${barColor};"></div></div>` : ''}
+          ${showChecklist && estBadges.length ? `<div style="display:flex;gap:5px;flex-wrap:wrap;">${estBadges.map((b) => `<span style="padding:2px 7px;border-radius:6px;font-size:0.7rem;font-weight:700;background:var(--surface-hi);border:1px solid var(--line);line-height:1.3;">${esc(b)}</span>`).join('')}</div>` : ''}
         </div>`;
         openModalAnim(cutDetailModal, 'flex');
       };
