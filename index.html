@@ -888,9 +888,26 @@
         #editOrderModal .panel-head,
         #editExpenseModal .panel-head,
         #rekapDetailModal .panel-head {
+          display: flex !important;
           flex-direction: row !important;
+          flex-wrap: nowrap !important;
           align-items: flex-start !important;
           justify-content: space-between !important;
+          gap: 10px !important;
+        }
+        #notaDetailModal .panel-head > div:first-child,
+        #editOrderModal .panel-head > div:first-child,
+        #editExpenseModal .panel-head > div:first-child,
+        #rekapDetailModal .panel-head > div:first-child {
+          flex: 1 1 auto !important;
+          min-width: 0 !important;
+        }
+        #notaDetailModal .panel-head > button,
+        #editOrderModal .panel-head > button,
+        #editExpenseModal .panel-head > button,
+        #rekapDetailModal .panel-head > button {
+          flex: 0 0 auto !important;
+          margin-left: auto !important;
         }
         .panel-head > input { width: 100%; max-width: none !important; }
         .grid, .addon-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -1889,43 +1906,74 @@
       const closeDrawerBtn = document.getElementById('closeDrawerBtn');
 
       let suppressHistoryPush = false;
-      const mobileStack = [];
+      let ignoreNextPopState = false;
+      let pageHistory = [localStorage.getItem('konveksi_page') || 'ringkasan'];
+      const navStack = [];
 
-      function pushMobileLayer(type, closeFn) {
+      function getLayerCloseFn(type) {
+        if (type === 'drawer') return () => setDrawerOpen(false, true);
+        if (type === 'cutDetail') return () => { draftCutChecks = {}; closeCutDetail(); };
+        if (type === 'notaDetail') return () => closeNotaDetail();
+        if (type === 'editOrder') return () => closeEditOrder();
+        if (type === 'editExpense') return () => closeEditExpense();
+        if (type === 'rekapDetail') return () => closeRekapDetail();
+        if (type === 'designZoom') return () => closeDesignZoom();
+        return null;
+      }
+
+      function getOpenLayerType() {
+        const order = [
+          ['designZoomModal', 'designZoom'],
+          ['editExpenseModal', 'editExpense'],
+          ['editOrderModal', 'editOrder'],
+          ['notaDetailModal', 'notaDetail'],
+          ['cutDetailModal', 'cutDetail'],
+          ['rekapDetailModal', 'rekapDetail'],
+        ];
+        for (const [id, type] of order) {
+          const el = document.getElementById(id);
+          if (el && (el.classList.contains('is-open') || el.style.display === 'flex')) return type;
+        }
+        if (railDrawer?.classList.contains('open')) return 'drawer';
+        return null;
+      }
+
+      function pushNavLayer(type, closeFn) {
         if (suppressHistoryPush) return;
-        mobileStack.push({ type, closeFn });
+        const depth = navStack.length + 1;
+        const page = localStorage.getItem('konveksi_page') || 'ringkasan';
+        navStack.push({ type, closeFn, depth });
         try {
-          history.pushState({ shineLayer: type, idx: mobileStack.length }, '', location.href);
+          history.pushState({ shineKind: 'layer', shineLayer: type, shinePage: page, depth }, '', location.href);
         } catch (_) {}
       }
 
-      function popMatchingLayer(type) {
-        const idx = mobileStack.map((x) => x.type).lastIndexOf(type);
-        if (idx !== -1) mobileStack.splice(idx, 1);
+      function syncNavStackAfterClose(type) {
+        const idx = navStack.map((x) => x.type).lastIndexOf(type);
+        if (idx === -1) return false;
+        navStack.splice(idx, 1);
+        if (history.state?.shineKind === 'layer' && history.state?.shineLayer === type) {
+          ignoreNextPopState = true;
+          try { history.back(); } catch (_) { ignoreNextPopState = false; }
+          return true;
+        }
+        return false;
       }
 
       function handleBackClose(type) {
-        popMatchingLayer(type);
-        if (history.state?.shineLayer === type) {
-          history.back();
-        } else {
-          if (type === 'drawer') setDrawerOpen(false, true);
-          else if (type === 'cutDetail') { draftCutChecks = {}; closeCutDetail(); }
-          else if (type === 'notaDetail') closeNotaDetail();
-          else if (type === 'editOrder') closeEditOrder();
-          else if (type === 'rekapDetail') closeRekapDetail();
-          else if (type === 'designZoom') closeDesignZoom();
-        }
+        const closeFn = getLayerCloseFn(type);
+        const consumedByHistory = syncNavStackAfterClose(type);
+        if (!consumedByHistory && typeof closeFn === 'function') closeFn();
       }
 
       function setDrawerOpen(open, fromBack = false) {
         railDrawer?.classList.toggle('open', open);
         drawerBackdrop?.classList.toggle('open', open);
         openDrawerBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (open && !fromBack && window.matchMedia('(max-width: 900px)').matches) {
-          pushMobileLayer('drawer', () => setDrawerOpen(false, true));
-        } else if (!open) {
-          popMatchingLayer('drawer');
+        if (open && !fromBack) {
+          pushNavLayer('drawer', () => setDrawerOpen(false, true));
+        } else if (!open && !fromBack) {
+          syncNavStackAfterClose('drawer');
         }
       }
 
@@ -1936,8 +1984,12 @@
         pageTitle.textContent = PAGE_TITLES[key] || 'Dashboard SHINE';
         localStorage.setItem('konveksi_page', key);
         setDrawerOpen(false, true);
-        if (!fromPopState && prevPage !== key && window.matchMedia('(max-width: 900px)').matches && !suppressHistoryPush) {
-          try { history.pushState({ shinePage: key }, '', location.href); } catch (_) {}
+
+        if (!fromPopState && prevPage !== key && !suppressHistoryPush) {
+          pageHistory.push(key);
+          try {
+            history.pushState({ shineKind: 'page', shinePage: key, depth: pageHistory.length }, '', location.href);
+          } catch (_) {}
         }
       }
       window.bukaMenu = bukaMenu;
@@ -1947,24 +1999,51 @@
       drawerBackdrop?.addEventListener('click', () => handleBackClose('drawer'));
 
       window.addEventListener('popstate', (e) => {
+        if (ignoreNextPopState) {
+          ignoreNextPopState = false;
+          return;
+        }
         suppressHistoryPush = true;
         try {
-          const top = mobileStack.pop();
-          if (top && typeof top.closeFn === 'function') {
-            top.closeFn();
+          const openLayer = getOpenLayerType();
+          if (openLayer) {
+            const idx = navStack.map((x) => x.type).lastIndexOf(openLayer);
+            const entry = idx !== -1 ? navStack.splice(idx, 1)[0] : null;
+            const fn = entry?.closeFn || getLayerCloseFn(openLayer);
+            if (typeof fn === 'function') fn();
             return;
           }
-          if (e.state?.shinePage) {
-            bukaMenu(e.state.shinePage, true);
-          } else {
-            const current = localStorage.getItem('konveksi_page') || 'ringkasan';
-            if (current !== 'ringkasan') bukaMenu('ringkasan', true);
+
+          if (e.state?.shineKind === 'page' && e.state?.shinePage) {
+            const target = e.state.shinePage;
+            const pos = pageHistory.lastIndexOf(target);
+            if (pos !== -1) pageHistory = pageHistory.slice(0, pos + 1);
+            bukaMenu(target, true);
+            return;
+          }
+
+          if (pageHistory.length > 1) {
+            pageHistory.pop();
+            const prev = pageHistory[pageHistory.length - 1] || 'ringkasan';
+            bukaMenu(prev, true);
+            return;
+          }
+
+          const current = localStorage.getItem('konveksi_page') || 'ringkasan';
+          if (current !== 'ringkasan') {
+            pageHistory = ['ringkasan'];
+            bukaMenu('ringkasan', true);
           }
         } finally {
           suppressHistoryPush = false;
         }
       });
 
+      try {
+        const initPage = localStorage.getItem('konveksi_page') || 'ringkasan';
+        pageHistory = [initPage];
+        history.replaceState({ shineKind: 'page', shinePage: initPage, depth: 1 }, '', location.href);
+      } catch (_) {}
       bukaMenu(localStorage.getItem('konveksi_page') || 'ringkasan', true);
 
       const root = document.documentElement;
@@ -2032,15 +2111,16 @@
         modalEl.style.display = displayMode;
         void modalEl.offsetWidth;
         requestAnimationFrame(() => modalEl.classList.add('is-open'));
-        if (window.matchMedia('(max-width: 900px)').matches && modalEl.id !== 'confirmModal') {
+        if (modalEl.id !== 'confirmModal') {
           const mapType = {
             cutDetailModal: ['cutDetail', () => { draftCutChecks = {}; closeCutDetail(); }],
             notaDetailModal: ['notaDetail', closeNotaDetail],
             editOrderModal: ['editOrder', closeEditOrder],
+            editExpenseModal: ['editExpense', closeEditExpense],
             rekapDetailModal: ['rekapDetail', closeRekapDetail],
             designZoomModal: ['designZoom', closeDesignZoom],
           }[modalEl.id];
-          if (mapType) pushMobileLayer(mapType[0], mapType[1]);
+          if (mapType) pushNavLayer(mapType[0], mapType[1]);
         }
       }
 
@@ -3483,10 +3563,7 @@
       const notaDetailModal = document.getElementById('notaDetailModal');
       let activeNotaOrderId = null;
       const closeNotaDetail = () => { activeNotaOrderId = null; closeModalAnim(notaDetailModal); };
-      document.getElementById('closeNotaDetailModal')?.addEventListener('click', () => {
-        popMatchingLayer('notaDetail');
-        closeNotaDetail();
-      });
+      document.getElementById('closeNotaDetailModal')?.addEventListener('click', () => handleBackClose('notaDetail'));
       notaDetailModal?.addEventListener('click', (e) => { if (e.target === notaDetailModal) handleBackClose('notaDetail'); });
       document.getElementById('editNotaOrderBtn')?.addEventListener('click', () => {
         const targetId = activeNotaOrderId;
