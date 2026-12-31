@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SHINE Screen Printing — Dashboard</title>
-    <meta name="theme-color" content="#0f4c81" />
+    <meta name="theme-color" content="#0f3a60" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" type="image/jpeg" sizes="192x192" href="./icon.jpeg" />
@@ -21,85 +21,108 @@
 
     <style>
       /* =========================================================
-         TEMA MAJOO POS & BUSINESS — LIGHT & DARK
+         SHINE SCREEN PRINTING — HARMONIZED PREMIUM THEME
+         Palet Utama: Royal Navy (#0f2f4f / #133b63) & Deep Slate
+         Aksen Sekunder: Muted Champagne Gold / Warm Amber (#b45309 / #d97706)
+         Status: Emerald Jade (#059669), Crimson (#dc2626), Steel Blue (#2563eb)
          ========================================================= */
       :root,
       [data-theme="light"] {
-        --bg: #f4f6f9;
-        --bg-2: #eef2f6;
+        /* Neutrals (Cool-Clean Architectural Slate) */
+        --bg: #f1f5f9;
+        --bg-2: #e2e8f0;
         --rail: #ffffff;
-        --rail-2: #ffffff;
+        --rail-2: #f8fafc;
         --surface: #f8fafc;
         --surface-hi: #ffffff;
-        --ink: #1e293b;
+        --ink: #0f172a;
         --muted: #64748b;
-        --rail-ink: #1e293b;
+        --rail-ink: #0f172a;
         --rail-muted: #64748b;
         --line: #e2e8f0;
         --line-strong: #cbd5e1;
 
-        /* SHINE Brand Colors */
-        --accent: #0f4c81;
-        --accent-hover: #0b3a63;
-        --accent-soft: #e8f1f8;
-        --accent-border: #bdd6ea;
+        /* Brand Primary: Deep Royal Navy */
+        --accent: #0f3a60;
+        --accent-hover: #0a2945;
+        --accent-soft: #eef4fa;
+        --accent-border: #c4d7eb;
+
+        /* Semantic Status (Muted & Elegant) */
         --danger: #dc2626;
         --danger-soft: #fef2f2;
+        --danger-border: #fecaca;
         --success: #0f766e;
-        --success-soft: #e6f5f3;
-        --amber: #d97706;
+        --success-soft: #ecfdf5;
+        --success-border: #a7f3d0;
+        --amber: #b45309;
         --amber-soft: #fffbeb;
-        --info: #2563eb;
+        --amber-border: #fde68a;
+        --info: #1d4ed8;
         --info-soft: #eff6ff;
+        --info-border: #bfdbfe;
 
-        /* Elevation Flat-Modern */
-        --clay-out: 0 2px 10px rgba(15, 23, 42, 0.04);
+        /* Elevation & Shadows */
+        --clay-out: 0 4px 16px rgba(15, 23, 42, 0.05);
         --clay-in: none;
-        --btn-out: 0 2px 8px rgba(15, 76, 129, 0.22);
-        --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+        --btn-out: 0 2px 10px rgba(15, 58, 96, 0.22);
+        --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+        --card-shadow-hover: 0 8px 20px rgba(15, 23, 42, 0.06);
 
-        --c-teal: #e8f1f8;
+        /* KPI Icon Soft Tints (Cohesive Navy/Slate/Emerald/Amber) */
+        --c-teal: #ecfdf5;
         --c-ice: #eff6ff;
-        --c-lav: #f3e8ff;
-        --c-sage: #fef3c7;
+        --c-lav: #eef2ff;
+        --c-sage: #fffbeb;
       }
 
       [data-theme="dark"] {
-        --bg: #0f172a;
-        --bg-2: #0b1120;
-        --rail: #1e293b;
-        --rail-2: #1e293b;
+        /* Neutrals (Rich Midnight Navy-Slate) */
+        --bg: #0b1120;
+        --bg-2: #070b14;
+        --rail: #111827;
+        --rail-2: #111827;
         --surface: #0f172a;
-        --surface-hi: #1e293b;
-        --ink: #f1f5f9;
+        --surface-hi: #162032;
+        --ink: #f8fafc;
         --muted: #94a3b8;
-        --rail-ink: #f1f5f9;
+        --rail-ink: #f8fafc;
         --rail-muted: #94a3b8;
-        --line: #334155;
-        --line-strong: #475569;
+        --line: #1e293b;
+        --line-strong: #334155;
 
-        --accent: #60a5fa;
-        --accent-hover: #3b82f6;
-        --accent-soft: rgba(96, 165, 250, 0.15);
-        --accent-border: rgba(96, 165, 250, 0.38);
+        /* Brand Primary (Luminous Sky-Steel for dark contrast) */
+        --accent: #38bdf8;
+        --accent-hover: #0ea5e9;
+        --accent-soft: rgba(56, 189, 248, 0.12);
+        --accent-border: rgba(56, 189, 248, 0.3);
+
+        /* Semantic Status */
         --danger: #f87171;
-        --danger-soft: rgba(248, 113, 113, 0.14);
+        --danger-soft: rgba(248, 113, 113, 0.12);
+        --danger-border: rgba(248, 113, 113, 0.28);
         --success: #2dd4bf;
-        --success-soft: rgba(45, 212, 191, 0.14);
+        --success-soft: rgba(45, 212, 191, 0.12);
+        --success-border: rgba(45, 212, 191, 0.28);
         --amber: #fbbf24;
-        --amber-soft: rgba(251, 191, 36, 0.14);
+        --amber-soft: rgba(251, 191, 36, 0.12);
+        --amber-border: rgba(251, 191, 36, 0.28);
         --info: #60a5fa;
-        --info-soft: rgba(96, 165, 250, 0.14);
+        --info-soft: rgba(96, 165, 250, 0.12);
+        --info-border: rgba(96, 165, 250, 0.28);
 
-        --clay-out: 0 4px 12px rgba(0, 0, 0, 0.25);
+        /* Elevation */
+        --clay-out: 0 6px 20px rgba(0, 0, 0, 0.35);
         --clay-in: none;
-        --btn-out: 0 2px 8px rgba(0, 0, 0, 0.3);
-        --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+        --btn-out: 0 2px 10px rgba(0, 0, 0, 0.35);
+        --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        --card-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.38);
 
-        --c-teal: rgba(0, 196, 154, 0.14);
-        --c-ice: rgba(59, 130, 246, 0.14);
-        --c-lav: rgba(168, 85, 247, 0.14);
-        --c-sage: rgba(245, 158, 11, 0.14);
+        /* KPI Icon Soft Tints */
+        --c-teal: rgba(45, 212, 191, 0.12);
+        --c-ice: rgba(96, 165, 250, 0.12);
+        --c-lav: rgba(129, 140, 248, 0.12);
+        --c-sage: rgba(251, 191, 36, 0.12);
       }
 
       *, *::before, *::after { box-sizing: border-box; }
@@ -122,21 +145,21 @@
         color: var(--ink);
         background: var(--bg);
         font-variant-numeric: tabular-nums;
-        transition: background-color 0.08s ease, color 0.08s ease;
+        transition: background-color 0.12s ease, color 0.12s ease;
       }
 
-      /* Hierarki Tipografi Bersih ala Majoo */
-      .page-h1 { font-size: clamp(1.18rem, 1.8vw, 1.38rem) !important; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; color: var(--ink); }
-      .banner h2 { font-size: clamp(1.08rem, 1.7vw, 1.26rem) !important; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
-      .banner p { font-size: 0.86rem !important; line-height: 1.55; font-weight: 500 !important; }
-      .banner-eyebrow { font-size: 0.7rem !important; letter-spacing: 0.08em !important; }
-      .panel-head h3 { font-size: 0.98rem !important; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; color: var(--ink); }
+      /* Hierarki Tipografi Bersih & Tajam */
+      .page-h1 { font-size: clamp(1.16rem, 1.8vw, 1.36rem) !important; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; color: var(--ink); }
+      .banner h2 { font-size: clamp(1.08rem, 1.7vw, 1.28rem) !important; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+      .banner p { font-size: 0.87rem !important; line-height: 1.55; font-weight: 400 !important; }
+      .banner-eyebrow { font-size: 0.7rem !important; letter-spacing: 0.09em !important; }
+      .panel-head h3 { font-size: 0.98rem !important; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; color: var(--ink); }
       .nav-btn { font-size: 0.86rem !important; font-weight: 600 !important; }
       .nav-btn.active { font-weight: 700 !important; }
       .rail-foot strong { font-size: 0.82rem; color: var(--ink); }
       .rail-foot small { font-size: 0.72rem !important; line-height: 1.45; }
       .kpi small { font-size: 0.74rem !important; font-weight: 600 !important; color: var(--muted); }
-      .kpi strong { font-size: clamp(1.08rem, 1.6vw, 1.28rem) !important; font-weight: 800 !important; letter-spacing: -0.02em !important; }
+      .kpi strong { font-size: clamp(1.08rem, 1.6vw, 1.26rem) !important; font-weight: 800 !important; letter-spacing: -0.02em !important; }
       label { font-size: 0.76rem !important; font-weight: 600 !important; color: var(--muted); }
       input, select, textarea { font-size: 0.88rem !important; line-height: 1.4; }
       .clay-btn { font-size: 0.82rem !important; font-weight: 600 !important; }
@@ -146,7 +169,7 @@
       .pay-pill { font-size: 0.69rem !important; letter-spacing: 0.02em !important; }
 
       .app, .rail, .panel, .kpi, .banner, .row, .clay-btn, .nav-btn, input, select, textarea, .addon-box, .order-items-box, .order-summary-bar {
-        transition: background-color 0.08s ease, color 0.08s ease, border-color 0.08s ease, box-shadow 0.08s ease, transform 0.08s ease;
+        transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -159,10 +182,10 @@
       .ico {
         width: 18px; height: 18px; flex: 0 0 auto;
         stroke: currentColor; fill: none;
-        stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+        stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;
       }
 
-      /* Layout Utama Full-Width Bersih ala Majoo Dashboard */
+      /* Layout Utama */
       .app {
         width: 100%;
         min-height: 100dvh;
@@ -173,7 +196,7 @@
         background: var(--bg);
       }
 
-      /* Sidebar Putih Bersih dengan Aksen Hijau Majoo */
+      /* Sidebar Elegan */
       .rail {
         background: var(--rail);
         color: var(--rail-ink);
@@ -203,9 +226,11 @@
         place-items: center;
         background: #ffffff;
         overflow: hidden;
+        border: 1px solid var(--line);
       }
       [data-theme="dark"] .brand-logo-box {
         background: #f8fafc;
+        border-color: transparent;
       }
       .brand-logo-img {
         width: 100%;
@@ -242,8 +267,8 @@
         content: "";
         position: absolute;
         left: 0;
-        top: 8px;
-        bottom: 8px;
+        top: 9px;
+        bottom: 9px;
         width: 3.5px;
         border-radius: 0 4px 4px 0;
         background: var(--accent);
@@ -253,7 +278,7 @@
         margin-top: auto;
         padding: 12px;
         border-radius: 12px;
-        background: var(--bg);
+        background: var(--surface);
         border: 1px solid var(--line);
         display: grid;
         gap: 4px;
@@ -273,8 +298,8 @@
       .drawer-backdrop {
         display: none;
         position: fixed; inset: 0; z-index: 980;
-        background: rgba(15, 23, 42, 0.45);
-        backdrop-filter: blur(2px);
+        background: rgba(15, 23, 42, 0.5);
+        backdrop-filter: blur(3px);
       }
       .drawer-backdrop.open { display: block; }
 
@@ -301,7 +326,7 @@
         max-width: 100%;
       }
 
-      /* Topbar Putih Sticky ala Majoo */
+      /* Topbar Sticky Clean */
       .topbar {
         display: flex;
         align-items: center;
@@ -327,12 +352,12 @@
       .page.active {
         display: grid;
         gap: 16px;
-        animation: tabEnter 0.14s ease-out both;
+        animation: tabEnter 0.16s ease-out both;
       }
 
-      /* Tombol Flat Modern ala Majoo */
+      /* Tombol Premium Selaras */
       .clay-btn {
-        border: 1px solid var(--line);
+        border: 1px solid var(--line-strong);
         border-radius: 8px;
         padding: 8px 14px;
         cursor: pointer;
@@ -343,7 +368,7 @@
         align-items: center;
         gap: 7px;
       }
-      .clay-btn:hover { background: var(--bg); border-color: var(--line-strong); }
+      .clay-btn:hover { background: var(--bg); border-color: var(--accent-border); }
       .clay-btn:active { transform: translateY(1px); }
       .clay-btn.primary {
         color: #ffffff;
@@ -351,16 +376,21 @@
         border-color: var(--accent);
         box-shadow: var(--btn-out);
       }
+      [data-theme="dark"] .clay-btn.primary {
+        color: #0b1120;
+        font-weight: 700 !important;
+      }
       .clay-btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
       .clay-btn.sm { padding: 6px 11px; border-radius: 7px; }
       .clay-btn.danger { color: #fff; background: var(--danger); border-color: var(--danger); }
-      .clay-btn.danger:hover { filter: brightness(0.93); }
-      .clay-btn.success { color: #fff; background: var(--accent); border-color: var(--accent); }
-      .clay-btn.success:hover { background: var(--accent-hover); }
+      .clay-btn.danger:hover { filter: brightness(0.92); }
+      .clay-btn.success { color: #fff; background: var(--success); border-color: var(--success); }
+      [data-theme="dark"] .clay-btn.success { color: #0b1120; font-weight: 700 !important; }
+      .clay-btn.success:hover { filter: brightness(0.93); }
       .clay-btn.info { color: #fff; background: var(--info); border-color: var(--info); }
-      .clay-btn.info:hover { filter: brightness(0.93); }
-      .clay-btn.violet { color: #fff; background: #6366f1; border-color: #6366f1; }
-      .clay-btn.teal { color: #fff; background: #0d9488; border-color: #0d9488; }
+      .clay-btn.info:hover { filter: brightness(0.92); }
+      .clay-btn.violet { color: #fff; background: #4f46e5; border-color: #4f46e5; }
+      .clay-btn.teal { color: #fff; background: #0f766e; border-color: #0f766e; }
       .clay-btn.amber { color: #fff; background: var(--amber); border-color: var(--amber); }
 
       #syncBtn {
@@ -369,23 +399,23 @@
         border-color: var(--accent-border);
       }
       #syncBtn:hover { background: var(--accent); color: #fff; }
+      [data-theme="dark"] #syncBtn:hover { color: #0b1120; }
       #themeBtn {
         background: var(--surface-hi);
         color: var(--ink);
-        border-color: var(--line);
+        border-color: var(--line-strong);
       }
-      #addItemBtn {
+      #addItemBtn, #printRekapBtn {
         background: var(--accent);
         color: #fff;
         border-color: var(--accent);
       }
-      #printRekapBtn {
-        background: var(--accent);
-        color: #fff;
-        border-color: var(--accent);
+      [data-theme="dark"] #addItemBtn,
+      [data-theme="dark"] #printRekapBtn {
+        color: #0b1120;
       }
 
-      /* Hero Banner ala Majoo (Hijau Gradient Elegan) */
+      /* Hero Banner Royal Navy Gradient */
       .banner {
         position: relative;
         overflow: hidden;
@@ -394,12 +424,12 @@
         grid-template-columns: 1fr;
         gap: 14px;
         align-items: center;
-        padding: 20px 24px;
+        padding: 22px 26px;
         border-radius: 14px;
-        background: linear-gradient(125deg, #0f4c81 0%, #0b2e4d 100%);
+        background: linear-gradient(125deg, #0f3a60 0%, #091e34 100%);
         color: #ffffff;
-        box-shadow: 0 4px 14px rgba(15, 76, 129, 0.25);
-        border: 0;
+        box-shadow: 0 8px 24px rgba(9, 30, 52, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.08);
       }
       .banner::before {
         content: "";
@@ -421,20 +451,21 @@
         border-radius: inherit;
         background: linear-gradient(
           90deg,
-          rgba(11, 46, 77, 0.90) 0%,
-          rgba(11, 46, 77, 0.72) 55%,
-          rgba(11, 46, 77, 0.40) 100%
+          rgba(9, 30, 52, 0.92) 0%,
+          rgba(9, 30, 52, 0.76) 55%,
+          rgba(9, 30, 52, 0.44) 100%
         );
       }
       .banner > * { position: relative; z-index: 1; }
       .banner .clay-btn.primary {
         background: #ffffff;
-        color: #0f4c81;
+        color: #0f3a60;
         border-color: #ffffff;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
       }
       .banner .clay-btn.primary:hover {
-        background: #eff6ff;
+        background: #f1f5f9;
+        color: #0a2945;
       }
       .banner-bg-toolbar {
         display: inline-flex;
@@ -453,13 +484,13 @@
         cursor: pointer;
         margin: 0;
         flex: 0 0 auto;
-        background: rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.14);
         color: #ffffff;
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        backdrop-filter: blur(6px);
       }
-      .banner-ico-btn:hover { background: rgba(255, 255, 255, 0.32); }
-      .banner-ico-btn.danger-ico:hover { background: rgba(239, 68, 68, 0.85); border-color: #ef4444; }
+      .banner-ico-btn:hover { background: rgba(255, 255, 255, 0.26); }
+      .banner-ico-btn.danger-ico:hover { background: rgba(220, 38, 38, 0.88); border-color: #dc2626; }
       .banner-bg-controls {
         display: inline-flex;
         align-items: center;
@@ -467,8 +498,9 @@
         height: 34px;
         padding: 0 10px;
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.2);
-        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        backdrop-filter: blur(6px);
       }
       .banner-bg-controls .ico { color: #ffffff !important; }
       .banner-bg-range {
@@ -486,13 +518,13 @@
         gap: 6px;
         font-weight: 700;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.92);
+        color: rgba(226, 232, 240, 0.92);
         margin-bottom: 6px;
       }
       .banner-eyebrow::before {
         content: "";
         width: 7px; height: 7px; border-radius: 999px;
-        background: #ffffff;
+        background: #38bdf8;
       }
       .banner h2 {
         margin: 0 0 6px;
@@ -500,14 +532,14 @@
       }
       .banner p {
         margin: 0 0 14px;
-        color: rgba(255, 255, 255, 0.9);
+        color: rgba(226, 232, 240, 0.88);
         max-width: 60ch;
       }
 
-      /* KPI Cards Bersih ala Majoo */
+      /* KPI Cards Elegan */
       .kpis { display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 14px; }
       .kpi {
-        padding: 16px;
+        padding: 16px 18px;
         border-radius: 12px;
         background: var(--surface-hi);
         border: 1px solid var(--line);
@@ -521,19 +553,19 @@
         display: grid; place-items: center;
         border: 0;
       }
-      .kpi.t-teal .kpi-icon { background: var(--c-teal); color: var(--accent); }
+      .kpi.t-teal .kpi-icon { background: var(--c-teal); color: var(--success); }
       .kpi.t-ice  .kpi-icon { background: var(--c-ice); color: var(--info); }
-      .kpi.t-lav  .kpi-icon { background: var(--c-lav); color: #9333ea; }
+      .kpi.t-lav  .kpi-icon { background: var(--c-lav); color: var(--accent); }
       .kpi.t-sage .kpi-icon { background: var(--c-sage); color: var(--amber); }
       .kpi small { display: block; }
       .kpi strong { display: block; color: var(--ink); }
 
       .kpi.clickable { cursor: pointer; }
-      .kpi.clickable:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0, 168, 133, 0.1); }
+      .kpi.clickable:hover { border-color: var(--accent-border); transform: translateY(-2px); box-shadow: var(--card-shadow-hover); }
       .kpi.clickable:active { transform: translateY(0); }
 
       @keyframes tabEnter {
-        from { opacity: 0; transform: translateY(6px); }
+        from { opacity: 0; transform: translateY(5px); }
         to { opacity: 1; transform: translateY(0); }
       }
 
@@ -575,7 +607,7 @@
         box-shadow: 0 0 0 3px var(--accent-soft);
       }
       input[readonly] {
-        background: var(--bg);
+        background: var(--surface);
         color: var(--muted);
       }
       input.cap-words { text-transform: capitalize; }
@@ -606,6 +638,7 @@
         background: var(--surface-hi);
         border: 1px solid var(--line);
       }
+      .chk:hover { border-color: var(--accent-border); }
       .chk:has(input:checked) {
         background: var(--accent-soft);
         border-color: var(--accent);
@@ -635,7 +668,7 @@
         border: 1px solid var(--accent-border);
       }
 
-      /* List Row & Status Bar ala Majoo */
+      /* List Row & Status Bar */
       .list { display: grid; gap: 10px; }
       .row {
         display: flex;
@@ -649,26 +682,17 @@
         border: 1px solid var(--line);
         box-shadow: none;
       }
-      .row:hover { border-color: var(--line-strong); }
-      .row.nota-lunas {
-        border-left: 4px solid var(--success);
-        background: var(--surface-hi);
-      }
-      .row.nota-belum {
-        border-left: 4px solid var(--danger);
-        background: var(--surface-hi);
-      }
+      .row:hover { border-color: var(--accent-border); background: var(--surface); }
+      .row.nota-lunas,
       .row.potong-done {
-        border-left: 4px solid var(--success);
-        background: var(--surface-hi);
+        border-left: 3.5px solid var(--success);
+      }
+      .row.nota-belum,
+      .row.potong-pending {
+        border-left: 3.5px solid var(--danger);
       }
       .row.potong-progress {
-        border-left: 4px solid var(--amber);
-        background: var(--surface-hi);
-      }
-      .row.potong-pending {
-        border-left: 4px solid var(--danger);
-        background: var(--surface-hi);
+        border-left: 3.5px solid var(--amber);
       }
       .pay-pill {
         display: inline-flex;
@@ -682,12 +706,12 @@
       .pay-pill.lunas {
         color: var(--success);
         background: var(--success-soft);
-        border: 1px solid var(--accent-border);
+        border: 1px solid var(--success-border);
       }
       .pay-pill.belum {
         color: var(--danger);
         background: var(--danger-soft);
-        border: 1px solid rgba(239, 68, 68, 0.25);
+        border: 1px solid var(--danger-border);
       }
       .row-left { display: flex; align-items: center; gap: 12px; }
 
@@ -705,7 +729,7 @@
       .list-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .filter-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
       .chip-btn {
-        border: 1px solid var(--line);
+        border: 1px solid var(--line-strong);
         background: var(--surface-hi);
         color: var(--muted);
         border-radius: 999px;
@@ -714,12 +738,13 @@
         font-weight: 600;
         cursor: pointer;
       }
-      .chip-btn:hover { background: var(--bg); color: var(--ink); }
+      .chip-btn:hover { background: var(--bg); color: var(--ink); border-color: var(--accent-border); }
       .chip-btn.active {
         color: #ffffff;
         background: var(--accent);
         border-color: var(--accent);
       }
+      [data-theme="dark"] .chip-btn.active { color: #0b1120; font-weight: 700; }
 
       /* Desktop Row Alignment */
       @media (min-width: 901px) {
@@ -730,18 +755,13 @@
           justify-content: space-between;
           flex-wrap: nowrap !important;
           gap: 16px;
-          padding: 14px 18px;
+          padding: 13px 16px;
           width: 100%;
         }
         #pesananList .row-left,
         #orderList .row-left {
           flex: 1 1 auto !important;
           min-width: 0;
-          flex-wrap: nowrap !important;
-          align-items: center !important;
-        }
-        #pesananList .row-left,
-        #orderList .row-left {
           flex-wrap: nowrap !important;
           align-items: center !important;
           width: 100%;
@@ -775,11 +795,11 @@
           align-items: center;
           justify-content: flex-end;
           flex-wrap: nowrap;
-          gap: 8px;
+          gap: 6px;
         }
       }
 
-      .thumb { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); display: block; }
+      .thumb { width: 50px; height: 50px; border-radius: 9px; object-fit: cover; border: 1px solid var(--line); display: block; }
       .muted { color: var(--muted); font-weight: 500; }
       .preview { max-height: 140px; border-radius: 10px; margin-top: 10px; display: none; border: 1px solid var(--line); }
       .msg { margin-top: 8px; font-size: 0.84rem; font-weight: 700; color: var(--accent); }
@@ -795,8 +815,8 @@
           padding: 16px 12px; gap: 12px;
           overflow-y: auto;
           transform: translateX(-104%);
-          transition: transform 0.16s ease;
-          box-shadow: 10px 0 28px rgba(15, 23, 42, 0.18);
+          transition: transform 0.18s ease;
+          box-shadow: 10px 0 28px rgba(15, 23, 42, 0.22);
         }
         .rail.open { transform: translateX(0); }
         .profile { position: relative; padding: 6px 40px 12px 6px; }
@@ -828,11 +848,11 @@
         .page-h1 { font-size: 1.12rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .top-actions { width: 100%; gap: 6px; }
         .top-actions .clay-btn { flex: 1 1 0; min-width: 0; justify-content: center; }
-        .banner { padding: 15px; border-radius: 12px; }
+        .banner { padding: 16px; border-radius: 12px; }
         .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-        .kpi { padding: 12px; border-radius: 10px; }
-        .kpi-icon { width: 30px; height: 30px; }
-        .panel { padding: 13px; border-radius: 10px; }
+        .kpi { padding: 12px 13px; border-radius: 10px; }
+        .kpi-icon { width: 32px; height: 32px; }
+        .panel { padding: 14px; border-radius: 10px; }
         .panel-head { align-items: flex-start; flex-direction: column; }
         #notaDetailModal .panel-head,
         #editOrderModal .panel-head,
@@ -844,11 +864,11 @@
         }
         .panel-head > input { width: 100%; max-width: none !important; }
         .grid, .addon-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-        .addon-box { padding: 11px; }
+        .addon-box { padding: 12px; }
         input, select, textarea { min-height: 42px; font-size: 16px; }
         input[type="checkbox"] { width: 18px; height: 18px; min-height: 18px; }
-        .row { padding: 11px; gap: 8px; }
-        .row-left { width: 100%; align-items: flex-start; gap: 9px; }
+        .row { padding: 12px; gap: 8px; }
+        .row-left { width: 100%; align-items: flex-start; gap: 10px; }
         .row-left > div { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
         .size-grid-mobile { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
         #editOrderModal .grid { grid-template-columns: minmax(0, 1fr) !important; }
@@ -916,7 +936,7 @@
         border-radius: 10px;
       }
 
-      /* Print Nota SHINE */
+      /* Print Nota SHINE (Preserved cleanly in high-contrast ink) */
       #printArea { display: none; }
       @media print {
         @page { size: 215mm 330mm portrait; margin: 6mm; }
@@ -967,18 +987,20 @@
       table.inv-tbl th, table.inv-tbl td { border-bottom: 1px solid #e5e5e5; padding: 8px 6px; text-align: left; }
 
       /* Modal Animations */
-      #editOrderModal, #rekapDetailModal, #cutDetailModal, #notaDetailModal, #confirmModal, #designZoomModal {
+      #editOrderModal, #rekapDetailModal, #cutDetailModal, #notaDetailModal, #confirmModal, #designZoomModal, #editExpenseModal {
         -webkit-overflow-scrolling: touch;
         opacity: 0;
         visibility: hidden;
         transition: opacity 0.16s ease, visibility 0.16s ease;
+        backdrop-filter: blur(2px);
       }
       #editOrderModal.is-open,
       #rekapDetailModal.is-open,
       #cutDetailModal.is-open,
       #notaDetailModal.is-open,
       #confirmModal.is-open,
-      #designZoomModal.is-open {
+      #designZoomModal.is-open,
+      #editExpenseModal.is-open {
         opacity: 1;
         visibility: visible;
       }
@@ -987,17 +1009,20 @@
       #cutDetailModal .panel,
       #notaDetailModal .panel,
       #confirmModal .panel,
+      #editExpenseModal .panel,
       #designZoomModal > img {
-        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.24) !important;
+        box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28) !important;
         transform: translateY(10px) scale(0.98);
         opacity: 0;
         transition: transform 0.18s ease, opacity 0.16s ease;
+        border: 1px solid var(--line);
       }
       #editOrderModal.is-open .panel,
       #rekapDetailModal.is-open .panel,
       #cutDetailModal.is-open .panel,
       #notaDetailModal.is-open .panel,
       #confirmModal.is-open .panel,
+      #editExpenseModal.is-open .panel,
       #designZoomModal.is-open > img {
         transform: translateY(0) scale(1);
         opacity: 1;
@@ -1217,6 +1242,72 @@
         .cut-pill-btn input { width: 16px !important; height: 16px !important; margin: 0; accent-color: var(--accent); }
         .cut-note-mobile { display: block; margin-top: 8px; }
         .cut-note-mobile input { width: 100%; min-height: 38px !important; padding: 7px 10px !important; border-radius: 8px !important; }
+      }
+
+      /* Hybrid Monochrome Action Buttons (Daftar Pesanan & Daftar Nota) */
+      .row-actions-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 6px;
+      }
+      .ico-btn {
+        width: 34px;
+        height: 34px;
+        padding: 0 !important;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--surface-hi);
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex: 0 0 auto;
+        transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+      }
+      .ico-btn:hover {
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
+        color: var(--accent);
+      }
+      .ico-btn:active {
+        transform: translateY(1px);
+      }
+      .ico-btn .ico {
+        width: 16px;
+        height: 16px;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ico-btn-divider {
+        width: 1px;
+        height: 20px;
+        background: var(--line);
+        margin: 0 2px;
+        flex: 0 0 auto;
+      }
+      .ico-btn.is-danger {
+        color: var(--danger);
+        border-color: var(--danger-border);
+        background: var(--surface-hi);
+      }
+      .ico-btn.is-danger:hover {
+        background: var(--danger-soft);
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+      .ico-btn.is-success:hover {
+        background: var(--success-soft);
+        border-color: var(--success-border);
+        color: var(--success);
+      }
+      .ico-btn.is-amber:hover {
+        background: var(--amber-soft);
+        border-color: var(--amber-border);
+        color: var(--amber);
       }
     </style>
   </head>
@@ -1997,7 +2088,7 @@
         themeBtn.innerHTML = isDark
           ? '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>Light'
           : '<svg class="ico" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Dark';
-        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0f172a' : '#0f4c81');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0b1120' : '#0f3a60');
       }
       applyTheme(localStorage.getItem('konveksi_theme') || 'light');
 
@@ -2798,15 +2889,16 @@
               <div class="pesanan-badges" style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${statusBadge}${deadlineBadge}${addedBadge}</div>
             </div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-            <button class="clay-btn sm primary" type="button" title="Rincian Daftar Potong" onclick="window.bukaRincianPotong('${o.id}')" style="width:34px;height:34px;padding:0;border-radius:8px;justify-content:center;">
-              <svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1.2"/><path d="M9 12h6M9 16h3.5"/></svg>
+          <div class="row-actions-group">
+            <button class="ico-btn" type="button" title="Rincian Daftar Potong" aria-label="Rincian Daftar Potong" onclick="window.bukaRincianPotong('${o.id}')">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M8.5 4.5h7a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M9.8 3.2h4.4a.8.8 0 0 1 .8.8v1.5H9V4a.8.8 0 0 1 .8-.8z"/><path d="M9.5 10.5h5M9.5 14h5M9.5 17.5h3"/></svg>
             </button>
-            <button class="clay-btn sm info" type="button" title="Edit Pesanan" onclick="window.bukaEditOrder('${o.id}')" style="width:34px;height:34px;padding:0;border-radius:8px;justify-content:center;">
-              <svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            <button class="ico-btn" type="button" title="Edit Pesanan" aria-label="Edit Pesanan" onclick="window.bukaEditOrder('${o.id}')">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4.2L19.5 8.7a1.8 1.8 0 0 0 0-2.5l-1.7-1.7a1.8 1.8 0 0 0-2.5 0L4 15.8V20z"/><path d="M13.2 6.6l4.2 4.2"/></svg>
             </button>
-            <button class="clay-btn sm danger" type="button" title="Hapus Pesanan" onclick="window.hapusOrder('${o.id}')" style="width:34px;height:34px;padding:0;border-radius:8px;justify-content:center;">
-              <svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7"/></svg>
+            <span class="ico-btn-divider" aria-hidden="true"></span>
+            <button class="ico-btn is-danger" type="button" title="Hapus Pesanan" aria-label="Hapus Pesanan" onclick="window.hapusOrder('${o.id}')">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9.5 7V5.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7V7"/><path d="M7 7l.9 12.2c.1 1 .9 1.8 1.9 1.8h4.4c1 0 1.8-.8 1.9-1.8L17 7"/><path d="M10.5 10.5v6M13.5 10.5v6"/></svg>
             </button>
           </div>
         </div>`;
@@ -2831,21 +2923,21 @@
             </div>
             <span class="pay-pill ${isLunas ? 'lunas' : 'belum'}" style="flex:0 0 auto;">${isLunas ? 'LUNAS' : `Sisa ${fmt(sisa)}`}</span>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-            <button class="clay-btn sm primary" type="button" title="Rincian Nota" onclick="window.bukaRincianNota('${o.id}')" style="width:34px;height:34px;padding:0;border-radius:8px;justify-content:center;">
-              <svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+          <div class="row-actions-group">
+            <button class="ico-btn" type="button" title="Rincian Nota" aria-label="Rincian Nota" onclick="window.bukaRincianNota('${o.id}')">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M7 3.5h6.5L18.5 8.5V19a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M13.5 3.5V9H18.5"/><path d="M8.8 13h6.4M8.8 16.5h4.2"/></svg>
             </button>
             ${sisa > 0
-              ? `<button class="clay-btn sm success" type="button" title="Tandai Lunas" onclick="window.lunasi('${o.id}', ${sisa}, ${total})" style="width:34px;height:34px;padding:0;border-radius:8px;justify-content:center;"><svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></button>`
-              : `<button class="clay-btn sm amber" type="button" title="Batal Lunas" onclick="window.batalLunasi('${o.id}', ${hasPrevPaid ? prevPaid : 0})" style="width:34px;height:34px;padding:0;border-radius:8px;justify-content:center;"><svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>`
+              ? `<button class="ico-btn is-success" type="button" title="Tandai Lunas" aria-label="Tandai Lunas" onclick="window.lunasi('${o.id}', ${sisa}, ${total})"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m8.5 12.3 2.3 2.3 4.8-5.1"/></svg></button>`
+              : `<button class="ico-btn is-amber" type="button" title="Batal Lunas" aria-label="Batal Lunas" onclick="window.batalLunasi('${o.id}', ${hasPrevPaid ? prevPaid : 0})"><svg class="ico" viewBox="0 0 24 24"><path d="M8.5 8 5 11.5 8.5 15"/><path d="M5.5 11.5H14a4.5 4.5 0 0 1 0 9h-2.5"/></svg></button>`
             }
-            <button class="clay-btn sm info" type="button" title="Cetak Nota" onclick="window.cetakInvoice('${o.id}')" style="width:34px;height:34px;padding:0;border-radius:8px;justify-content:center;">
-              <svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>
+            <button class="ico-btn" type="button" title="Cetak Nota" aria-label="Cetak Nota" onclick="window.cetakInvoice('${o.id}')">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M7.5 8V4.8c0-.4.4-.8.8-.8h7.4c.4 0 .8.4.8.8V8"/><rect x="4" y="8" width="16" height="8.5" rx="2.5"/><path d="M7.5 14h9v5.2c0 .4-.4.8-.8.8H8.3c-.4 0-.8-.4-.8-.8V14z"/><path d="M16.5 11.2h.01"/></svg>
             </button>
-            <button class="clay-btn sm success" type="button" title="Share Nota ke WhatsApp" onclick="window.shareNotaWA('${o.id}')" style="width:34px;height:34px;padding:0;border-radius:8px;justify-content:center;">
-              <svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+            <button class="ico-btn is-success" type="button" title="Share Nota ke WhatsApp" aria-label="Share Nota ke WhatsApp" onclick="window.shareNotaWA('${o.id}')">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M4 12 20 4.5l-3.5 15-5.2-4.4-3.7 3.2.5-5.1L17.5 6.8"/></svg>
             </button>
-            ${!compact ? `<button class="clay-btn sm danger" type="button" title="Hapus Nota" onclick="window.hapusOrder('${o.id}')" style="width:34px;height:34px;padding:0;border-radius:8px;justify-content:center;"><svg class="ico" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7"/></svg></button>` : ''}
+            ${!compact ? `<span class="ico-btn-divider" aria-hidden="true"></span><button class="ico-btn is-danger" type="button" title="Hapus Nota" aria-label="Hapus Nota" onclick="window.hapusOrder('${o.id}')"><svg class="ico" viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9.5 7V5.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7V7"/><path d="M7 7l.9 12.2c.1 1 .9 1.8 1.9 1.8h4.4c1 0 1.8-.8 1.9-1.8L17 7"/><path d="M10.5 10.5v6M13.5 10.5v6"/></svg></button>` : ''}
           </div>
         </div>`;
       }
@@ -2962,8 +3054,15 @@
             <div><strong>${esc(e.notes || e.category)}</strong><br><span class="muted">${esc(e.expense_date)}</span></div>
             <div style="display:flex;align-items:center;gap:8px;">
               <strong>${fmt(e.amount)}</strong>
-              <button class="clay-btn sm info" type="button" onclick="window.bukaEditExpense('${e.id}')">Edit</button>
-              <button class="clay-btn sm danger" type="button" onclick="window.hapusExpense('${e.id}')">Hapus</button>
+              <div class="row-actions-group" style="margin-top:0;">
+                <button class="ico-btn" type="button" title="Edit Pengeluaran" aria-label="Edit Pengeluaran" onclick="window.bukaEditExpense('${e.id}')">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4.2L19.5 8.7a1.8 1.8 0 0 0 0-2.5l-1.7-1.7a1.8 1.8 0 0 0-2.5 0L4 15.8V20z"/><path d="M13.2 6.6l4.2 4.2"/></svg>
+                </button>
+                <span class="ico-btn-divider" aria-hidden="true"></span>
+                <button class="ico-btn is-danger" type="button" title="Hapus Pengeluaran" aria-label="Hapus Pengeluaran" onclick="window.hapusExpense('${e.id}')">
+                  <svg class="ico" viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9.5 7V5.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7V7"/><path d="M7 7l.9 12.2c.1 1 .9 1.8 1.9 1.8h4.4c1 0 1.8-.8 1.9-1.8L17 7"/><path d="M10.5 10.5v6M13.5 10.5v6"/></svg>
+                </button>
+              </div>
             </div>
           </div>
         `).join('') || `<div class="muted">${expFilterMode === 'range' ? 'Tidak ada pengeluaran pada rentang tanggal ini.' : `Belum ada pengeluaran di bulan ${esc(ym)}.`}</div>`;
