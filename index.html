@@ -3562,12 +3562,27 @@
 
       const notaDetailModal = document.getElementById('notaDetailModal');
       let activeNotaOrderId = null;
-      const closeNotaDetail = () => { activeNotaOrderId = null; closeModalAnim(notaDetailModal); };
-      document.getElementById('closeNotaDetailModal')?.addEventListener('click', () => handleBackClose('notaDetail'));
-      notaDetailModal?.addEventListener('click', (e) => { if (e.target === notaDetailModal) handleBackClose('notaDetail'); });
+      const closeNotaDetail = () => {
+        activeNotaOrderId = null;
+        notaDetailModal?.classList.remove('is-open');
+        closeModalAnim(notaDetailModal, 120);
+      };
+      document.getElementById('closeNotaDetailModal')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof syncNavStackAfterClose === 'function') syncNavStackAfterClose('notaDetail');
+        closeNotaDetail();
+      });
+      notaDetailModal?.addEventListener('click', (e) => {
+        if (e.target === notaDetailModal) {
+          if (typeof syncNavStackAfterClose === 'function') syncNavStackAfterClose('notaDetail');
+          closeNotaDetail();
+        }
+      });
       document.getElementById('editNotaOrderBtn')?.addEventListener('click', () => {
         const targetId = activeNotaOrderId;
         if (!targetId) return;
+        if (typeof syncNavStackAfterClose === 'function') syncNavStackAfterClose('notaDetail');
         closeNotaDetail();
         setTimeout(() => window.bukaEditOrder(targetId), 140);
       });
