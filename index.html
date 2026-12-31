@@ -1054,20 +1054,34 @@
         }
         #cutDetailModal .panel-head {
           flex: 0 0 auto;
-          padding: 12px 14px; margin: 0 !important;
-          background: var(--surface-hi); border-bottom: 1px solid var(--line);
+          display: flex !important;
+          flex-direction: row !important;
+          flex-wrap: wrap !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+          gap: 6px 8px;
+          padding: 12px 14px;
+          margin: 0 !important;
+          background: var(--surface-hi);
+          border-bottom: 1px solid var(--line);
         }
-        #cutDetailModal .panel-head > div:last-child { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-        #cutDetailModal .panel-head .clay-btn { justify-content: center; min-height: 36px; }
         #cutDetailModal .panel-head > div:first-child {
+          flex: 1 1 100%;
+          order: 2;
           min-width: 0;
-          flex: 1 1 auto;
         }
         #cutDetailModal .panel-head > div:last-child {
+          flex: 1 1 100%;
+          order: 1;
           width: 100%;
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
+          display: flex !important;
+          align-items: center;
+          justify-content: flex-end;
           gap: 6px;
+        }
+        #cutDetailModal .panel-head .clay-btn {
+          justify-content: center;
+          min-height: 34px;
         }
         #cutDetailSummary {
           flex: 0 0 auto;
@@ -3481,7 +3495,10 @@
       const notaDetailModal = document.getElementById('notaDetailModal');
       let activeNotaOrderId = null;
       const closeNotaDetail = () => { activeNotaOrderId = null; closeModalAnim(notaDetailModal); };
-      document.getElementById('closeNotaDetailModal')?.addEventListener('click', () => handleBackClose('notaDetail'));
+      document.getElementById('closeNotaDetailModal')?.addEventListener('click', () => {
+        popMatchingLayer('notaDetail');
+        closeNotaDetail();
+      });
       notaDetailModal?.addEventListener('click', (e) => { if (e.target === notaDetailModal) handleBackClose('notaDetail'); });
       document.getElementById('editNotaOrderBtn')?.addEventListener('click', () => {
         const targetId = activeNotaOrderId;
@@ -3574,7 +3591,9 @@
         if (saveCutBtn) saveCutBtn.style.display = showChecklist ? 'inline-flex' : 'none';
         let totalChecks = 0, doneChecks = 0;
 
-        cutDetailTitle.textContent = showChecklist ? `Daftar Potong — ${o.customer_name}` : `Rincian Nota — ${o.customer_name}`;
+        cutDetailTitle.innerHTML = showChecklist
+          ? `Daftar Potong<div style="font-size:0.86rem;font-weight:700;color:var(--accent);margin-top:2px;word-break:break-word;">${esc(o.customer_name || '-')}</div>`
+          : `Rincian Nota<div style="font-size:0.86rem;font-weight:700;color:var(--accent);margin-top:2px;word-break:break-word;">${esc(o.customer_name || '-')}</div>`;
         cutDetailSub.textContent = `${o.spk_number} · Tgl: ${(o.created_at || '').slice(0, 10)}`;
 
         cutDetailBody.innerHTML = groupItemsForCut(items).map((g, gIdx) => {
