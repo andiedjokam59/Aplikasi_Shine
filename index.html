@@ -834,6 +834,14 @@
         .kpi-icon { width: 30px; height: 30px; }
         .panel { padding: 13px; border-radius: 10px; }
         .panel-head { align-items: flex-start; flex-direction: column; }
+        #notaDetailModal .panel-head,
+        #editOrderModal .panel-head,
+        #editExpenseModal .panel-head,
+        #rekapDetailModal .panel-head {
+          flex-direction: row !important;
+          align-items: flex-start !important;
+          justify-content: space-between !important;
+        }
         .panel-head > input { width: 100%; max-width: none !important; }
         .grid, .addon-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
         .addon-box { padding: 11px; }
@@ -3617,13 +3625,30 @@
         const pct = totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) : 0;
         const isCutDone = totalChecks > 0 && doneChecks === totalChecks;
         const barColor = isCutDone ? 'var(--success)' : (doneChecks > 0 ? 'var(--amber)' : 'var(--danger)');
+        const cutGroups = groupItemsForCut(items);
+        const warnaList = [...new Set(cutGroups.filter((g) => !g.isNonKaos).map((g) => toTitleCase(g.color)).filter((c) => c && c !== 'Tanpa Warna'))];
+        const bahanList = [...new Set(cutGroups.filter((g) => !g.isNonKaos).map((g) => toTitleCase(g.material)).filter((m) => m && m !== '-'))];
+        const estLineItems = [];
+        if (bahanList.length) estLineItems.push(bahanList.join(', '));
+        if (warnaList.length) estLineItems.push(warnaList.join(', '));
+        for (const b of estBadges) {
+          if (/^RIB\s/i.test(b)) {
+            estLineItems.push(b.replace(/≈\s*/i, '').replace(/^RIB/i, 'Rib'));
+          } else if (/^KERAH:/i.test(b)) {
+            estLineItems.push(b.replace(/^KERAH:/i, 'Kerah:'));
+          } else {
+            const cleanKg = b.replace(/≈\s*/i, '').replace(/\bkg\b/i, 'Kg').replace(/\banak\s+/i, 'Anak ');
+            estLineItems.push(cleanKg);
+          }
+        }
+        const estLineText = estLineItems.join(' - ');
         cutDetailSummary.innerHTML = `<div style="width:100%;display:grid;gap:7px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.82rem;">
             <span>Total 1 Nota: <strong>${totalQty} pcs</strong></span>
             ${showChecklist ? `<span style="font-weight:800;color:${barColor};">${doneChecks}/${totalChecks} selesai (${pct}%)</span>` : ''}
           </div>
           ${showChecklist ? `<div style="width:100%;height:6px;border-radius:999px;background:var(--line);overflow:hidden;"><div style="height:100%;width:${pct}%;background:${barColor};"></div></div>` : ''}
-          ${showChecklist && estBadges.length ? `<div style="display:flex;gap:5px;flex-wrap:wrap;">${estBadges.map((b) => `<span style="padding:2px 7px;border-radius:6px;font-size:0.7rem;font-weight:700;background:var(--surface-hi);border:1px solid var(--line);line-height:1.3;">${esc(b)}</span>`).join('')}</div>` : ''}
+          ${showChecklist && estLineText ? `<div style="padding:7px 10px;border-radius:8px;background:var(--surface-hi);border:1px dashed var(--accent-border);color:var(--ink);font-size:0.78rem;font-weight:700;line-height:1.4;">${esc(estLineText)}</div>` : ''}
         </div>`;
         openModalAnim(cutDetailModal, 'flex');
       };
