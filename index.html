@@ -2001,6 +2001,48 @@
       closeDrawerBtn?.addEventListener('click', () => handleBackClose('drawer'));
       drawerBackdrop?.addEventListener('click', () => handleBackClose('drawer'));
 
+      // Swipe ke kanan di layar mobile untuk membuka sidebar, swipe ke kiri untuk menutup
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let swipeTracking = false;
+
+      document.addEventListener('touchstart', (e) => {
+        if (window.innerWidth > 900 || e.touches.length !== 1) return;
+        const target = e.target;
+        if (target && target.closest('input, textarea, select, .cut-table-wrap, [style*="overflow"]')) {
+          // Tetap izinkan swipe jika sentuhan dimulai dari tepi kiri layar (edge swipe)
+          if (e.touches[0].clientX > 36) {
+            swipeTracking = false;
+            return;
+          }
+        }
+        swipeStartX = e.touches[0].clientX;
+        swipeStartY = e.touches[0].clientY;
+        swipeTracking = true;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (!swipeTracking || window.innerWidth > 900 || !e.changedTouches.length) return;
+        swipeTracking = false;
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        const dy = e.changedTouches[0].clientY - swipeStartY;
+
+        // Pastikan geseran dominan horizontal agar tidak bentrok dengan scroll vertikal
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+
+        const isDrawerOpen = railDrawer?.classList.contains('open');
+        const hasOpenModal = (() => {
+          const t = getOpenLayerType();
+          return Boolean(t && t !== 'drawer');
+        })();
+
+        if (!isDrawerOpen && !hasOpenModal && dx > 60 && swipeStartX <= 80) {
+          setDrawerOpen(true);
+        } else if (isDrawerOpen && dx < -60) {
+          handleBackClose('drawer');
+        }
+      }, { passive: true });
+
       window.addEventListener('popstate', (e) => {
         if (ignoreNextPopState) {
           ignoreNextPopState = false;
