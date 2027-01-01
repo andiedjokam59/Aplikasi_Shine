@@ -140,7 +140,10 @@
         --c-sage: rgba(74, 222, 128, 0.14);
       }
 
-      *, *::before, *::after { box-sizing: border-box; }
+      *, *::before, *::after {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
       html {
         font-size: 14.5px;
         -webkit-font-smoothing: antialiased;
@@ -410,7 +413,69 @@
         gap: 7px;
       }
       .clay-btn:hover { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
-      .clay-btn:active { transform: translateY(1px); }
+      .clay-btn,
+      .ico-btn,
+      .chip-btn,
+      .nav-btn,
+      .kpi.clickable,
+      .menu-btn,
+      .banner-ico-btn {
+        position: relative;
+        overflow: hidden;
+      }
+      .clay-btn:active {
+        transform: translateY(1px) scale(0.985);
+        background: var(--accent-soft);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+      .ico-btn:active {
+        transform: scale(0.92);
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
+        color: var(--accent);
+        box-shadow: 0 0 0 4px var(--accent-soft);
+      }
+      .chip-btn:active {
+        transform: scale(0.96);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+      .nav-btn:active {
+        background: rgba(255, 255, 255, 0.18);
+      }
+      .nav-btn.active:active {
+        background: var(--bg);
+        box-shadow: inset 3px 0 0 var(--accent), -6px 4px 16px rgba(25, 18, 60, 0.14);
+      }
+      .kpi.clickable:active {
+        transform: translateY(0) scale(0.985);
+        border-color: var(--accent-border);
+        box-shadow: 0 0 0 3px var(--accent-soft), var(--card-shadow);
+      }
+      .menu-btn:active,
+      .banner-ico-btn:active {
+        transform: scale(0.92);
+        box-shadow: 0 0 0 4px rgba(140, 127, 232, 0.28);
+      }
+      .tap-ripple {
+        position: absolute;
+        border-radius: 999px;
+        transform: translate(-50%, -50%) scale(0);
+        background: radial-gradient(circle, rgba(140, 127, 232, 0.34) 0%, rgba(76, 65, 144, 0.14) 55%, transparent 72%);
+        pointer-events: none;
+        animation: shineRipple 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      .rail .tap-ripple {
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.08) 60%, transparent 75%);
+      }
+      .banner .tap-ripple {
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 60%, transparent 75%);
+      }
+      @keyframes shineRipple {
+        to {
+          transform: translate(-50%, -50%) scale(2.6);
+          opacity: 0;
+        }
+      }
       .clay-btn.primary {
         color: #ffffff;
         background: var(--accent);
@@ -961,6 +1026,50 @@
       @keyframes busySlide {
         0% { transform: translateX(-100%); }
         100% { transform: translateX(350%); }
+      }
+
+      .center-spinner {
+        position: fixed;
+        inset: 0;
+        z-index: 9997;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.16s ease, visibility 0.16s ease;
+        background: rgba(18, 16, 36, 0.14);
+        backdrop-filter: blur(1.5px);
+      }
+      .center-spinner.active {
+        opacity: 1;
+        visibility: visible;
+      }
+      .center-spinner-card {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 22px;
+        border-radius: 18px;
+        background: var(--surface-hi);
+        border: 1px solid var(--accent-border);
+        box-shadow: 0 14px 36px rgba(30, 27, 56, 0.24);
+      }
+      .center-spinner-ring {
+        width: 38px;
+        height: 38px;
+        border-radius: 999px;
+        border: 3.5px solid var(--accent-soft);
+        border-top-color: var(--accent);
+        animation: icoSpin 0.78s linear infinite;
+      }
+      .center-spinner-text {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--ink);
+        letter-spacing: 0.01em;
       }
       .ico-spin { animation: icoSpin 0.85s linear infinite; }
       @keyframes icoSpin { to { transform: rotate(360deg); } }
@@ -1691,6 +1800,12 @@
     </div>
 
     <div class="busy-bar" id="busyBar" aria-hidden="true"></div>
+    <div class="center-spinner" id="centerSpinner" aria-hidden="true">
+      <div class="center-spinner-card">
+        <div class="center-spinner-ring"></div>
+        <div class="center-spinner-text" id="centerSpinnerText">Memuat data...</div>
+      </div>
+    </div>
 
     <!-- Modal Konfirmasi Hapus Custom -->
     <!-- Modal Edit Pengeluaran -->
@@ -2078,6 +2193,21 @@
         onSwipeEnd(e.clientX, e.clientY);
       }, { passive: true, capture: true });
 
+      document.addEventListener('pointerdown', (e) => {
+        const host = e.target?.closest?.('.clay-btn, .ico-btn, .chip-btn, .nav-btn, .kpi.clickable, .menu-btn, .banner-ico-btn');
+        if (!host) return;
+        const rect = host.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height, 44);
+        const ripple = document.createElement('span');
+        ripple.className = 'tap-ripple';
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left}px`;
+        ripple.style.top = `${e.clientY - rect.top}px`;
+        host.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+      }, { passive: true });
+
       window.addEventListener('popstate', (e) => {
         if (ignoreNextPopState) {
           ignoreNextPopState = false;
@@ -2154,6 +2284,8 @@
       });
 
       const busyBar = document.getElementById('busyBar');
+      const centerSpinner = document.getElementById('centerSpinner');
+      const centerSpinnerText = document.getElementById('centerSpinnerText');
       const activityPill = document.getElementById('activityPill');
       const activityText = document.getElementById('activityText');
       let busyCount = 0;
@@ -2162,6 +2294,9 @@
         busyCount = Math.max(0, busyCount + (isBusy ? 1 : -1));
         const active = busyCount > 0;
         busyBar?.classList.toggle('active', active);
+        centerSpinner?.classList.toggle('active', active);
+        centerSpinner?.setAttribute('aria-hidden', active ? 'false' : 'true');
+        if (centerSpinnerText && active) centerSpinnerText.textContent = label;
         activityPill?.classList.toggle('busy', active);
         if (activityText && active) activityText.textContent = label;
 
