@@ -1681,6 +1681,9 @@
           <button type="button" class="clay-btn sm primary" id="applyInfaqRangeBtn">Terapkan Rentang</button>
           <button type="button" class="clay-btn sm" id="resetInfaqRangeBtn">Reset Bulan</button>
         </div>
+        <div id="rekapSearchWrap" style="display:flex;gap:8px;align-items:center;">
+          <input id="rekapSearchInput" type="search" placeholder="Cari nama, no. nota, keperluan, tanggal..." style="border-radius:999px;padding-left:16px;padding-right:16px;" />
+        </div>
         <div id="rekapDetailSummary" style="padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:0.86rem;font-weight:700;"></div>
         <div id="rekapDetailBody" class="list"></div>
       </div>
@@ -2692,10 +2695,82 @@
         }
       }
 
+      const PAYMENT_META_KIND = '__shine_payments_v1__';
+
+      function extractPaymentHistory(orderOrSpec) {
+        const createdDate = String(orderOrSpec?.created_at || today()).slice(0, 10);
+        const paidTotal = Math.max(Number(orderOrSpec?.paid_amount || 0), 0);
+        let rawArr = [];
+        try {
+          const parsed = typeof orderOrSpec === 'string'
+            ? JSON.parse(orderOrSpec)
+            : JSON.parse(orderOrSpec?.item_spec || '[]');
+          if (Array.isArray(parsed)) {
+            const meta = parsed.find((x) => x && typeof x === 'object' && x._kind === PAYMENT_META_KIND);
+            if (Array.isArray(meta?.payments)) rawArr = meta.payments;
+          }
+        } catch (_) {}
+
+        const cleaned = rawArr
+          .map((p) => ({
+            date: String(p?.date || createdDate).slice(0, 10),
+            amount: Math.max(Number(p?.amount || 0), 0),
+            type: p?.type === 'lunas' ? 'lunas' : 'dp',
+          }))
+          .filter((p) => p.amount > 0);
+
+        if (!cleaned.length) {
+          return paidTotal > 0 ? [{ date: createdDate, amount: paidTotal, type: 'dp' }] : [];
+        }
+
+        const loggedSum = cleaned.reduce((s, p) => s + p.amount, 0);
+        if (paidTotal > loggedSum) {
+          cleaned.unshift({ date: createdDate, amount: paidTotal - loggedSum, type: 'dp' });
+        }
+        return cleaned;
+      }
+
+      function attachPaymentMetaToSpec(specStr, payments, paidAmount) {
+        const items = parseItems(specStr, 0, 0);
+        const totalPaid = Math.max(Number(paidAmount || 0), 0);
+        const cleanPayments = (Array.isArray(payments) ? payments : [])
+          .map((p) => ({
+            date: String(p?.date || today()).slice(0, 10),
+            amount: Math.max(Number(p?.amount || 0), 0),
+            type: p?.type === 'lunas' ? 'lunas' : 'dp',
+          }))
+          .filter((p) => p.amount > 0);
+
+        const sumPay = cleanPayments.reduce((s, p) => s + p.amount, 0);
+        if (totalPaid > 0 && sumPay === 0) {
+          cleanPayments.push({ date: today(), amount: totalPaid, type: 'dp' });
+        }
+
+        return JSON.stringify([
+          ...items,
+          { _kind: PAYMENT_META_KIND, payments: cleanPayments },
+        ]);
+      }
+
+      function sumOrderPaymentsInPrefix(order, prefix) {
+        return extractPaymentHistory(order)
+          .filter((p) => (p.date || '').startsWith(prefix))
+          .reduce((s, p) => s + Number(p.amount || 0), 0);
+      }
+
+      function sumOrderPaymentsInRange(order, start, end) {
+        return extractPaymentHistory(order)
+          .filter((p) => inDateRange(p.date, start, end))
+          .reduce((s, p) => s + Number(p.amount || 0), 0);
+      }
+
       function parseItems(specStr, qty, unitPrice) {
         try {
           const parsed = JSON.parse(specStr);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
+          if (Array.isArray(parsed)) {
+            const realItems = parsed.filter((x) => !(x && typeof x === 'object' && x._kind === PAYMENT_META_KIND));
+            if (realItems.length) return realItems;
+          }
         } catch {}
         return [{ desc: specStr || 'Pesanan', qty: qty || 1, unit: unitPrice || 0, subtotal: (qty || 1) * (unitPrice || 0) }];
       }
@@ -2916,9 +2991,9 @@
         const yr = String(rTahun.value || new Date().getFullYear());
         const q = (searchInput.value || '').toLowerCase();
 
-        const mIn = orders.filter((x) => (x.created_at || '').startsWith(ym)).reduce((s, x) => s + Number(x.paid_amount || 0), 0);
+        const mIn = orders.reduce((s, x) => s + sumOrderPaymentsInPrefix(x, ym), 0);
         const mOut = expenses.filter((x) => (x.expense_date || '').startsWith(ym)).reduce((s, x) => s + Number(x.amount || 0), 0);
-        const yIn = orders.filter((x) => (x.created_at || '').startsWith(yr)).reduce((s, x) => s + Number(x.paid_amount || 0), 0);
+        const yIn = orders.reduce((s, x) => s + sumOrderPaymentsInPrefix(x, yr), 0);
         const yOut = expenses.filter((x) => (x.expense_date || '').startsWith(yr)).reduce((s, x) => s + Number(x.amount || 0), 0);
         const piutang = orders.reduce((s, x) => {
           const items = parseItems(x.item_spec, x.qty, x.unit_price);
@@ -2965,7 +3040,9 @@
           .sort((a, b) => {
             const stA = getOrderCutStatus(a.id, parseItems(a.item_spec, a.qty, a.unit_price)).state;
             const stB = getOrderCutStatus(b.id, parseItems(b.item_spec, b.qty, b.unit_price)).state;
-            return ((cutRank[stA] ?? 0) - (cutRank[stB] ?? 0)) || String(b.created_at || '').localeCompare(String(a.created_at || ''));
+            return ((cutRank[stA] ?? 0) - (cutRank[stB] ?? 0))
+              || (getConfirmedTs(b.id, 'cut', b.created_at) - getConfirmedTs(a.id, 'cut', a.created_at))
+              || String(b.created_at || '').localeCompare(String(a.created_at || ''));
           });
         const pesananMeta = paginateList(filteredPesanan, 'pesanan');
         const pesananListEl = document.getElementById('pesananList');
@@ -2988,7 +3065,9 @@
               const total = items.reduce((s, x) => s + Number(x.subtotal || 0), 0) || Number(o.qty || 0) * Number(o.unit_price || 0);
               return Math.max(total - Number(o.paid_amount || 0), 0);
             };
-            return ((getSisa(a) > 0 ? 0 : 1) - (getSisa(b) > 0 ? 0 : 1)) || String(b.created_at || '').localeCompare(String(a.created_at || ''));
+            return ((getSisa(a) > 0 ? 0 : 1) - (getSisa(b) > 0 ? 0 : 1))
+              || (getConfirmedTs(b.id, 'pay', b.created_at) - getConfirmedTs(a.id, 'pay', a.created_at))
+              || String(b.created_at || '').localeCompare(String(a.created_at || ''));
           });
         const invoiceMeta = paginateList(filtered, 'invoice');
         orderList.innerHTML = invoiceMeta.items.map((o) => renderOrderRow(o, false)).join('') || '<div class="muted">Belum ada nota.</div>';
@@ -3062,23 +3141,82 @@
         const prevOrder = { ...orders[idx] };
         const currentPaid = Number(prevOrder.paid_amount || 0);
         const nextPaid = Math.max(currentPaid + sisa, total);
+        const addedAmount = Math.max(nextPaid - currentPaid, 0);
+        const payments = extractPaymentHistory(prevOrder);
+        if (addedAmount > 0) {
+          payments.push({ date: today(), amount: addedAmount, type: 'lunas' });
+        }
+        const nextSpec = attachPaymentMetaToSpec(prevOrder.item_spec, payments, nextPaid);
+        const patch = { paid_amount: nextPaid, item_spec: nextSpec };
+
         localStorage.setItem(`shine_prev_paid_${id}`, String(currentPaid));
-        orders[idx] = { ...prevOrder, paid_amount: nextPaid };
+        touchConfirmedOrder(id, 'pay');
+        orders[idx] = { ...prevOrder, ...patch };
         saveCache(); render();
-        const { error } = await supabase.from('orders_mvp').update({ paid_amount: nextPaid }).eq('id', id);
-        if (error) { orders[idx] = prevOrder; saveCache(); render(); alert(`Gagal melunasi: ${error.message}`); }
+
+        if (!navigator.onLine) {
+          enqueueOfflineOp({ table: 'orders_mvp', action: 'update', id, patch });
+          return;
+        }
+        const { error } = await supabase.from('orders_mvp').update(patch).eq('id', id);
+        if (error) {
+          orders[idx] = prevOrder;
+          saveCache(); render();
+          alert(`Gagal melunasi: ${error.message}`);
+        }
       };
 
       window.batalLunasi = async (id, fallbackPaid = 0) => {
         const idx = orders.findIndex((x) => x.id === id);
         if (idx === -1) return;
         const prevOrder = { ...orders[idx] };
-        const stored = localStorage.getItem(`shine_prev_paid_${id}`);
-        const targetPaid = stored !== null && Number.isFinite(Number(stored)) ? Math.max(Number(stored), 0) : Math.max(Number(fallbackPaid) || 0, 0);
-        orders[idx] = { ...prevOrder, paid_amount: targetPaid };
+        const currentPaid = Math.max(Number(prevOrder.paid_amount || 0), 0);
+        const storedRaw = localStorage.getItem(`shine_prev_paid_${id}`);
+        const hasStored = storedRaw !== null && storedRaw !== '' && Number.isFinite(Number(storedRaw));
+        const storedPaid = hasStored ? Math.max(Number(storedRaw), 0) : null;
+
+        const payments = extractPaymentHistory(prevOrder);
+        const dpPayments = payments.filter((p) => p.type !== 'lunas');
+        const dpSum = dpPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+
+        let targetPaid = 0;
+        if (storedPaid !== null && storedPaid < currentPaid) {
+          targetPaid = storedPaid;
+        } else if (dpPayments.length && dpSum < currentPaid) {
+          targetPaid = dpSum;
+        } else if (Number(fallbackPaid) > 0 && Number(fallbackPaid) < currentPaid) {
+          targetPaid = Number(fallbackPaid);
+        } else {
+          targetPaid = 0;
+        }
+
+        const createdDate = String(prevOrder.created_at || today()).slice(0, 10);
+        const cleanDpPayments = targetPaid > 0
+          ? (dpPayments.length && dpSum === targetPaid
+              ? dpPayments
+              : [{ date: createdDate, amount: targetPaid, type: 'dp' }])
+          : [];
+
+        const nextSpec = attachPaymentMetaToSpec(prevOrder.item_spec, cleanDpPayments, targetPaid);
+        const patch = { paid_amount: targetPaid, item_spec: nextSpec };
+
+        clearTimeout(realtimeRefreshTimer);
+        orders[idx] = { ...prevOrder, ...patch };
         saveCache(); render();
-        const { error } = await supabase.from('orders_mvp').update({ paid_amount: targetPaid }).eq('id', id);
-        if (error) { orders[idx] = prevOrder; saveCache(); render(); alert(`Gagal membatalkan pelunasan: ${error.message}`); return; }
+        touchConfirmedOrder(id, 'pay');
+
+        if (!navigator.onLine) {
+          enqueueOfflineOp({ table: 'orders_mvp', action: 'update', id, patch });
+          localStorage.removeItem(`shine_prev_paid_${id}`);
+          return;
+        }
+        const { error } = await supabase.from('orders_mvp').update(patch).eq('id', id);
+        if (error) {
+          orders[idx] = prevOrder;
+          saveCache(); render();
+          alert(`Gagal membatalkan pelunasan: ${error.message}`);
+          return;
+        }
         localStorage.removeItem(`shine_prev_paid_${id}`);
       };
 
@@ -3475,10 +3613,24 @@
 
         const totalQty = parsedLines.reduce((s, x) => s + x.qty, 0);
         const totalAmt = parsedLines.reduce((s, x) => s + x.subtotal, 0);
+        const nextPaid = Math.max(parseRupiahInput(editPaid.value), 0);
+        const prevPaid = Math.max(Number(prevOrder?.paid_amount || 0), 0);
+        const editPayments = prevOrder ? extractPaymentHistory(prevOrder) : [];
+        if (nextPaid > prevPaid) {
+          editPayments.push({ date: today(), amount: nextPaid - prevPaid, type: 'lunas' });
+        } else if (nextPaid < prevPaid) {
+          let deficit = prevPaid - nextPaid;
+          for (let i = editPayments.length - 1; i >= 0 && deficit > 0; i--) {
+            const take = Math.min(editPayments[i].amount, deficit);
+            editPayments[i].amount -= take;
+            deficit -= take;
+          }
+        }
         const patch = {
           spk_number: editSpk.value.trim(), customer_name: toTitleCase(editNama.value), customer_phone: editWa.value.trim(),
-          item_spec: JSON.stringify(parsedLines), qty: totalQty, unit_price: totalQty ? Math.round(totalAmt / totalQty) : 0,
-          paid_amount: parseRupiahInput(editPaid.value), design_url: designUrl,
+          item_spec: attachPaymentMetaToSpec(JSON.stringify(parsedLines), editPayments, nextPaid),
+          qty: totalQty, unit_price: totalQty ? Math.round(totalAmt / totalQty) : 0,
+          paid_amount: nextPaid, design_url: designUrl,
         };
         if (String(id).startsWith('tmp-ord-')) {
           const q = loadOfflineQueue().map((op) =>
@@ -3521,8 +3673,84 @@
         const o = orders.find((x) => x.id === orderId);
         return (o && o.cut_checks && typeof o.cut_checks === 'object') ? o.cut_checks : {};
       }
+      function readOrderConfirmMeta(order) {
+        let meta = null;
+        try {
+          const parsed = JSON.parse(order?.item_spec || '[]');
+          if (Array.isArray(parsed)) {
+            meta = parsed.find((x) => x && typeof x === 'object' && x._kind === PAYMENT_META_KIND) || null;
+          }
+        } catch (_) {}
+        return {
+          any: Number(meta?.confirmed_at || 0) || 0,
+          cut: Number(meta?.cut_confirmed_at || 0) || 0,
+          pay: Number(meta?.pay_confirmed_at || 0) || 0,
+        };
+      }
+
+      function attachConfirmMetaToSpec(specStr, order, kind = 'any', ts = Date.now()) {
+        const items = parseItems(specStr, 0, 0);
+        const payments = extractPaymentHistory(order ? { ...order, item_spec: specStr } : specStr);
+        const paidTotal = Math.max(Number(order?.paid_amount || 0), 0);
+        const prevMeta = readOrderConfirmMeta(order ? { ...order, item_spec: specStr } : { item_spec: specStr });
+        const nextMeta = {
+          _kind: PAYMENT_META_KIND,
+          payments,
+          confirmed_at: Math.max(prevMeta.any, ts),
+          cut_confirmed_at: kind === 'cut' ? Math.max(prevMeta.cut, ts) : prevMeta.cut,
+          pay_confirmed_at: kind === 'pay' ? Math.max(prevMeta.pay, ts) : prevMeta.pay,
+        };
+        const sumPay = payments.reduce((s, p) => s + Number(p.amount || 0), 0);
+        if (paidTotal > 0 && sumPay === 0) {
+          nextMeta.payments = [{ date: String(order?.created_at || today()).slice(0, 10), amount: paidTotal, type: 'dp' }];
+        }
+        return JSON.stringify([...items, nextMeta]);
+      }
+
+      function touchConfirmedOrder(orderId, kind = 'any') {
+        if (!orderId) return;
+        const ts = Date.now();
+        try {
+          localStorage.setItem(`shine_conf_ts_${orderId}`, String(ts));
+          localStorage.setItem(`shine_conf_${kind}_${orderId}`, String(ts));
+        } catch (_) {}
+        const idx = orders.findIndex((x) => x.id === orderId);
+        if (idx === -1) return;
+        const cur = orders[idx];
+        const nextSpec = attachConfirmMetaToSpec(cur.item_spec, cur, kind, ts);
+        orders[idx] = { ...cur, item_spec: nextSpec };
+        saveCache();
+        if (String(orderId).startsWith('tmp-ord-')) return;
+        const patch = { item_spec: nextSpec };
+        if (!navigator.onLine) {
+          enqueueOfflineOp({ table: 'orders_mvp', action: 'update', id: orderId, patch });
+          return;
+        }
+        supabase.from('orders_mvp').update(patch).eq('id', orderId).then(({ error }) => {
+          if (error) console.error('Sync confirmed_at gagal:', error);
+        });
+      }
+
+      function getConfirmedTs(orderId, kind = 'any', fallbackIso = '') {
+        let best = 0;
+        const ord = orders.find((x) => x.id === orderId);
+        if (ord) {
+          const m = readOrderConfirmMeta(ord);
+          best = Math.max(m.any, kind === 'cut' ? m.cut : (kind === 'pay' ? m.pay : Math.max(m.cut, m.pay)));
+        }
+        try {
+          const tAll = Number(localStorage.getItem(`shine_conf_ts_${orderId}`) || 0);
+          const tKind = Number(localStorage.getItem(`shine_conf_${kind}_${orderId}`) || 0);
+          best = Math.max(best, Number.isFinite(tAll) ? tAll : 0, Number.isFinite(tKind) ? tKind : 0);
+        } catch (_) {}
+        if (best > 0) return best;
+        const parsed = Date.parse(fallbackIso || '');
+        return Number.isFinite(parsed) ? parsed : 0;
+      }
+
       async function setCutChecks(orderId, state) {
         const cleanState = state && typeof state === 'object' ? { ...state } : {};
+        touchConfirmedOrder(orderId, 'cut');
         orders = orders.map((o) => (o.id === orderId ? { ...o, cut_checks: cleanState } : o));
         saveCache();
         await supabase.from('orders_mvp').update({ cut_checks: cleanState }).eq('id', orderId);
@@ -3530,6 +3758,7 @@
       window.toggleCutCheck = (orderId, key, checked) => {
         if (activeCutOrderId !== orderId) return;
         draftCutChecks[key] = Boolean(checked);
+        touchConfirmedOrder(orderId, 'cut');
         window.bukaRincianPotong(orderId, 'pesanan', { useDraft: true });
         const snapshot = { ...draftCutChecks };
         orders = orders.map((o) => (o.id === orderId ? { ...o, cut_checks: snapshot } : o));
@@ -3549,8 +3778,11 @@
       saveCutBtn?.addEventListener('click', async () => {
         if (!activeCutOrderId || activeCutMode !== 'pesanan') return;
         setBusy(true, 'Menyimpan status...');
-        try { await setCutChecks(activeCutOrderId, draftCutChecks); render(); draftCutChecks = {}; closeCutDetail(); }
-        finally { setBusy(false); }
+        try {
+          touchConfirmedOrder(activeCutOrderId, 'cut');
+          await setCutChecks(activeCutOrderId, draftCutChecks);
+          render(); draftCutChecks = {}; closeCutDetail();
+        } finally { setBusy(false); }
       });
 
       function extractSizePairs(it) {
@@ -3943,14 +4175,16 @@
             }
           }
 
+          const dpAmount = Math.max(parseRupiahInput(dp.value), 0);
+          const initialPayments = dpAmount > 0 ? [{ date: today(), amount: dpAmount, type: 'dp' }] : [];
           const payload = {
             spk_number: spk.value.trim() || generateNextSpk(orders),
             customer_name: toTitleCase(nama.value),
             customer_phone: wa.value.trim(),
-            item_spec: JSON.stringify(normalizedDraftItems),
+            item_spec: attachPaymentMetaToSpec(JSON.stringify(normalizedDraftItems), initialPayments, dpAmount),
             qty: totalQty,
             unit_price: totalQty ? Math.round(totalAmt / totalQty) : 0,
-            paid_amount: parseRupiahInput(dp.value),
+            paid_amount: dpAmount,
             design_status: 'Disetujui',
             design_url: pendingDesign ? null : designUrl,
             deadline: document.getElementById('orderDeadline')?.value || null,
@@ -4112,7 +4346,8 @@
       const infaqRangeBar = document.getElementById('infaqRangeBar');
       const infaqStartDate = document.getElementById('infaqStartDate');
       const infaqEndDate = document.getElementById('infaqEndDate');
-      let activeRekapCtx = { periode: 'bulan', jenis: 'in', customRange: null };
+      const rekapSearchInput = document.getElementById('rekapSearchInput');
+      let activeRekapCtx = { mode: 'keuangan', periode: 'bulan', jenis: 'in', customRange: null };
 
       function getMonthBounds(ym) {
         const [y, m] = String(ym || today().slice(0, 7)).split('-').map(Number);
@@ -4122,48 +4357,131 @@
         const d = String(dateStr || '').slice(0, 10);
         return Boolean(d) && (!start || d >= start) && (!end || d <= end);
       }
+      function renderRekapActionButtons(kind, id) {
+        const editFn = kind === 'order' ? `window.bukaEditOrder('${id}')` : `window.bukaEditExpense('${id}')`;
+        const delFn = kind === 'order' ? `window.hapusOrder('${id}')` : `window.hapusExpense('${id}')`;
+        return `
+          <div class="row-actions-group" style="margin-top:0;flex:0 0 auto;">
+            <button class="ico-btn" type="button" title="Edit" aria-label="Edit" onclick="${editFn}">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4.2L19.5 8.7a1.8 1.8 0 0 0 0-2.5l-1.7-1.7a1.8 1.8 0 0 0-2.5 0L4 15.8V20z"/><path d="M13.2 6.6l4.2 4.2"/></svg>
+            </button>
+            <button class="ico-btn is-danger" type="button" title="Hapus" aria-label="Hapus" onclick="${delFn}">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9.5 7V5.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7V7"/><path d="M7 7l.9 12.2c.1 1 .9 1.8 1.9 1.8h4.4c1 0 1.8-.8 1.9-1.8L17 7"/><path d="M10.5 10.5v6M13.5 10.5v6"/></svg>
+            </button>
+          </div>
+        `;
+      }
+      rekapSearchInput?.addEventListener('input', () => {
+        if (activeRekapCtx.mode === 'stat') {
+          window.bukaDetailStatistikTahun(activeRekapCtx.jenis, { keepSearch: true });
+        } else {
+          window.bukaDetailRekap(activeRekapCtx.periode, activeRekapCtx.jenis, activeRekapCtx.customRange, { keepSearch: true });
+        }
+      });
+
       document.getElementById('applyInfaqRangeBtn')?.addEventListener('click', () => {
         if (!infaqStartDate.value || !infaqEndDate.value || infaqStartDate.value > infaqEndDate.value) return;
         activeRekapCtx.customRange = { start: infaqStartDate.value, end: infaqEndDate.value };
-        window.bukaDetailRekap(activeRekapCtx.periode, activeRekapCtx.jenis, activeRekapCtx.customRange);
+        window.bukaDetailRekap(activeRekapCtx.periode, activeRekapCtx.jenis, activeRekapCtx.customRange, { keepSearch: true });
       });
       document.getElementById('resetInfaqRangeBtn')?.addEventListener('click', () => {
         const bounds = getMonthBounds(rBulan.value || today().slice(0, 7));
         infaqStartDate.value = bounds.start; infaqEndDate.value = bounds.end; activeRekapCtx.customRange = null;
-        window.bukaDetailRekap(activeRekapCtx.periode, activeRekapCtx.jenis, null);
+        window.bukaDetailRekap(activeRekapCtx.periode, activeRekapCtx.jenis, null, { keepSearch: true });
       });
 
-      window.bukaDetailRekap = (periode, jenis, customRange = null) => {
-        activeRekapCtx = { periode, jenis, customRange };
+      window.bukaDetailRekap = (periode, jenis, customRange = null, opts = {}) => {
+        if (!opts.keepSearch && rekapSearchInput) rekapSearchInput.value = '';
+        activeRekapCtx = { mode: 'keuangan', periode, jenis, customRange };
+        const q = String(rekapSearchInput?.value || '').trim().toLowerCase();
         const ym = rBulan.value || today().slice(0, 7), yr = String(rTahun.value || new Date().getFullYear());
         const key = periode === 'bulan' ? ym : yr, isInfaq = jenis === 'infaq';
         if (infaqRangeBar) infaqRangeBar.style.display = isInfaq ? 'flex' : 'none';
-        let listIn, listOut, labelPeriode;
+        let listOut, labelPeriode;
+        let cashRowsIn = [];
         if (isInfaq && customRange?.start && customRange?.end) {
-          listIn = orders.filter((x) => inDateRange(x.created_at, customRange.start, customRange.end));
+          for (const x of orders) {
+            for (const p of extractPaymentHistory(x)) {
+              if (inDateRange(p.date, customRange.start, customRange.end)) {
+                cashRowsIn.push({ order: x, date: p.date, amount: p.amount, type: p.type });
+              }
+            }
+          }
           listOut = expenses.filter((x) => inDateRange(x.expense_date, customRange.start, customRange.end));
           labelPeriode = `${customRange.start} s/d ${customRange.end}`;
         } else {
           if (isInfaq) { const bounds = getMonthBounds(ym); infaqStartDate.value = bounds.start; infaqEndDate.value = bounds.end; }
-          listIn = orders.filter((x) => (x.created_at || '').startsWith(key));
+          for (const x of orders) {
+            for (const p of extractPaymentHistory(x)) {
+              if ((p.date || '').startsWith(key)) {
+                cashRowsIn.push({ order: x, date: p.date, amount: p.amount, type: p.type });
+              }
+            }
+          }
           listOut = expenses.filter((x) => (x.expense_date || '').startsWith(key));
           labelPeriode = periode === 'bulan' ? `Bulan ${ym}` : `Tahun ${yr}`;
         }
-        const sumIn = listIn.reduce((s, x) => s + Number(x.paid_amount || 0), 0);
+        if (q) {
+          cashRowsIn = cashRowsIn.filter((r) =>
+            `${r.order.spk_number || ''} ${r.order.customer_name || ''} ${r.date || ''} ${r.type === 'lunas' ? 'pelunasan lunas' : 'dp'}`.toLowerCase().includes(q)
+          );
+          listOut = listOut.filter((e) =>
+            `${e.notes || ''} ${e.category || ''} ${e.expense_date || ''}`.toLowerCase().includes(q)
+          );
+        }
+
+        // Urutkan konfirmasi/transaksi terbaru di paling atas
+        cashRowsIn.sort((a, b) => {
+          const tsA = getConfirmedTs(a.order.id, 'pay', a.date || a.order.created_at);
+          const tsB = getConfirmedTs(b.order.id, 'pay', b.date || b.order.created_at);
+          return (tsB - tsA) || String(b.date || '').localeCompare(String(a.date || ''));
+        });
+        listOut.sort((a, b) => {
+          const tsA = Date.parse(a.updated_at || a.created_at || a.expense_date || '') || 0;
+          const tsB = Date.parse(b.updated_at || b.created_at || b.expense_date || '') || 0;
+          return (tsB - tsA) || String(b.expense_date || '').localeCompare(String(a.expense_date || ''));
+        });
+
+        const sumIn = cashRowsIn.reduce((s, r) => s + Number(r.amount || 0), 0);
         const sumOut = listOut.reduce((s, x) => s + Number(x.amount || 0), 0);
         const net = sumIn - sumOut, infaq = net > 0 ? Math.round(net * 0.1) : 0;
         rekapDetailTitle.textContent = ({ in: `Pemasukan — ${labelPeriode}`, out: `Pengeluaran — ${labelPeriode}`, net: `Laba Bersih — ${labelPeriode}`, infaq: `Infaq Rezeki (10%) — ${labelPeriode}` })[jenis] || labelPeriode;
-        rekapDetailSub.textContent = `${listIn.length} masuk · ${listOut.length} keluar`;
-        const renderInHtml = () => listIn.map((o) => `<div class="row"><div><strong>${esc(o.spk_number)}</strong> · ${esc(o.customer_name)}<br><span class="muted">${esc((o.created_at || '').slice(0, 10))}</span></div><strong style="color:var(--success);">+ ${fmt(o.paid_amount || 0)}</strong></div>`).join('') || '<div class="muted">Belum ada pemasukan.</div>';
-        const renderOutHtml = () => listOut.map((e) => `<div class="row"><div><strong>${esc(e.notes || e.category)}</strong><br><span class="muted">${esc(e.expense_date || '-')}</span></div><strong style="color:var(--danger);">- ${fmt(e.amount || 0)}</strong></div>`).join('') || '<div class="muted">Belum ada pengeluaran.</div>';
+        rekapDetailSub.textContent = `${cashRowsIn.length} masuk · ${listOut.length} keluar`;
+        const renderInHtml = () => cashRowsIn.map((r) => `
+          <div class="row">
+            <div style="min-width:0;flex:1 1 180px;">
+              <strong>${esc(r.order.spk_number)}</strong> · ${esc(r.order.customer_name)} ${r.type === 'lunas' ? '<span class="muted">(Pelunasan)</span>' : ''}<br>
+              <span class="muted">${esc(r.date)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="color:var(--success);">+ ${fmt(r.amount || 0)}</strong>
+              ${renderRekapActionButtons('order', r.order.id)}
+            </div>
+          </div>
+        `).join('') || '<div class="muted">Tidak ada data pemasukan.</div>';
+        const renderOutHtml = () => listOut.map((e) => `
+          <div class="row">
+            <div style="min-width:0;flex:1 1 180px;">
+              <strong>${esc(e.notes || e.category)}</strong><br>
+              <span class="muted">${esc(e.expense_date || '-')}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="color:var(--danger);">- ${fmt(e.amount || 0)}</strong>
+              ${renderRekapActionButtons('expense', e.id)}
+            </div>
+          </div>
+        `).join('') || '<div class="muted">Tidak ada data pengeluaran.</div>';
         if (jenis === 'in') { rekapDetailSummary.innerHTML = `Total Pemasukan: ${fmt(sumIn)}`; rekapDetailBody.innerHTML = renderInHtml(); }
         else if (jenis === 'out') { rekapDetailSummary.innerHTML = `Total Pengeluaran: ${fmt(sumOut)}`; rekapDetailBody.innerHTML = renderOutHtml(); }
         else if (jenis === 'infaq') { rekapDetailSummary.innerHTML = `Laba ${fmt(net)} · Infaq 10%: <strong>${fmt(infaq)}</strong>`; rekapDetailBody.innerHTML = `<div class="muted">Pemasukan</div>${renderInHtml()}<div class="muted" style="margin-top:8px;">Pengeluaran</div>${renderOutHtml()}`; }
         else { rekapDetailSummary.innerHTML = `Masuk ${fmt(sumIn)} · Keluar ${fmt(sumOut)} · Laba <strong>${fmt(net)}</strong>`; rekapDetailBody.innerHTML = `<div class="muted">Pemasukan</div>${renderInHtml()}<div class="muted" style="margin-top:8px;">Pengeluaran</div>${renderOutHtml()}`; }
-        openModalAnim(rekapDetailModal, 'flex');
+        if (!opts.keepSearch) openModalAnim(rekapDetailModal, 'flex');
       };
 
-      window.bukaDetailStatistikTahun = (jenis) => {
+      window.bukaDetailStatistikTahun = (jenis, opts = {}) => {
+        if (!opts.keepSearch && rekapSearchInput) rekapSearchInput.value = '';
+        activeRekapCtx = { mode: 'stat', periode: 'tahun', jenis, customRange: null };
+        const q = String(rekapSearchInput?.value || '').trim().toLowerCase();
         const yr = String(rTahun.value || new Date().getFullYear());
         const ordersThisYear = orders.filter((x) => (x.created_at || '').startsWith(yr));
         if (infaqRangeBar) infaqRangeBar.style.display = 'none';
@@ -4176,7 +4494,9 @@
             const c = map.get(k); c.count += 1; c.totalPaid += Number(ord.paid_amount || 0);
             c.totalQty += parseItems(ord.item_spec, ord.qty, ord.unit_price).reduce((s, x) => s + Number(x.qty || 0), 0);
           }
-          const rows = [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+          const rows = [...map.values()]
+            .filter((c) => !q || String(c.name || '').toLowerCase().includes(q))
+            .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
           rekapDetailTitle.textContent = `Daftar Pelanggan — Tahun ${yr}`;
           rekapDetailSub.textContent = `${rows.length} pelanggan unik`;
           rekapDetailSummary.innerHTML = `Total Pelanggan Unik: <strong>${fmtNum(rows.length)} org</strong>`;
@@ -4213,15 +4533,35 @@
               const part = splitItemForNota(it), raw = `${part.name || ''} ${part.material || ''} ${it.desc || ''}`.toLowerCase();
               const isNonKaos = Boolean(it.isNonKaos) || raw.includes('non-kaos') || raw.includes('non kaos');
               const isKaos = !isNonKaos && (raw.includes('kaos') || raw.includes('polo') || raw.includes('combed') || raw.includes('carded') || raw.includes('pe '));
-              if (!isKaos) { sumQty += qItem; listRows.push({ customer: ord.customer_name || '-', spk: ord.spk_number || '-', date: (ord.created_at || '').slice(0, 10), itemName: part.name || it.desc || 'Item', qty: qItem }); }
+              if (!isKaos) { sumQty += qItem; listRows.push({ id: ord.id, customer: ord.customer_name || '-', spk: ord.spk_number || '-', date: (ord.created_at || '').slice(0, 10), itemName: part.name || it.desc || 'Item', qty: qItem }); }
             }
           }
+          const filteredRows = (q
+            ? listRows.filter((r) => `${r.itemName} ${r.customer} ${r.spk} ${r.date}`.toLowerCase().includes(q))
+            : listRows
+          ).sort((a, b) => {
+            const tsA = getConfirmedTs(a.id, 'any', a.date);
+            const tsB = getConfirmedTs(b.id, 'any', b.date);
+            return (tsB - tsA) || String(b.date || '').localeCompare(String(a.date || ''));
+          });
+          const filteredQty = filteredRows.reduce((s, r) => s + Number(r.qty || 0), 0);
           rekapDetailTitle.textContent = `Rincian Pemesanan Non-Kaos — Tahun ${yr}`;
-          rekapDetailSub.textContent = `${listRows.length} baris item`;
-          rekapDetailSummary.innerHTML = `Total Qty: <strong>${fmtNum(sumQty)} pcs</strong>`;
-          rekapDetailBody.innerHTML = listRows.map((r) => `<div class="row"><div><strong>${esc(r.itemName)}</strong><br><span class="muted">${esc(r.customer)} · ${esc(r.spk)} · ${esc(r.date)}</span></div><strong>${fmtNum(r.qty)} pcs</strong></div>`).join('') || '<div class="muted">Belum ada data.</div>';
+          rekapDetailSub.textContent = `${filteredRows.length} baris item`;
+          rekapDetailSummary.innerHTML = `Total Qty: <strong>${fmtNum(filteredQty)} pcs</strong>`;
+          rekapDetailBody.innerHTML = filteredRows.map((r) => `
+            <div class="row">
+              <div style="min-width:0;flex:1 1 180px;">
+                <strong>${esc(r.itemName)}</strong><br>
+                <span class="muted">${esc(r.customer)} · ${esc(r.spk)} · ${esc(r.date)}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong>${fmtNum(r.qty)} pcs</strong>
+                ${renderRekapActionButtons('order', r.id)}
+              </div>
+            </div>
+          `).join('') || '<div class="muted">Belum ada data.</div>';
         }
-        openModalAnim(rekapDetailModal, 'flex');
+        if (!opts.keepSearch) openModalAnim(rekapDetailModal, 'flex');
       };
 	  
 	  const SHINE_MOTIVATIONS = [
@@ -4443,9 +4783,41 @@
       }
       loadOnlineMotivation();
 
+      let realtimeChannel = null;
+      let realtimeRefreshTimer = null;
+
+      function scheduleRealtimeRefresh() {
+        clearTimeout(realtimeRefreshTimer);
+        realtimeRefreshTimer = setTimeout(() => {
+          loadData(true);
+        }, 250);
+      }
+
+      function initRealtimeSync() {
+        if (!supabase?.channel || realtimeChannel) return;
+        realtimeChannel = supabase
+          .channel('shine-mvp-realtime')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'orders_mvp' }, scheduleRealtimeRefresh)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses_mvp' }, scheduleRealtimeRefresh)
+          .subscribe((status) => {
+            const dbStateEl = document.getElementById('dbState');
+            if (!dbStateEl) return;
+            if (status === 'SUBSCRIBED' && navigator.onLine) {
+              dbStateEl.textContent = 'Terhubung (Live)';
+            }
+          });
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && navigator.onLine) {
+          loadData(true);
+        }
+      });
+
       loadCache();
       render();
       loadData(true);
+      initRealtimeSync();
     </script>
   </body>
 </html>
