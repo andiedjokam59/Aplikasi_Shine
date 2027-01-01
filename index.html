@@ -359,6 +359,7 @@
         display: grid;
         gap: 18px;
         align-content: start;
+        touch-action: pan-y;
       }
       .page, .panel, .banner, .addon-box, .order-items-box, .order-summary-bar {
         min-width: 0;
@@ -1334,19 +1335,19 @@
           </div>
 
           <div class="kpis">
-            <div class="kpi t-teal">
+            <div class="kpi t-teal clickable" onclick="window.bukaDetailRekap('bulan','in')" title="Klik untuk lihat pemasukan bulan">
               <div class="kpi-top"><small>Masuk Bulan Ini</small><span class="kpi-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M6 13l6 6 6-6"/></svg></span></div>
               <strong id="kIn">Rp 0</strong>
             </div>
-            <div class="kpi t-ice">
+            <div class="kpi t-ice clickable" onclick="window.bukaDetailRekap('bulan','out')" title="Klik untuk lihat pengeluaran bulan">
               <div class="kpi-top"><small>Modal/Keluar Bulan</small><span class="kpi-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 11l6-6 6 6"/></svg></span></div>
               <strong id="kOut">Rp 0</strong>
             </div>
-            <div class="kpi t-lav">
+            <div class="kpi t-lav clickable" onclick="window.bukaDetailRekap('bulan','net')" title="Klik untuk lihat laba bersih bulan">
               <div class="kpi-top"><small>Sisa Kas Bulan</small><span class="kpi-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4 13h4l2.5-6 5 12 2.5-6H20"/></svg></span></div>
               <strong id="kNet">Rp 0</strong>
             </div>
-            <div class="kpi t-sage">
+            <div class="kpi t-sage clickable" onclick="window.bukaDetailPiutang()" title="Klik untuk lihat rincian belum lunas">
               <div class="kpi-top"><small>Piutang Belum Lunas</small><span class="kpi-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
               <strong id="kPiutang">Rp 0</strong>
             </div>
@@ -1442,7 +1443,7 @@
 
               <div id="wrapLainLain" class="grid" style="display:none;margin-top:10px;">
                 <label>Nama Barang <input id="lainNama" class="cap-words" placeholder="Contoh: MMT / Stempel / PIN / Topi" /></label>
-                <label>Jumlah Pesanan <input id="lainQty" type="number" min="1" value="1" /></label>
+                <label>Jumlah Pesanan <input id="lainQty" type="number" min="0" value="0" placeholder="0" /></label>
                 <label>Harga Satuan (Rp) <input id="lainHarga" class="rupiah-inp" type="text" inputmode="numeric" value="0" /></label>
               </div>
               <div id="lainSubtotalBar" style="display:none;margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--surface-hi);border:1px solid var(--line);font-size:0.86rem;font-weight:700;">
@@ -2005,43 +2006,64 @@
       let swipeStartX = 0;
       let swipeStartY = 0;
       let swipeTracking = false;
+      let swipePointerId = null;
 
-      document.addEventListener('touchstart', (e) => {
-        if (window.innerWidth > 900 || e.touches.length !== 1) return;
-        const target = e.target;
-        if (target && target.closest('input, textarea, select, .cut-table-wrap, [style*="overflow"]')) {
-          // Tetap izinkan swipe jika sentuhan dimulai dari tepi kiri layar (edge swipe)
-          if (e.touches[0].clientX > 36) {
-            swipeTracking = false;
-            return;
-          }
+      function isMobileDrawerViewport() {
+        return Math.min(window.innerWidth || 0, document.documentElement?.clientWidth || 0) <= 900;
+      }
+
+      function onSwipeStart(clientX, clientY, target, pointerId = null) {
+        if (!isMobileDrawerViewport()) return;
+        const isDrawerOpen = railDrawer?.classList.contains('open');
+        if (!isDrawerOpen && target?.closest('input, textarea, select, .cut-table-wrap, .pager-btns, [data-no-swipe]')) {
+          return;
         }
-        swipeStartX = e.touches[0].clientX;
-        swipeStartY = e.touches[0].clientY;
+        swipeStartX = clientX;
+        swipeStartY = clientY;
+        swipePointerId = pointerId;
         swipeTracking = true;
-      }, { passive: true });
+      }
 
-      document.addEventListener('touchend', (e) => {
-        if (!swipeTracking || window.innerWidth > 900 || !e.changedTouches.length) return;
+      function onSwipeEnd(clientX, clientY) {
+        if (!swipeTracking || !isMobileDrawerViewport()) return;
         swipeTracking = false;
-        const dx = e.changedTouches[0].clientX - swipeStartX;
-        const dy = e.changedTouches[0].clientY - swipeStartY;
+        swipePointerId = null;
 
-        // Pastikan geseran dominan horizontal agar tidak bentrok dengan scroll vertikal
-        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        const dx = clientX - swipeStartX;
+        const dy = clientY - swipeStartY;
+        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
 
         const isDrawerOpen = railDrawer?.classList.contains('open');
-        const hasOpenModal = (() => {
-          const t = getOpenLayerType();
-          return Boolean(t && t !== 'drawer');
-        })();
+        const openLayer = getOpenLayerType();
+        const hasOtherModal = Boolean(openLayer && openLayer !== 'drawer');
 
-        if (!isDrawerOpen && !hasOpenModal && dx > 60 && swipeStartX <= 80) {
+        if (!isDrawerOpen && !hasOtherModal && dx > 55) {
           setDrawerOpen(true);
-        } else if (isDrawerOpen && dx < -60) {
+        } else if (isDrawerOpen && dx < -55) {
           handleBackClose('drawer');
         }
-      }, { passive: true });
+      }
+
+      window.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) { swipeTracking = false; return; }
+        onSwipeStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }, { passive: true, capture: true });
+
+      window.addEventListener('touchend', (e) => {
+        if (!e.changedTouches.length) return;
+        onSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      }, { passive: true, capture: true });
+
+      window.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch') return;
+        onSwipeStart(e.clientX, e.clientY, e.target, e.pointerId);
+      }, { passive: true, capture: true });
+
+      window.addEventListener('pointerup', (e) => {
+        if (e.pointerType !== 'touch') return;
+        if (swipePointerId !== null && e.pointerId !== swipePointerId) return;
+        onSwipeEnd(e.clientX, e.clientY);
+      }, { passive: true, capture: true });
 
       window.addEventListener('popstate', (e) => {
         if (ignoreNextPopState) {
@@ -2556,7 +2578,7 @@
             sizesText: '-', qty: qtyBrg, unit: hargaBrg, subtotal: qtyBrg * hargaBrg, sizes: [], isNonKaos: true,
           });
           if (lainNamaEl) lainNamaEl.value = '';
-          if (lainQtyEl) lainQtyEl.value = '1';
+          if (lainQtyEl) lainQtyEl.value = '0';
           if (lainHargaEl) lainHargaEl.value = '0';
           renderDraft();
           return;
@@ -4413,8 +4435,61 @@
           </div>
         `;
       }
+      const lainQtyInput = document.getElementById('lainQty');
+      lainQtyInput?.addEventListener('focus', () => {
+        if (Number(lainQtyInput.value) === 0) lainQtyInput.value = '';
+        requestAnimationFrame(() => lainQtyInput.select?.());
+      });
+      lainQtyInput?.addEventListener('blur', () => {
+        if (lainQtyInput.value === '' || Number(lainQtyInput.value) < 0) lainQtyInput.value = '0';
+        updateSizeTotalPreview();
+      });
+
+      window.bukaDetailPiutang = (opts = {}) => {
+        if (!opts.keepSearch && rekapSearchInput) rekapSearchInput.value = '';
+        activeRekapCtx = { mode: 'piutang', periode: 'all', jenis: 'piutang', customRange: null };
+        const q = String(rekapSearchInput?.value || '').trim().toLowerCase();
+        if (infaqRangeBar) infaqRangeBar.style.display = 'none';
+
+        const rows = orders
+          .map((o) => {
+            const items = parseItems(o.item_spec, o.qty, o.unit_price);
+            const totalQty = items.reduce((s, x) => s + Number(x.qty || 0), 0);
+            const total = items.reduce((s, x) => s + Number(x.subtotal || 0), 0) || Number(o.qty || 0) * Number(o.unit_price || 0);
+            const paid = Number(o.paid_amount || 0);
+            const sisa = Math.max(total - paid, 0);
+            return { order: o, totalQty, total, paid, sisa };
+          })
+          .filter((r) => r.sisa > 0)
+          .filter((r) => !q || `${r.order.spk_number || ''} ${r.order.customer_name || ''} ${r.order.customer_phone || ''} ${(r.order.created_at || '').slice(0, 10)}`.toLowerCase().includes(q))
+          .sort((a, b) => b.sisa - a.sisa || String(b.order.created_at || '').localeCompare(String(a.order.created_at || '')));
+
+        const totalPiutang = rows.reduce((s, r) => s + r.sisa, 0);
+        rekapDetailTitle.textContent = 'Rincian Piutang Belum Lunas';
+        rekapDetailSub.textContent = `${rows.length} nota belum lunas`;
+        rekapDetailSummary.innerHTML = `Total Piutang: <strong style="color:var(--danger);">${fmt(totalPiutang)}</strong>`;
+        rekapDetailBody.innerHTML = rows.map((r) => `
+          <div class="row">
+            <div style="min-width:0;flex:1 1 190px;">
+              <strong>${esc(r.order.customer_name || '-')}</strong> · <span style="color:var(--accent);font-weight:600;">${esc(r.order.spk_number || '-')}</span><br>
+              <span class="muted">${esc((r.order.created_at || '').slice(0, 10))} · ${r.totalQty} pcs · Total ${fmt(r.total)} · DP ${fmt(r.paid)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="color:var(--danger);">Sisa ${fmt(r.sisa)}</strong>
+              <button class="ico-btn is-success" type="button" title="Tandai Lunas" aria-label="Tandai Lunas" onclick="window.lunasi('${r.order.id}', ${r.sisa}, ${r.total}); setTimeout(() => window.bukaDetailPiutang({ keepSearch: true }), 80);">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m8.5 12.3 2.3 2.3 4.8-5.1"/></svg>
+              </button>
+              ${renderRekapActionButtons('order', r.order.id)}
+            </div>
+          </div>
+        `).join('') || '<div class="muted">Semua nota sudah lunas.</div>';
+        if (!opts.keepSearch) openModalAnim(rekapDetailModal, 'flex');
+      };
+
       rekapSearchInput?.addEventListener('input', () => {
-        if (activeRekapCtx.mode === 'stat') {
+        if (activeRekapCtx.mode === 'piutang') {
+          window.bukaDetailPiutang({ keepSearch: true });
+        } else if (activeRekapCtx.mode === 'stat') {
           window.bukaDetailStatistikTahun(activeRekapCtx.jenis, { keepSearch: true });
         } else {
           window.bukaDetailRekap(activeRekapCtx.periode, activeRekapCtx.jenis, activeRekapCtx.customRange, { keepSearch: true });
