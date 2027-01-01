@@ -1977,7 +1977,12 @@
         if (open && !fromBack) {
           pushNavLayer('drawer', () => setDrawerOpen(false, true));
         } else if (!open && !fromBack) {
-          syncNavStackAfterClose('drawer');
+          const idx = navStack.map((x) => x.type).lastIndexOf('drawer');
+          if (idx !== -1) navStack.splice(idx, 1);
+          if (history.state?.shineKind === 'layer' && history.state?.shineLayer === 'drawer') {
+            ignoreNextPopState = true;
+            try { history.back(); } catch (_) { ignoreNextPopState = false; }
+          }
         }
       }
 
@@ -1999,8 +2004,16 @@
       window.bukaMenu = bukaMenu;
       navBtns.forEach((b) => b.addEventListener('click', () => bukaMenu(b.dataset.page)));
       openDrawerBtn?.addEventListener('click', () => setDrawerOpen(true));
-      closeDrawerBtn?.addEventListener('click', () => handleBackClose('drawer'));
-      drawerBackdrop?.addEventListener('click', () => handleBackClose('drawer'));
+      closeDrawerBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setDrawerOpen(false);
+      });
+      drawerBackdrop?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setDrawerOpen(false);
+      });
 
       // Swipe ke kanan di layar mobile untuk membuka sidebar, swipe ke kiri untuk menutup
       let swipeStartX = 0;
