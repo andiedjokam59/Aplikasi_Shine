@@ -2512,8 +2512,11 @@
       async function resolveImageSrcForCapture(url, { allowExternalFallback = true } = {}) {
         if (!url) return null;
         if (url.startsWith('data:')) return { src: url, tainted: false };
-        const loaded = await fetchAssetAsDataUrl([url]);
-        if (loaded) return { src: loaded, tainted: false };
+        if (!navigator.onLine) return { src: null, tainted: true };
+        try {
+          const loaded = await withTimeout(fetchAssetAsDataUrl([url]), 2500);
+          if (loaded) return { src: loaded, tainted: false };
+        } catch (_) {}
         return allowExternalFallback ? { src: url, tainted: true } : { src: null, tainted: true };
       }
 
@@ -4285,9 +4288,9 @@
         try {
           const target = wrap.querySelector('.nota-sheet');
           await Promise.all([...target.querySelectorAll('img')].map((img) => img.complete ? Promise.resolve() : new Promise((r) => { img.onload = r; img.onerror = r; })));
-          const canvas = await window.html2canvas(target, { scale: 1.5, backgroundColor: '#ffffff', useCORS: true, allowTaint: false, logging: false, width: 760, windowWidth: 800 });
+          const canvas = await window.html2canvas(target, { scale: 1.25, backgroundColor: '#ffffff', useCORS: true, allowTaint: false, logging: false, imageTimeout: 2000, width: 760, windowWidth: 800 });
           const fileName = `Nota-${`${o.spk_number || 'nota'}-${o.customer_name || 'shine'}`.replace(/[^a-zA-Z0-9_-]+/g, '-')}.jpg`;
-          const jpgBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+          const jpgBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.78));
           if (!jpgBlob) return;
           const file = new File([jpgBlob], fileName, { type: 'image/jpeg' });
           if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: `Nota ${o.spk_number || 'SHINE'}` }); return; }
